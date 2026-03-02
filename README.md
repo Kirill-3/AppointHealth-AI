@@ -7,7 +7,7 @@
 
     b. **Use the 'api' folder for logic, and the 'core' folder for configuration and settings**
 
-2. To run the frontend React server, open a **NEW** terminal (Ctrl+Shift+` in VSCode), run "_cd frontend_", then run "_npm install @latest_", then run "_npm run dev_"
+2. To run the frontend React server, open a **NEW** terminal (Ctrl+Shift+` in VSCode), run "_cd frontend_", then run "_npm install @latest_", then run "_npm install react-router_", then run "_npm run dev_"
    
     a. Runs by default on _http://localhost:5173/_
 
