@@ -1,6 +1,17 @@
 # Team 22a Large Team Project
 
 
+1. To run the backend Django server for API calls, open a new terminal (Ctrl+Shift+` in VSCode), run "_pip install django djangorest framework django-cors-headers_", run "_cd backend_", then run "_python manage.py runserver_"
+    
+    a. Runs by default on _http://127.0.0.1:8000/_
+
+    b. **Use the 'api' folder for logic, and the 'core' folder for configuration and settings**
+
+2. To run the frontend React server, open a **NEW** terminal (Ctrl+Shift+` in VSCode), run "_cd frontend_", then run "_npm install @latest_", then run "_npm run dev_"
+   
+    a. Runs by default on _http://localhost:5173/_
+
+
 
 ## Getting started
 
