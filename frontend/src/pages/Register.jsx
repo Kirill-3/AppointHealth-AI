@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 function Register() {
   const [name, setName] = useState('')
@@ -95,6 +96,10 @@ function Register() {
             Create account
           </button>
         </form>
+
+        <p className="auth-footer">
+          Already have an account? <Link to="/login">Login</Link>
+        </p>
       </div>
     </div>
   )
