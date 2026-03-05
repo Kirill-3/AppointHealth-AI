@@ -5,14 +5,29 @@ function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [message, setMessage] = useState({ text: '', type: '' })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (password !== confirmPassword) {
-      alert('Passwords do not match')
+    setMessage({ text: '', type: '' })
+
+    if (name.trim().length < 2) {
+      setMessage({ text: 'Name must be at least 2 characters.', type: 'error' })
       return
     }
+
+    if (password.length < 8) {
+      setMessage({ text: 'Password must be at least 8 characters.', type: 'error' })
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setMessage({ text: 'Passwords do not match.', type: 'error' })
+      return
+    }
+
     console.log('Register:', { name, email, password })
+    setMessage({ text: 'Account created successfully!', type: 'success' })
   }
 
   return (
@@ -20,6 +35,12 @@ function Register() {
       <div className="auth-card">
         <h1 className="auth-title">Create an account</h1>
         <p className="auth-subtitle">Get started with your free account</p>
+
+        {message.text && (
+          <div className={`auth-message ${message.type}`}>
+            {message.text}
+          </div>
+        )}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-group">
