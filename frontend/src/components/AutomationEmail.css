@@ -1,0 +1,45 @@
+/* Container that holds the entire automation email section */
+.automation-container {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f6f6f6;
+  border-radius: 10px;
+}
+
+/* Title styling for the automation email section */
+.automation-title {
+  margin-bottom: 10px;
+}
+
+/* Main textarea where users write the automated email */
+.automation-textarea {
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  margin-top: 10px;
+  resize: vertical;
+}
+
+/* Save button styling */
+.automation-button {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: none;
+  background: #333;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Slight colour change when hovering over the save button */
+.automation-button:hover {
+  background: #555;
+}
+
+/* Small confirmation message that appears after saving */
+.automation-saved {
+  color: green;
+  margin-top: 8px;
+}
