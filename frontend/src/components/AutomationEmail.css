@@ -1,36 +1,79 @@
-/* Container that holds the entire automation email section */
-.automation-container {
-  margin-top: 30px;
-  padding: 20px;
-  background: #f6f6f6;
-  border-radius: 10px;
+/* Outer section spacing so it sits nicely on the page */
+.automation-section {
+  width: 100%;
+  margin-top: 32px;
 }
 
-/* Title styling for the automation email section */
-.automation-title {
-  margin-bottom: 10px;
+/* Main card styled to match the clean Figma card look */
+.automation-card {
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 36px;
+  box-sizing: border-box;
+}
+
+/* Header area at the top of the card */
+.automation-card-header {
+  margin-bottom: 28px;
+}
+
+/* Section title, similar to "Basic Information" */
+.automation-card-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Main content area */
+.automation-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 /* Main textarea where users write the automated email */
 .automation-textarea {
   width: 100%;
-  padding: 10px;
-  font-size: 14px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  margin-top: 10px;
+  min-height: 220px;
+  padding: 18px 20px;
+  font-size: 1rem;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
   resize: vertical;
+  box-sizing: border-box;
+  font-family: inherit;
 }
 
-/* Save button styling */
+/* Focus styling so it feels polished */
+.automation-textarea:focus {
+  outline: none;
+  border-color: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+}
+
+/* Button and saved text row */
+.automation-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* Save button */
 .automation-button {
-  margin-top: 10px;
-  padding: 8px 14px;
+  padding: 12px 20px;
   border: none;
-  background: #333;
-  color: white;
-  border-radius: 6px;
+  border-radius: 12px;
+  background-color: #111827;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 /* Slight colour change when hovering over the save button */
@@ -40,6 +83,67 @@
 
 /* Small confirmation message that appears after saving */
 .automation-saved {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
   color: green;
-  margin-top: 8px;
+}
+
+/* Tabs container */
+.automation-tabs {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+/* Individual tab buttons */
+.tab {
+  padding: 10px 18px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: white;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* Active tab styling */
+.tab.active {
+  background-color: #111827;
+  color: white;
+  border-color: #111827;
+}
+
+/* Hover effect */
+.tab:hover {
+  background: #f3f4f6;
+}
+
+/* Template button row */
+.template-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* Template buttons */
+.template-btn {
+  padding: 8px 14px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: white;
+  cursor: pointer;
+}
+
+/* Active template */
+.template-btn.active {
+  background-color: #111827;
+  color: white;
+  border-color: #111827;
+}
+
+.template-btn:hover {
+  background: #f3f4f6;
 }
