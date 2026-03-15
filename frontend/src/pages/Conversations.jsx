@@ -27,13 +27,13 @@ function Conversations() {
         {conversations.map((conv) => (
           <li key={conv.conversation_id} className="conversation-card">
             <div className="conversation-field">
-              <strong>Name: </strong> {conv.customer_name}
+              <strong>Name:</strong> {conv.customer_name}
             </div>
             <div className="conversation-field">
-              <strong>Started: </strong> {new Date(conv.start_datetime).toLocaleString()}
+              <strong>Started:</strong> {new Date(conv.start_datetime).toLocaleDateString()}, {new Date(conv.start_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
             <div className="conversation-field">
-              <strong>Last Message:</strong> {new Date(conv.last_message_datetime).toLocaleString()}
+              <strong>Last Message:</strong> {new Date(conv.last_message_datetime).toLocaleDateString()}, {new Date(conv.last_message_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
             <div className="conversation-field">
               <strong>Follow-up:</strong> {conv.follow_up_message_sent ? 'Yes' : 'No'}

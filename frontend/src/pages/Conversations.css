@@ -38,10 +38,13 @@
   background: #f0f0f0;
 }
 
-.conversation-field {
+conversation-field {
   flex: 1;
   font-size: 0.95rem;
   color: #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .conversation-field strong {
