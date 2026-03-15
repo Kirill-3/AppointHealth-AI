@@ -1,0 +1,76 @@
+.conversations-page {
+  padding: 1rem;
+  text-align: left;
+}
+
+.conversations-page h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: #000;
+  border-bottom: 2px solid #000;
+  padding-bottom: 0.5rem;
+}
+
+.conversations-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.conversation-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 4px;
+  box-sizing: border-box;
+  transition: background 0.15s ease;
+}
+
+.conversation-card:hover {
+  background: #f0f0f0;
+}
+
+.conversation-field {
+  flex: 1;
+  font-size: 0.95rem;
+  color: #000;
+}
+
+.conversation-field strong {
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #000;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-badge.active {
+  background: #000;
+  color: #fff;
+}
+
+.status-badge.closed {
+  background: #fff;
+  color: #000;
+}
+
+.status-badge.archived {
+  background: #888;
+  color: #fff;
+}

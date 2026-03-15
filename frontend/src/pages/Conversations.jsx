@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import './Conversations.css'
 
 function Conversations() {
   const [conversations, setConversations] = useState([])
@@ -20,25 +21,25 @@ function Conversations() {
   if (loading) return <p>Loading...</p>
 
   return (
-    <div style={{ padding: '1rem' }}>
+    <div className="conversations-page">
       <h1>Conversations</h1>
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+      <ul className="conversations-list">
         {conversations.map((conv) => (
-          <li
-            key={conv.conversation_id}
-            style={{
-              padding: '1rem',
-              marginBottom: '0.5rem',
-              background: '#f5f5f5',
-              borderRadius: '6px',
-            }}
-          >
-            <div><strong>ID:</strong> {conv.conversation_id}</div>
-            <div><strong>Customer ID:</strong> {conv.customer_id}</div>
-            <div><strong>Status:</strong> {conv.status}</div>
-            <div><strong>Started:</strong> {new Date(conv.start_datetime).toLocaleString()}</div>
-            <div><strong>Last Message:</strong> {new Date(conv.last_message_datetime).toLocaleString()}</div>
-            <div><strong>Follow-up Sent:</strong> {conv.follow_up_message_sent ? 'Yes' : 'No'}</div>
+          <li key={conv.conversation_id} className="conversation-card">
+            <div className="conversation-field">
+              <strong>Started: </strong> {new Date(conv.start_datetime).toLocaleString()}
+            </div>
+            <div className="conversation-field">
+              <strong>Last Message:</strong> {new Date(conv.last_message_datetime).toLocaleString()}
+            </div>
+            <div className="conversation-field">
+              <strong>Follow-up:</strong> {conv.follow_up_message_sent ? 'Yes' : 'No'}
+            </div>
+            <div className="conversation-field">
+              <span className={`status-badge ${conv.status}`}>
+                {conv.status}
+              </span>
+            </div>
           </li>
         ))}
       </ul>
