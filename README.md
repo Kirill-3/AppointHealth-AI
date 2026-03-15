@@ -11,13 +11,27 @@
    
     a. Runs by default on _http://localhost:5173/_
 
+*Database Setup*
+1. Install Postregsql from Zenworks
+2. Ensure it's running and open command
+3. psql -U postgres
+4. Enter password `postgres`
+5. Create Database `CREATE DATABASE appointment_booker;`
+6. Connect to the Database `\c appointment_booker`
+7. Navigate to extensions in VSCode
+8. Install Database Client by Weijan Chen
+9. Create Connection
+    - Select PostgreSQL
+    - Name: Whatever you see fit e.g. `Appointment Booker`
+    - Host: `127.0.0.1`
+    - Username `postgres`
+    - Password `postgres`
+    - Port `5432'
+    - Database `appointment_booker`
+11. Run Migrations.sql
+12. Run data.sql
 
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
 ## Add your files
 
