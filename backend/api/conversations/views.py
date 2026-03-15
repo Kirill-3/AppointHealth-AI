@@ -6,6 +6,6 @@ from .serializers import ConversationSerializer
 
 @api_view(['GET'])
 def get_conversations(request):
-    conversations = Conversation.objects.all().order_by('-last_message_datetime')
+    conversations = Conversation.objects.select_related('customer').all().order_by('-last_message_datetime')
     serializer = ConversationSerializer(conversations, many=True)
     return Response(serializer.data)

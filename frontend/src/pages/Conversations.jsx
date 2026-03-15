@@ -27,6 +27,9 @@ function Conversations() {
         {conversations.map((conv) => (
           <li key={conv.conversation_id} className="conversation-card">
             <div className="conversation-field">
+              <strong>Name: </strong> {conv.customer_name}
+            </div>
+            <div className="conversation-field">
               <strong>Started: </strong> {new Date(conv.start_datetime).toLocaleString()}
             </div>
             <div className="conversation-field">

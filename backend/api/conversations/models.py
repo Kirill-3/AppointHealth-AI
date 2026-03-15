@@ -1,9 +1,20 @@
 from django.db import models
 import uuid
 
+class Customer(models.Model):
+    customer_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    customer_name = models.CharField(max_length=255)
+    phone_number = models.CharField(max_length=20, null=True, blank=True, unique=True)
+    customer_email = models.CharField(max_length=255, null=True, blank=True, unique=True)
+
+
+    class Meta:
+        db_table = 'customers'
+        managed = False
+
 class Conversation(models.Model):
     conversation_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
-    customer_id = models.UUIDField()
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
     lead_id = models.UUIDField(null=True, blank=True)
     contact_platform_id = models.UUIDField(null=True, blank=True)
     clinic_id = models.UUIDField(null=True, blank=True)
