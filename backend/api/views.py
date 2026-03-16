@@ -107,3 +107,52 @@ def register(request):
 
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+
+
+# Handles the errors before accessing the database
+@csrf_exempt
+@require_POST
+def login(request):
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+
+    email = data.get('email', '').strip()
+    password = data.get('password', '')
+
+    if not email or not password:
+        return JsonResponse({'error': 'Email and password are required.'}, status=400)
+
+    # Try to connect to the database and login the user
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+
+        # Try to find the user in the database
+        cur.execute(
+            "SELECT staff_id, staff_name, password_hash FROM staff WHERE staff_email = %s",
+            (email,)
+        )
+        staff = cur.fetchone()
+        # Close the cursor and the connection to the database
+        cur.close()
+        conn.close()
+
+        # If the user is not found, return an error
+        if not staff:
+            return JsonResponse({'error': 'Incorrect email.'}, status=400)
+
+        # If the user is found, check the password
+        staff_id, staff_name, password_hash = staff
+
+        if not bcrypt.checkpw(password.encode('utf-8'), password_hash.encode('utf-8')):
+            return JsonResponse({'error': 'Incorrect password.'}, status=400)
+
+        return JsonResponse({
+            'message': f'Welcome back, {staff_name}!',
+            'staff_id': str(staff_id),
+        }, status=200)
+
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
