@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 function Login() {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState({ text: '', type: '' })
@@ -26,6 +27,7 @@ function Login() {
       const res = await fetch('http://localhost:8000/api/login/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password }),
       })
       const data = await res.json()
@@ -35,6 +37,7 @@ function Login() {
         setMessage({ text: data.message, type: 'success' })
         setEmail('')
         setPassword('')
+        navigate('/dashboard')
       } else {
         // If the login is unsuccessful, set the message and clear the form
         setMessage({ text: data.error, type: 'error' })
