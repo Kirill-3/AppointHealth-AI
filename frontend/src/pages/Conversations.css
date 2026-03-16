@@ -10,7 +10,7 @@
   color: #000;
   border-bottom: 2px solid #000;
   padding-bottom: 0.5rem;
-  width: 125%
+  width: 100%
 }
 
 .conversations-list {
@@ -26,20 +26,21 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 125%;
+  width: 100%;
   padding: 1rem 1.5rem;
   background: #fff;
   border: 1px solid #000;
   border-radius: 4px;
   box-sizing: border-box;
   transition: background 0.15s ease;
+  cursor: pointer;
 }
 
 .conversation-card:hover {
   background: #f0f0f0;
 }
 
-conversation-field {
+.conversation-field {
   flex: 1;
   font-size: 0.95rem;
   color: #000;
