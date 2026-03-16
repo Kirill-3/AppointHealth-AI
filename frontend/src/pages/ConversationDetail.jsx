@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router'
-
+import './ConversationDetail.css'
 
 function ConversationDetail() {
   const { conversationId } = useParams()
