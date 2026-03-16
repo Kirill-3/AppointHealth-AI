@@ -3,6 +3,7 @@
 import { NavLink } from 'react-router'
 
 const pages = [
+  { name: 'Register', path: '/register' },
   { name: 'Dashboard', path: '/' },
   { name: 'Clinic Details', path: '/clinic-details' },
   { name: 'Conversations', path: '/conversations' },

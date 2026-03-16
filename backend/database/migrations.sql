@@ -1,0 +1,118 @@
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+
+CREATE TYPE message_sender AS ENUM ('customer', 'staff', 'ai', 'system');
+CREATE TYPE conversation_status AS ENUM ('active', 'closed', 'archived');
+CREATE TYPE appointment_status_types AS ENUM ('cancelled', 'rearranged', 'going ahead', 'no show', 'completed');
+
+CREATE TABLE clinics (
+    clinic_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    clinic_name VARCHAR(255) UNIQUE NOT NULL,
+    address VARCHAR(255) UNIQUE NOT NULL,
+    postcode VARCHAR(20) UNIQUE NOT NULL
+    -- ADD GEOMETRY??
+);
+
+CREATE TABLE appointment_types (
+    appointment_type_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    service_name VARCHAR(255) UNIQUE NOT NULL,
+    appointment_length INTERVAL NOT NULL,
+    appointment_price NUMERIC(6, 2) NOT NULL,
+    cancellation_fee_percentage NUMERIC(5, 2) NOT NULL DEFAULT 100.00 -- Percentage fee, default is 100% of the appointment price
+);
+
+CREATE TABLE roles (
+    role_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    role_name VARCHAR(255) UNIQUE NOT NULL
+);
+
+CREATE TABLE staff (
+    staff_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    staff_name VARCHAR(255) NOT NULL,
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE, -- If clinic goes so do staff, if working at new clinic they need to go through onboarding again
+    role_id uuid REFERENCES roles(role_id) ON DELETE SET NULL,
+    staff_email VARCHAR(255) UNIQUE,
+    outlook_calendar_link VARCHAR(255),
+    password_hash TEXT -- Not all staff will have login permission
+);
+
+
+
+CREATE TABLE contact_platforms (
+    contact_platform_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    platform_name VARCHAR(255) UNIQUE NOT NULL,
+    platform_api_details JSONB
+);
+
+
+CREATE TABLE customers (
+    customer_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_name VARCHAR(255) NOT NULL,
+    phone_number VARCHAR(20) UNIQUE,
+    customer_email VARCHAR(255) UNIQUE,
+    CONSTRAINT customer_has_contact CHECK ( -- Check it has email or phone number
+        (phone_number IS NOT NULL) OR (customer_email IS NOT NULL)
+    ),
+    contact_platform_id uuid REFERENCES contact_platforms(contact_platform_id) ON DELETE SET NULL,
+    lead_converted BOOLEAN DEFAULT FALSE,
+    do_not_contact BOOLEAN DEFAULT FALSE,
+    last_contacted TIMESTAMPTZ,
+    chased_up BOOLEAN DEFAULT FALSE
+);
+
+
+CREATE TABLE leads (
+    lead_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id uuid REFERENCES customers(customer_id) ON DELETE CASCADE,
+    qualifying_detail TEXT
+);
+
+CREATE TABLE conversations (
+    conversation_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id uuid REFERENCES customers(customer_id) ON DELETE CASCADE, -- If no appointment converted, no need to keep conversation. Restricted in appointments table so if appointment converted, conversation will be kept
+    lead_id uuid REFERENCES leads(lead_id) ON DELETE CASCADE,
+    contact_platform_id uuid REFERENCES contact_platforms(contact_platform_id) ON DELETE SET NULL,
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE SET NULL,
+    follow_up_message_sent BOOLEAN DEFAULT FALSE,
+    start_datetime TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    end_datetime TIMESTAMPTZ,
+    last_message_datetime TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP, -- NEED TO UPDATE WHEN MESSAGE SENT
+    status conversation_status DEFAULT 'active'
+);
+
+CREATE TABLE appointments (
+    appointment_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id uuid REFERENCES customers(customer_id) ON DELETE RESTRICT,
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE RESTRICT,
+    appointment_type_id uuid REFERENCES appointment_types(appointment_type_id) ON DELETE RESTRICT,
+    staff_id uuid REFERENCES staff(staff_id) ON DELETE SET NULL,
+    appointment_datetime TIMESTAMPTZ NOT NULL,
+    reminder_sent BOOLEAN DEFAULT FALSE,
+    appointment_status appointment_status_types NOT NULL,
+    notes TEXT,
+    conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE SET NULL
+);
+
+CREATE TABLE messages (
+    message_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+    message_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    message_text TEXT NOT NULL,
+    sender message_sender NOT NULL
+);
+
+
+CREATE OR REPLACE FUNCTION update_last_message_datetime()
+RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE conversations
+    SET last_message_datetime = CURRENT_TIMESTAMP
+    WHERE conversation_id = NEW.conversation_id;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_update_last_message
+AFTER INSERT ON messages
+FOR EACH ROW
+EXECUTE FUNCTION update_last_message_datetime();
