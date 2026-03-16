@@ -11,8 +11,7 @@ function Register() {
   const [postcode, setPostcode] = useState('')
   const [message, setMessage] = useState({ text: '', type: '' })
 
-  /* Errors handling for Form */
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage({ text: '', type: '' })
 
@@ -46,8 +45,30 @@ function Register() {
       return
     }
 
-    console.log('Register:', { name, email, password, clinicName, address, postcode })
-    setMessage({ text: 'Account created successfully!', type: 'success' })
+    // Try to connect to the server 
+    try {
+      const res = await fetch('http://localhost:8000/api/register/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, clinicName, address, postcode }),
+      })
+      const data = await res.json()
+
+      if (res.ok) {
+        setMessage({ text: data.message, type: 'success' })
+        setName('')
+        setEmail('')
+        setPassword('')
+        setConfirmPassword('')
+        setClinicName('')
+        setAddress('')
+        setPostcode('')
+      } else {
+        setMessage({ text: data.error, type: 'error' })
+      }
+    } catch {
+      setMessage({ text: 'Unable to connect to server.', type: 'error' })
+    }
   }
   /* The actual form contents */
   return (
