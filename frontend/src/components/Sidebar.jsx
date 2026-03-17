@@ -1,6 +1,5 @@
-// Reference: https://www.geeksforgeeks.org/reactjs/how-to-create-a-responsive-sidebar-with-dropdown-menu-in-reactjs/
-
 import { NavLink } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 const pages = [
   { name: 'Dashboard', path: '/' },
@@ -11,8 +10,25 @@ const pages = [
 ]
 
 function Sidebar() {
+  const { user } = useAuth()
+
   return (
     <nav className="sidebar">
+      {user ? (
+        <NavLink
+          to="/account"
+          className={({ isActive }) => `sidebar-button sidebar-user-link ${isActive ? 'active' : ''}`}
+        >
+          {user.name}
+        </NavLink>
+      ) : (
+        <NavLink
+          to="/register"
+          className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}
+        >
+          Register
+        </NavLink>
+      )}
       {pages.map((page) => (
         <NavLink
           key={page.name}
