@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import './Conversations.css'
 
 function Conversations() {
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
+  const navigate = useNavigate()
 
   useEffect(() => {
     fetch('http://127.0.0.1:8000/api/conversations/')
@@ -25,7 +27,11 @@ function Conversations() {
       <h1>Conversations</h1>
       <ul className="conversations-list">
         {conversations.map((conv) => (
-          <li key={conv.conversation_id} className="conversation-card">
+          <li
+            key={conv.conversation_id}
+            className="conversation-card"
+            onClick={() => navigate(`/conversations/${conv.conversation_id}`)}
+          >
             <div className="conversation-field">
               <strong>Name:</strong> {conv.customer_name}
             </div>

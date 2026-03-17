@@ -2,6 +2,7 @@ import './App.css'
 import Dashboard from './pages/Dashboard'
 import ClinicDetails from './pages/ClinicDetails'
 import Conversations from './pages/Conversations'
+import ConversationDetail from './pages/ConversationDetail'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
 import Register from './pages/Register'
@@ -23,6 +24,7 @@ function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/login" element={<Login />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/conversations/:conversationId" element={<ConversationDetail />} />
               <Route path="/clinic-details" element={<ClinicDetails />} />
               <Route path="/conversations" element={<Conversations />} />
               <Route path="/analytics" element={<Analytics />} />

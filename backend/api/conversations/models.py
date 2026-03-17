@@ -27,3 +27,15 @@ class Conversation(models.Model):
     class Meta:
         db_table = 'conversations'
         managed = False
+
+class Message(models.Model):
+    message_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
+    message_timestamp = models.DateTimeField()
+    message_text = models.TextField()
+    sender = models.CharField(max_length=20)
+
+    class Meta:
+        db_table = 'messages'
+        managed = False
+        ordering = ['message_timestamp']
