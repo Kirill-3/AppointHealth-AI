@@ -16,9 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from api.views import register
+from api.views import register, login, session_check, logout
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/register/', register, name='register'),
+    path('api/login/', login, name='login'),
+    path('api/session/', session_check, name='session_check'),
+    path('api/logout/', logout, name='logout'),
 ]
