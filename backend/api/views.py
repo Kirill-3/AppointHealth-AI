@@ -1,10 +1,11 @@
 import json
+import re
 import bcrypt
 import psycopg2
 from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_GET
 
 # Connect to the database using information from the settings.py
 def get_db_connection():
@@ -41,7 +42,16 @@ def register(request):
     if len(password) < 8:
         return JsonResponse({'error': 'Password must be at least 8 characters.'}, status=400)
 
-    password_hash = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    if not re.search(r'[A-Z]', password):
+        return JsonResponse({'error': 'Password must contain at least one uppercase letter.'}, status=400)
+
+    if not re.search(r'[a-z]', password):
+        return JsonResponse({'error': 'Password must contain at least one lowercase letter.'}, status=400)
+
+    if not re.search(r'[0-9]', password):
+        return JsonResponse({'error': 'Password must contain at least one number.'}, status=400)
+
+    password_hash = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(rounds=12)).decode('utf-8')
 
     # After passing the checks, we can access the database and the data is added to the database
     try:
@@ -107,3 +117,77 @@ def register(request):
 
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+
+
+# Handles the errors before accessing the database
+@csrf_exempt
+@require_POST
+def login(request):
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+
+    email = data.get('email', '').strip()
+    password = data.get('password', '')
+
+    if not email or not password:
+        return JsonResponse({'error': 'Email and password are required.'}, status=400)
+
+    # Try to connect to the database and login the user
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+
+        # Try to find the user in the database
+        cur.execute(
+            "SELECT staff_id, staff_name, password_hash FROM staff WHERE staff_email = %s",
+            (email,)
+        )
+        staff = cur.fetchone()
+        # Close the cursor and the connection to the database
+        cur.close()
+        conn.close()
+
+        if not staff:
+            return JsonResponse({'error': 'Invalid email or password.'}, status=400)
+
+        staff_id, staff_name, password_hash = staff
+
+        if not password_hash or not bcrypt.checkpw(password.encode('utf-8'), password_hash.encode('utf-8')):
+            return JsonResponse({'error': 'Invalid email or password.'}, status=400)
+
+        request.session.flush()
+        request.session['staff_id'] = str(staff_id)
+        request.session['staff_name'] = staff_name
+        request.session['staff_email'] = email
+
+        return JsonResponse({
+            'message': f'Welcome back, {staff_name}!',
+            'staff_id': str(staff_id),
+            'staff_name': staff_name,
+        }, status=200)
+
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
+@require_GET
+def session_check(request):
+    staff_id = request.session.get('staff_id')
+    if staff_id:
+        return JsonResponse({
+            'authenticated': True,
+            'staff_id': staff_id,
+            'staff_name': request.session.get('staff_name', ''),
+            'staff_email': request.session.get('staff_email', ''),
+        })
+    return JsonResponse({'authenticated': False}, status=401)
+
+
+@csrf_exempt
+@require_POST
+def logout(request):
+    request.session.flush()
+    return JsonResponse({'message': 'Logged out successfully.'})
