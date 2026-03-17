@@ -35,6 +35,10 @@
   background: #a8a8a8;
 }
 
+.sidebar-user-link {
+  font-weight: 600;
+}
+
 .main-content {
   flex: 1;
   padding: 2rem;
