@@ -24,6 +24,7 @@ function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/login" element={<Login />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/conversations/:conversationId" element={<ConversationDetail />} />
               <Route path="/clinic-details" element={<ClinicDetails />} />
               <Route path="/conversations" element={<Conversations />} />
               <Route path="/analytics" element={<Analytics />} />
