@@ -1,10 +1,10 @@
-/* Outer section spacing so it sits nicely on the page */
+/* Outer section spacing */
 .automation-section {
   width: 100%;
   margin-top: 32px;
 }
 
-/* Main card styled to match the clean Figma card look */
+/* Main card */
 .automation-card {
   width: 100%;
   background-color: #ffffff;
@@ -14,12 +14,7 @@
   box-sizing: border-box;
 }
 
-/* Header area at the top of the card */
-.automation-card-header {
-  margin-bottom: 28px;
-}
-
-/* Section title, similar to "Basic Information" */
+/* Title */
 .automation-card-title {
   margin: 0;
   font-size: 2rem;
@@ -27,19 +22,81 @@
   color: #111827;
 }
 
-/* Main content area */
-.automation-card-body {
+/* Layout: sidebar + editor */
+.automation-layout {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  gap: 30px;
+  margin-top: 20px;
 }
 
-/* Main textarea where users write the automated email */
+/* LEFT SIDEBAR */
+.automation-sidebar {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Sidebar buttons */
+.side-btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: white;
+  color: #111827;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* ACTIVE = black */
+.side-btn.active {
+  background-color: #111827;
+  color: white;
+  border-color: #111827;
+}
+
+/* HOVER = blue (only when NOT active) */
+.side-btn:not(.active):hover {
+  background-color: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+/* RIGHT SIDE EDITOR */
+.automation-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Template title */
+.automation-editor-title {
+  margin: 0 0 8px 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Label */
+.automation-label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+/* Textarea */
 .automation-textarea {
   width: 100%;
   min-height: 220px;
   padding: 18px 20px;
   font-size: 1rem;
+  line-height: 1.6;
+  color: #111827;
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 16px;
@@ -48,23 +105,16 @@
   font-family: inherit;
 }
 
-/* Focus styling so it feels polished */
+/* Focus styling */
 .automation-textarea:focus {
   outline: none;
   border-color: #94a3b8;
   box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
 }
 
-/* Button and saved text row */
-.automation-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 8px;
-}
-
 /* Save button */
 .automation-button {
+  width: fit-content;
   padding: 12px 20px;
   border: none;
   border-radius: 12px;
@@ -76,74 +126,15 @@
   transition: background-color 0.2s ease;
 }
 
-/* Slight colour change when hovering over the save button */
+/* Hover effect for save button */
 .automation-button:hover {
-  background: #555;
+  background-color: #1f2937;
 }
 
-/* Small confirmation message that appears after saving */
+/* Saved text */
 .automation-saved {
   margin: 0;
   font-size: 1rem;
   font-weight: 500;
   color: green;
-}
-
-/* Tabs container */
-.automation-tabs {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-/* Individual tab buttons */
-.tab {
-  padding: 10px 18px;
-  font-size: 1rem;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background: white;
-  cursor: pointer;
-  font-weight: 500;
-}
-
-/* Active tab styling */
-.tab.active {
-  background-color: #111827;
-  color: white;
-  border-color: #111827;
-}
-
-/* Hover effect */
-.tab:hover {
-  background: #f3f4f6;
-}
-
-/* Template button row */
-.template-buttons {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-/* Template buttons */
-.template-btn {
-  padding: 8px 14px;
-  font-size: 1rem;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background: white;
-  cursor: pointer;
-}
-
-/* Active template */
-.template-btn.active {
-  background-color: #111827;
-  color: white;
-  border-color: #111827;
-}
-
-.template-btn:hover {
-  background: #f3f4f6;
 }
