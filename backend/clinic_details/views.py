@@ -1,6 +1,11 @@
-from django.http import JsonResponse
+from rest_framework import generics
 from .models import Clinic
+from .serializers import ClinicSerializer
 
-def list_clinics(request):
-    clinics = Clinic.objects.all().values('clinic_id', 'clinic_name', 'address', 'postcode')
-    return JsonResponse(list(clinics), safe=False)
+class ClinicList(generics.ListAPIView):
+    queryset = Clinic.objects.all()
+    serializer_class = ClinicSerializer
+
+class ClinicDetail(generics.RetrieveAPIView):
+    queryset = Clinic.objects.all()
+    serializer_class = ClinicSerializer
