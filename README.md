@@ -2,7 +2,7 @@
 
 
 1. To run the backend Django server for API calls, open a new terminal:
-- run `pip install django djangorest framework django-cors-headers`
+- run `pip install django djangorestframework django-cors-headers`
 - run `pip install psycopg[binary]` 
 - run `cd backend` 
 - run `python manage.py runserver`
