@@ -1,6 +1,6 @@
 import './App.css'
 import Dashboard from './pages/Dashboard'
-import ClinicDetails from './pages/ClinicDetails'
+import ClinicInfo from './pages/ClinicInfo'
 import Conversations from './pages/Conversations'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
@@ -17,7 +17,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/clinic-details" element={<ClinicDetails />} />
+            <Route path="/clinic-info" element={<ClinicInfo />} />
             <Route path="/conversations" element={<Conversations />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/settings" element={<Settings />} />
