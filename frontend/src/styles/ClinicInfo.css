@@ -1,10 +1,11 @@
-/* ClinicInfo.css - shared for all Clinic Info tabs */
+/* ClinicInfo.css - Shared for all Clinic Info tabs */
 
 /* ---------- Body & Container ---------- */
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   background-color: #f9f9f9;
+  color: #333;
 }
 
 .clinic-container {
@@ -51,19 +52,25 @@ body {
   background-color: #ffffff;
 }
 
-/* ---------- Clinic Cards (from your current CSS) ---------- */
+/* ---------- Clinic Cards ---------- */
 .clinic-card {
   background: white;
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   padding: 25px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
   font-size: 16px;
   width: 100%;
   box-sizing: border-box;
   margin-bottom: 30px;
+  transition: box-shadow 0.2s ease;
 }
 
+.clinic-card:hover {
+  box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+}
+
+/* ---------- Card Headers & Edit Button ---------- */
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -74,80 +81,107 @@ body {
 .card-header h2 {
   margin: 0;
   font-size: 20px;
-  color: #333;
+  color: #222;
 }
 
 .edit-btn {
-  background: #2d7ff9;
-  color: white;
+  background: #2563eb;
+  color: #fff;
   border: none;
-  border-radius: 5px;
-  padding: 8px 16px;
+  border-radius: 6px;
+  padding: 6px 16px;
   cursor: pointer;
   outline: none;
-  font-size: 16px;
-  transition: background 0.2s ease;
+  font-size: 14px;
+  transition: background 0.2s ease, transform 0.1s ease;
 }
 
 .edit-btn:hover {
-  background: #1a5ed8;
+  background: #1e4fd1;
+  transform: translateY(-1px);
 }
 
+/* ---------- Tables ---------- */
 .info-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 16px;
+  border-collapse: separate;
+  border-spacing: 0 10px; /* vertical spacing */
+  font-size: 15px;
 }
 
-.info-table .label {
-  font-weight: 600;
-  width: 200px;
-  padding: 10px 0;
-  color: #555;
-  vertical-align: top;
-}
-
-.info-table .value {
-  padding: 10px 0;
-  color: #333;
-  width: auto;
-}
-
-.info-table input {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  outline: none;
-  font-size: 16px;
-  box-sizing: border-box;
-}
-
-.clinic-card ul {
-  list-style-type: disc;
-  padding-left: 20px;
-  margin: 0;
-}
-
-.clinic-card ul li {
-  padding: 6px 0;
-}
-
-.clinic-card ul li input {
-  width: 100%;
-  padding: 6px;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  outline: none;
-  box-sizing: border-box;
+.info-table tr {
+  background-color: #fefefe;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .info-table tr:hover {
   background-color: #f5f5f5;
 }
 
-/* ---------- Tab-Specific Containers (optional) ---------- */
+.info-table td {
+  padding: 12px 10px;
+  vertical-align: middle;
+}
+
+.info-table .label {
+  font-weight: 600;
+  color: #555;
+  width: 180px;
+  text-align: left;
+}
+
+.info-table .value {
+  color: #333;
+  text-align: left;
+}
+
+.info-table input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.info-table input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 4px rgba(37,99,235,0.3);
+}
+
+/* ---------- Lists (Services / Social) ---------- */
+.clinic-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clinic-card ul li {
+  background: #f8fafc;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  display: inline-block;
+}
+
+.clinic-card ul li input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-size: 14px;
+}
+
+/* ---------- Table Row Hover ---------- */
+.info-table tr:hover {
+  background-color: #f5f5f5;
+}
+
+/* ---------- Tab-Specific Containers ---------- */
 .ai-setup-container {
   background-color: #f0f7ff;
   padding: 20px;
@@ -170,6 +204,7 @@ body {
 @media screen and (max-width: 768px) {
   .info-table .label {
     width: 120px;
+    font-size: 14px;
   }
 
   .card-header h2 {
@@ -177,8 +212,8 @@ body {
   }
 
   .edit-btn {
-    padding: 6px 12px;
-    font-size: 14px;
+    font-size: 12px;
+    padding: 5px 10px;
   }
 
   .tabs {
@@ -187,5 +222,9 @@ body {
 
   .tab-button {
     margin-bottom: 5px;
+  }
+
+  .clinic-card ul {
+    flex-direction: column;
   }
 }

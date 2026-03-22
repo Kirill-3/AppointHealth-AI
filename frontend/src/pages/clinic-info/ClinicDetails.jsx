@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "../../styles/ClinicInfo.css";
 
 function ClinicDetails() {
-  // Editing state for all sections
+  const [loading, setLoading] = useState(true);
+
+  // Editing state
   const [editingSection, setEditingSection] = useState({
     keyInfo: false,
     location: false,
@@ -11,48 +13,56 @@ function ClinicDetails() {
     social: false,
   });
 
-  // Key Information
-  const [clinicName, setClinicName] = useState("Cardiff Spine Chiropractic");
-  const [phone, setPhone] = useState("029 1234 5678");
-  const [email, setEmail] = useState("info@clinic.com");
-  const [website, setWebsite] = useState("www.cardiffspine.co.uk");
+  // Data states (EMPTY initially)
+  const [clinicName, setClinicName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
 
-  // Location
-  const [street, setStreet] = useState("123 Queen Street");
-  const [city, setCity] = useState("Cardiff");
-  const [postcode, setPostcode] = useState("CF10 1AA");
-  const [country, setCountry] = useState("United Kingdom");
+  const [street, setStreet] = useState("");
+  const [city, setCity] = useState("");
+  const [postcode, setPostcode] = useState("");
+  const [country, setCountry] = useState("");
 
-  // Operating Hours
-  const [hours, setHours] = useState({
-    Monday: "9:00 AM - 5:00 PM",
-    Tuesday: "9:00 AM - 5:00 PM",
-    Wednesday: "9:00 AM - 5:00 PM",
-    Thursday: "9:00 AM - 5:00 PM",
-    Friday: "9:00 AM - 5:00 PM",
-    Saturday: "10:00 AM - 2:00 PM",
-    Sunday: "Closed",
-  });
+  const [hours, setHours] = useState({});
+  const [services, setServices] = useState([]);
+  const [social, setSocial] = useState({});
 
-  // Services
-  const [services, setServices] = useState([
-    "Chiropractic Adjustment",
-    "Massage Therapy",
-    "Physiotherapy",
-    "Acupuncture",
-  ]);
+  // FETCH DATA FROM BACKEND
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/api/clinic-info/details/")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.length > 0) {
+          const clinic = data[0];
 
-  // Social Media
-  const [social, setSocial] = useState({
-    Facebook: "facebook.com/CardiffSpine",
-    Instagram: "@cardiffspine",
-    Twitter: "@CardiffSpineChiro",
-  });
+          setClinicName(clinic.clinic.clinic_name);
+          setPhone(clinic.phone);
+          setEmail(clinic.email);
+          setWebsite(clinic.website);
 
-  // Toggle edit mode for a section
+          setStreet(clinic.street);
+          setCity(clinic.city);
+          setPostcode(clinic.postcode);
+          setCountry(clinic.country);
+
+          setHours(clinic.operating_hours || {});
+          setServices(clinic.services || []);
+          setSocial(clinic.social_media || {});
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, []);
+
   const toggleEdit = (section) => {
     setEditingSection((prev) => ({ ...prev, [section]: !prev[section] }));
   };
+
+  if (loading) return <p>Loading clinic data...</p>;
 
   return (
     <div className="clinic-container">
@@ -62,59 +72,47 @@ function ClinicDetails() {
       <div className="clinic-card">
         <div className="card-header">
           <h2>Key Information</h2>
-          <button className="edit-btn" onClick={() => toggleEdit("keyInfo")}>
+          <button onClick={() => toggleEdit("keyInfo")}>
             {editingSection.keyInfo ? "Save" : "Edit"}
           </button>
         </div>
-        <table className="info-table">
+        <table>
           <tbody>
             <tr>
-              <td className="label">Clinic Name:</td>
-              <td className="value">
+              <td>Clinic Name:</td>
+              <td>
                 {editingSection.keyInfo ? (
-                  <input
-                    value={clinicName}
-                    onChange={(e) => setClinicName(e.target.value)}
-                  />
+                  <input value={clinicName} onChange={(e) => setClinicName(e.target.value)} />
                 ) : (
                   clinicName
                 )}
               </td>
             </tr>
             <tr>
-              <td className="label">Phone:</td>
-              <td className="value">
+              <td>Phone:</td>
+              <td>
                 {editingSection.keyInfo ? (
-                  <input
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
+                  <input value={phone} onChange={(e) => setPhone(e.target.value)} />
                 ) : (
                   phone
                 )}
               </td>
             </tr>
             <tr>
-              <td className="label">Email:</td>
-              <td className="value">
+              <td>Email:</td>
+              <td>
                 {editingSection.keyInfo ? (
-                  <input
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
+                  <input value={email} onChange={(e) => setEmail(e.target.value)} />
                 ) : (
                   email
                 )}
               </td>
             </tr>
             <tr>
-              <td className="label">Website:</td>
-              <td className="value">
+              <td>Website:</td>
+              <td>
                 {editingSection.keyInfo ? (
-                  <input
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                  />
+                  <input value={website} onChange={(e) => setWebsite(e.target.value)} />
                 ) : (
                   website
                 )}
@@ -124,19 +122,19 @@ function ClinicDetails() {
         </table>
       </div>
 
-      {/* Location / Address */}
+      {/* Location */}
       <div className="clinic-card">
         <div className="card-header">
-          <h2>Location / Address</h2>
-          <button className="edit-btn" onClick={() => toggleEdit("location")}>
+          <h2>Location</h2>
+          <button onClick={() => toggleEdit("location")}>
             {editingSection.location ? "Save" : "Edit"}
           </button>
         </div>
-        <table className="info-table">
+        <table>
           <tbody>
             <tr>
-              <td className="label">Street:</td>
-              <td className="value">
+              <td>Street:</td>
+              <td>
                 {editingSection.location ? (
                   <input value={street} onChange={(e) => setStreet(e.target.value)} />
                 ) : (
@@ -145,8 +143,8 @@ function ClinicDetails() {
               </td>
             </tr>
             <tr>
-              <td className="label">City:</td>
-              <td className="value">
+              <td>City:</td>
+              <td>
                 {editingSection.location ? (
                   <input value={city} onChange={(e) => setCity(e.target.value)} />
                 ) : (
@@ -155,8 +153,8 @@ function ClinicDetails() {
               </td>
             </tr>
             <tr>
-              <td className="label">Postcode:</td>
-              <td className="value">
+              <td>Postcode:</td>
+              <td>
                 {editingSection.location ? (
                   <input value={postcode} onChange={(e) => setPostcode(e.target.value)} />
                 ) : (
@@ -165,8 +163,8 @@ function ClinicDetails() {
               </td>
             </tr>
             <tr>
-              <td className="label">Country:</td>
-              <td className="value">
+              <td>Country:</td>
+              <td>
                 {editingSection.location ? (
                   <input value={country} onChange={(e) => setCountry(e.target.value)} />
                 ) : (
@@ -178,20 +176,20 @@ function ClinicDetails() {
         </table>
       </div>
 
-      {/* Operating Hours */}
+      {/* Hours */}
       <div className="clinic-card">
         <div className="card-header">
           <h2>Operating Hours</h2>
-          <button className="edit-btn" onClick={() => toggleEdit("hours")}>
+          <button onClick={() => toggleEdit("hours")}>
             {editingSection.hours ? "Save" : "Edit"}
           </button>
         </div>
-        <table className="info-table">
+        <table>
           <tbody>
-            {Object.entries(hours).map(([day, time]) => (
+            {Object.entries(hours || {}).map(([day, time]) => (
               <tr key={day}>
-                <td className="label">{day}:</td>
-                <td className="value">
+                <td>{day}</td>
+                <td>
                   {editingSection.hours ? (
                     <input
                       value={time}
@@ -209,50 +207,48 @@ function ClinicDetails() {
         </table>
       </div>
 
-      {/* Services Offered */}
+      {/* Services */}
       <div className="clinic-card">
         <div className="card-header">
-          <h2>Services Offered</h2>
-          <button className="edit-btn" onClick={() => toggleEdit("services")}>
+          <h2>Services</h2>
+          <button onClick={() => toggleEdit("services")}>
             {editingSection.services ? "Save" : "Edit"}
           </button>
         </div>
         <ul>
-          {editingSection.services ? (
-            services.map((service, i) => (
-              <li key={i}>
+          {(services || []).map((service, i) => (
+            <li key={i}>
+              {editingSection.services ? (
                 <input
                   value={service}
-                  onChange={(e) =>
-                    setServices((prev) => {
-                      const updated = [...prev];
-                      updated[i] = e.target.value;
-                      return updated;
-                    })
-                  }
+                  onChange={(e) => {
+                    const updated = [...services];
+                    updated[i] = e.target.value;
+                    setServices(updated);
+                  }}
                 />
-              </li>
-            ))
-          ) : (
-            services.map((service, i) => <li key={i}>{service}</li>)
-          )}
+              ) : (
+                service
+              )}
+            </li>
+          ))}
         </ul>
       </div>
 
-      {/* Social Media */}
+      {/* Social */}
       <div className="clinic-card">
         <div className="card-header">
-          <h2>Online Presence</h2>
-          <button className="edit-btn" onClick={() => toggleEdit("social")}>
+          <h2>Social</h2>
+          <button onClick={() => toggleEdit("social")}>
             {editingSection.social ? "Save" : "Edit"}
           </button>
         </div>
-        <table className="info-table">
+        <table>
           <tbody>
-            {Object.entries(social).map(([platform, handle]) => (
+            {Object.entries(social || {}).map(([platform, handle]) => (
               <tr key={platform}>
-                <td className="label">{platform}:</td>
-                <td className="value">
+                <td>{platform}</td>
+                <td>
                   {editingSection.social ? (
                     <input
                       value={handle}
