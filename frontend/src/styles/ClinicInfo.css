@@ -1,18 +1,57 @@
+/* ClinicInfo.css - shared for all Clinic Info tabs */
+
+/* ---------- Body & Container ---------- */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #f9f9f9; 
-  
+  background-color: #f9f9f9;
 }
 
 .clinic-container {
-  width: 95%;           
-  max-width: 1200px;    
+  width: 95%;
+  max-width: 1200px;
   margin: 40px auto;
   padding: 0 20px;
 }
 
+/* ---------- Top Tabs ---------- */
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #ccc;
+  margin-bottom: 20px;
+}
 
+.tab-button {
+  padding: 10px 20px;
+  margin-right: 5px;
+  cursor: pointer;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  border-radius: 5px 5px 0 0;
+  background-color: #e5e5e5;
+  transition: background-color 0.2s;
+}
+
+.tab-button:hover {
+  background-color: #d4d4d4;
+}
+
+.tab-button.active {
+  background-color: #ffffff;
+  border: 2px solid #ccc;
+  border-bottom: none;
+  font-weight: 600;
+}
+
+.tab-content {
+  padding: 20px;
+  border: 2px solid #ccc;
+  border-radius: 0 5px 5px 5px;
+  background-color: #ffffff;
+}
+
+/* ---------- Clinic Cards (from your current CSS) ---------- */
 .clinic-card {
   background: white;
   border: 1px solid #e0e0e0;
@@ -22,9 +61,8 @@ body {
   font-size: 16px;
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 30px;  
+  margin-bottom: 30px;
 }
-
 
 .card-header {
   display: flex;
@@ -35,7 +73,7 @@ body {
 
 .card-header h2 {
   margin: 0;
-  font-size: 20px;    
+  font-size: 20px;
   color: #333;
 }
 
@@ -56,27 +94,27 @@ body {
 }
 
 .info-table {
-  width: 100%;          
+  width: 100%;
   border-collapse: collapse;
   font-size: 16px;
 }
 
 .info-table .label {
   font-weight: 600;
-  width: 200px;         
+  width: 200px;
   padding: 10px 0;
   color: #555;
-  vertical-align: top; 
+  vertical-align: top;
 }
 
 .info-table .value {
   padding: 10px 0;
   color: #333;
-  width: auto;         
+  width: auto;
 }
 
 .info-table input {
-  width: 100%;         
+  width: 100%;
   padding: 8px;
   border: 1px solid #ccc;
   border-radius: 4px;
@@ -84,7 +122,6 @@ body {
   font-size: 16px;
   box-sizing: border-box;
 }
-
 
 .clinic-card ul {
   list-style-type: disc;
@@ -110,9 +147,29 @@ body {
   background-color: #f5f5f5;
 }
 
+/* ---------- Tab-Specific Containers (optional) ---------- */
+.ai-setup-container {
+  background-color: #f0f7ff;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.staff-container {
+  background-color: #fff7f0;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.communications-container {
+  background-color: #f7fff0;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+/* ---------- Responsive ---------- */
 @media screen and (max-width: 768px) {
   .info-table .label {
-    width: 120px;      
+    width: 120px;
   }
 
   .card-header h2 {
@@ -122,5 +179,13 @@ body {
   .edit-btn {
     padding: 6px 12px;
     font-size: 14px;
+  }
+
+  .tabs {
+    flex-wrap: wrap;
+  }
+
+  .tab-button {
+    margin-bottom: 5px;
   }
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import "../styles/ClinicInfo.css"; 
+import "../../styles/ClinicInfo.css";
 
-function ClinicInfo() {
+function ClinicDetails() {
   // Editing state for all sections
   const [editingSection, setEditingSection] = useState({
     keyInfo: false,
@@ -273,4 +273,4 @@ function ClinicInfo() {
   );
 }
 
-export default ClinicInfo;
+export default ClinicDetails;

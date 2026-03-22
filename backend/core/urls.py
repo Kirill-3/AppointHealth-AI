@@ -17,15 +17,9 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from api.views import register
-from clinic_details.views import list_clinics
-from clinic_details import views
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/register/', register, name='register'),
-    path('api/clinics/', list_clinics, name='list_clinics'),
-    path('api/clinics/<uuid:pk>/', views.ClinicDetail.as_view(), name='clinic-detail'),
-
-
-    
+    path('api/register/', register, name='register'),   
 ]
