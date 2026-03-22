@@ -1,9 +1,7 @@
-// Reference: https://www.geeksforgeeks.org/reactjs/how-to-create-a-responsive-sidebar-with-dropdown-menu-in-reactjs/
-
 import { NavLink } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 const pages = [
-  { name: 'Register', path: '/register' },
   { name: 'Dashboard', path: '/' },
   { name: 'Clinic Info', path: '/clinic-info' },
   { name: 'Conversations', path: '/conversations' },
@@ -12,8 +10,35 @@ const pages = [
 ]
 
 function Sidebar() {
+  const { user } = useAuth()
+  // separate the sidebar for admin and non-admin users
   return (
     <nav className="sidebar">
+      {user ? (
+        <>
+          <NavLink
+            to="/account"
+            className={({ isActive }) => `sidebar-button sidebar-user-link ${isActive ? 'active' : ''}`}
+          >
+            {user.name}
+          </NavLink>
+          {user.roleName === 'admin' && (
+            <NavLink
+              to="/register"
+              className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}
+            >
+              Register
+            </NavLink>
+          )}
+        </>
+      ) : (
+        <NavLink
+          to="/login"
+          className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}
+        >
+          Login
+        </NavLink>
+      )}
       {pages.map((page) => (
         <NavLink
           key={page.name}
