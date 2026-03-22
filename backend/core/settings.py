@@ -38,8 +38,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'corsheaders',
+    'rest_framework',
     'api',
-    'clinic_details'
+    'clinic_info',
 ]
 
 MIDDLEWARE = [

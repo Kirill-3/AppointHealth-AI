@@ -17,9 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from api.views import register
+from django.urls import path, include
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/register/', register, name='register'),   
+    path('api/register/', register, name='register'),
+    path('api/clinic-info/', include('clinic_info.urls')),   
 ]
