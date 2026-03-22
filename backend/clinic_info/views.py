@@ -1,3 +1,12 @@
+"""
+Views for the clinic_info app.
+
+This module defines API views for retrieving clinic data.
+
+Classes:
+- ClinicDetailView(APIView): Handles GET requests to return detailed information
+  about all clinics, serialized using ClinicDetailSerializer.
+"""
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .models import ClinicDetail

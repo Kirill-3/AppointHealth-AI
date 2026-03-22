@@ -1,3 +1,18 @@
+"""
+Models for the clinic_info app.
+
+This module defines the database models representing clinics and their detailed information.
+
+Models:
+- Clinic: Stores basic clinic information (ID and name).
+- ClinicDetail: Stores detailed clinic information, including contact info, address, 
+  operating hours, services, and social media links.
+
+Notes:
+- `managed = False` is set because these tables exist in the database already.
+- UUID fields are used as primary keys for unique identification.
+- ForeignKey relationships link ClinicDetail to Clinic.
+"""
 import uuid
 from django.db import models
 
@@ -32,7 +47,7 @@ class ClinicDetail(models.Model):
 
     class Meta:
         db_table = "clinic_details"
-        managed = False   # 🔥 CRITICAL
+        managed = False  
 
     def __str__(self):
         return str(self.detail_id)
