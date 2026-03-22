@@ -40,7 +40,9 @@
 11. Run Migrations.sql
 12. Run data.sql
 
-
+*Admin Login details*
+Email: Lunax.digital@email.com
+Password: Lunaxdigi123
 
 ## Add your files
 
