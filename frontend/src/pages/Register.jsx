@@ -50,6 +50,7 @@ function Register() {
       const res = await fetch('http://localhost:8000/api/register/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ name, email, password, clinicName, address, postcode }),
       })
       const data = await res.json()
@@ -172,10 +173,6 @@ function Register() {
             Create account
           </button>
         </form>
-
-        <p className="auth-footer">
-          Already have an account? <Link to="/login">Login</Link>
-        </p>
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
 function Login() {
@@ -30,13 +30,17 @@ function Login() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        credentials: 'include',
         body: JSON.stringify({ email, password }),
       })
       const data = await res.json()
 
       if (res.ok) {
-        login({ staff_id: data.staff_id, staff_name: data.staff_name, staff_email: email })
+        login({
+          staff_id: data.staff_id,
+          staff_name: data.staff_name,
+          staff_email: email,
+          role_name: data.role_name,
+        })
         setMessage({ text: data.message, type: 'success' })
         setEmail('')
         setPassword('')
@@ -93,9 +97,7 @@ function Login() {
           </button>
         </form>
 
-        <p className="auth-footer">
-          Don&apos;t have an account? <Link to="/register">Register</Link>
-        </p>
+        <p className="auth-footer">Want to join us? Contact us.</p>
       </div>
     </div>
   )
