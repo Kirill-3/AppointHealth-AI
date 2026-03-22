@@ -163,7 +163,7 @@ def login(request):
         request.session['staff_email'] = email
 
         return JsonResponse({
-            'message': f'Welcome back, {staff_name}!',
+            'message': f'Welcome, {staff_name}!',
             'staff_id': str(staff_id),
             'staff_name': staff_name,
         }, status=200)
