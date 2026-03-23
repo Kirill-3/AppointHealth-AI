@@ -1,0 +1,25 @@
+"""
+Serializers for the clinic_info app.
+
+This module defines serializers for the Clinic and ClinicDetail models, enabling
+conversion between model instances and JSON representations for API responses.
+
+Serializers:
+- ClinicSerializer: Serializes all fields of the Clinic model.
+- ClinicDetailSerializer: Serializes all fields of the ClinicDetail model and
+  nests ClinicSerializer to include related clinic information.
+"""
+from rest_framework import serializers
+from .models import Clinic, ClinicDetail
+
+class ClinicSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Clinic
+        fields = "__all__"
+
+class ClinicDetailSerializer(serializers.ModelSerializer):
+    clinic = ClinicSerializer()
+
+    class Meta:
+        model = ClinicDetail
+        fields = "__all__"

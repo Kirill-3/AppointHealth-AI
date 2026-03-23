@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 
 const pages = [
   { name: 'Dashboard', path: '/' },
-  { name: 'Clinic Details', path: '/clinic-details' },
+  { name: 'Clinic Info', path: '/clinic-info' },
   { name: 'Conversations', path: '/conversations' },
   { name: 'Analytics', path: '/analytics' },
   { name: 'Settings', path: '/settings' },

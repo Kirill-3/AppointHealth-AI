@@ -7,10 +7,23 @@ CREATE TYPE appointment_status_types AS ENUM ('cancelled', 'rearranged', 'going 
 
 CREATE TABLE clinics (
     clinic_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    clinic_name VARCHAR(255) UNIQUE NOT NULL,
-    address VARCHAR(255) UNIQUE NOT NULL,
-    postcode VARCHAR(20) UNIQUE NOT NULL
+    clinic_name VARCHAR(255) UNIQUE NOT NULL
     -- ADD GEOMETRY??
+);
+
+CREATE TABLE clinic_details (
+    detail_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE,
+    phone VARCHAR(50),
+    email VARCHAR(100),
+    website VARCHAR(200),
+    street VARCHAR(255),
+    city VARCHAR(100),
+    postcode VARCHAR(20),
+    country VARCHAR(100),
+    operating_hours JSONB,
+    services JSONB,
+    social_media JSONB
 );
 
 CREATE TABLE appointment_types (

@@ -8,10 +8,56 @@ INSERT INTO roles (role_id, role_name) VALUES
 INSERT INTO contact_platforms (contact_platform_id, platform_name) VALUES
     ('b0000000-0000-0000-0000-000000000001', 'WhatsApp');
 
-INSERT INTO clinics (clinic_id, clinic_name, address, postcode) VALUES
-    ('c0000000-0000-0000-0000-000000000001', 'Cardiff Central Clinic', '12 High Street, Cardiff',  'CF10 1AA'),
-    ('c0000000-0000-0000-0000-000000000002', 'Swansea Bay Clinic',     '45 Queen Street, Swansea', 'SA1 3AB'),
-    ('c0000000-0000-0000-0000-000000000003', 'Newport Health Clinic',  '8 Castle Road, Newport',   'NP20 4BX');
+INSERT INTO clinics (clinic_id, clinic_name) VALUES
+    ('c0000000-0000-0000-0000-000000000001', 'Cardiff Central Clinic'),
+    ('c0000000-0000-0000-0000-000000000002', 'Swansea Bay Clinic'),
+    ('c0000000-0000-0000-0000-000000000003', 'Newport Health Clinic');
+
+
+INSERT INTO clinic_details (
+    detail_id,
+    clinic_id,
+    phone,
+    email,
+    website,
+    street,
+    city,
+    postcode,
+    country,
+    operating_hours,
+    services,
+    social_media
+) VALUES (
+    gen_random_uuid(),
+    'c0000000-0000-0000-0000-000000000001',  -- Cardiff Central Clinic
+    '029 1234 5678',
+    'info@cardiffspine.co.uk',
+    'www.cardiffspine.co.uk',
+    '123 Queen Street',
+    'Cardiff',
+    'CF10 1AA',
+    'United Kingdom',  -- <- this is fine now
+    '{
+        "Monday": "9:00 AM - 5:00 PM",
+        "Tuesday": "9:00 AM - 5:00 PM",
+        "Wednesday": "9:00 AM - 5:00 PM",
+        "Thursday": "9:00 AM - 5:00 PM",
+        "Friday": "9:00 AM - 5:00 PM",
+        "Saturday": "10:00 AM - 2:00 PM",
+        "Sunday": "Closed"
+    }'::jsonb,
+    '[
+        "Chiropractic Adjustment",
+        "Massage Therapy",
+        "Physiotherapy",
+        "Acupuncture"
+    ]'::jsonb,
+    '{
+        "Facebook": "facebook.com/CardiffSpine",
+        "Instagram": "@cardiffspine",
+        "Twitter": "@CardiffSpineChiro"
+    }'::jsonb
+);
 
 INSERT INTO appointment_types (appointment_type_id, service_name, appointment_length, appointment_price, cancellation_fee_percentage) VALUES
     ('d0000000-0000-0000-0000-000000000001', 'Initial Consultation', '40 minutes', 120.00, 100.00),
