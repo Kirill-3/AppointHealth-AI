@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import "./AutomationEmail.css";
+import "../../styles/AutomationEmail.css";
 
 
 // For now we only save it in localStorage because the database has not been built yet.

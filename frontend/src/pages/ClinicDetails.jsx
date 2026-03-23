@@ -1,4 +1,4 @@
-import AutomationEmail from "../components/AutomationEmail";
+import AutomationEmail from "./clinic-info/AutomationEmail";
 
 function ClinicDetails() {
   return (

@@ -7,6 +7,7 @@ function ClinicInfoLayout() {
     { name: "AI Setup", path: "ai-setup" },
     { name: "Staff", path: "staff" },
     { name: "Communications", path: "communications" },
+    {name: "Automation Emails", path: "automation-emails"}
   ];
 
   return (
