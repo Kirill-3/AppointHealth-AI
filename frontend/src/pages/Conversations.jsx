@@ -83,6 +83,25 @@ function Conversations() {
     statusSortDir,
   ])
 
+  const currentDir =
+    sortBy === 'started'
+      ? startedSortDir
+      : sortBy === 'lastMessage'
+        ? lastMessageSortDir
+        : sortBy === 'followUp'
+          ? followUpSortDir
+          : sortBy === 'status'
+            ? statusSortDir
+            : nameSortDir
+
+  const toggleCurrentDir = () => {
+    if (sortBy === 'started') return setStartedSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    if (sortBy === 'lastMessage') return setLastMessageSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    if (sortBy === 'followUp') return setFollowUpSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    if (sortBy === 'status') return setStatusSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    return setNameSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+  }
+
   if (loading) return <p>Loading...</p>
 
   return (
@@ -90,64 +109,28 @@ function Conversations() {
       <h1>Conversations</h1>
 
       <div className="conversations-controls">
-        <button
-          type="button"
-          className="sort-button"
-          onClick={() => {
-            setSortBy('name')
-            setNameSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-          }}
-          aria-label={`Sort by name ${nameSortDir === 'asc' ? 'descending' : 'ascending'}`}
-        >
-          Sort by name: {nameSortDir === 'asc' ? 'A → Z' : 'Z → A'}
-        </button>
+        <label>
+          Sort by:{' '}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort conversations by"
+          >
+            <option value="name">Name</option>
+            <option value="started">Started</option>
+            <option value="lastMessage">Last message</option>
+            <option value="followUp">Follow up</option>
+            <option value="status">Status</option>
+          </select>
+        </label>
 
         <button
           type="button"
           className="sort-button"
-          onClick={() => {
-            setSortBy('started')
-            setStartedSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-          }}
-          aria-label={`Sort by started ${startedSortDir === 'asc' ? 'descending' : 'ascending'}`}
+          onClick={toggleCurrentDir}
+          aria-label={`Toggle sort direction (currently ${currentDir === 'asc' ? 'ascending' : 'descending'})`}
         >
-          Sort by started: {startedSortDir === 'asc' ? 'Old → New' : 'New → Old'}
-        </button>
-
-        <button
-          type="button"
-          className="sort-button"
-          onClick={() => {
-            setSortBy('lastMessage')
-            setLastMessageSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-          }}
-          aria-label={`Sort by last message ${lastMessageSortDir === 'asc' ? 'descending' : 'ascending'}`}
-        >
-          Sort by last message: {lastMessageSortDir === 'asc' ? 'Old → New' : 'New → Old'}
-        </button>
-
-        <button
-          type="button"
-          className="sort-button"
-          onClick={() => {
-            setSortBy('followUp')
-            setFollowUpSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-          }}
-          aria-label={`Sort by follow up ${followUpSortDir === 'asc' ? 'descending' : 'ascending'}`}
-        >
-          Sort by follow up: {followUpSortDir === 'asc' ? 'No → Yes' : 'Yes → No'}
-        </button>
-
-        <button
-          type="button"
-          className="sort-button"
-          onClick={() => {
-            setSortBy('status')
-            setStatusSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-          }}
-          aria-label={`Sort by status ${statusSortDir === 'asc' ? 'descending' : 'ascending'}`}
-        >
-          Sort by status: {statusSortDir === 'asc' ? 'Active → Closed' : 'Closed → Active'}
+          {currentDir === 'asc' ? 'Ascending' : 'Descending'}
         </button>
       </div>
 
