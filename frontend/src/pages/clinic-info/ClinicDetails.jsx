@@ -1,8 +1,13 @@
 import { useState, useEffect } from "react";
 import "../../styles/ClinicInfo.css";
+import { useAuth } from "../../context/AuthContext";
+
 
 function ClinicDetails() {
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
 
   // Editing state
   const [editingSection, setEditingSection] = useState({
@@ -59,8 +64,20 @@ function ClinicDetails() {
   }, []);
 
   const toggleEdit = (section) => {
-    setEditingSection((prev) => ({ ...prev, [section]: !prev[section] }));
-  };
+  if (!user) {
+    setPopupMessage("You must be logged in to edit.");
+    setShowPopup(true);
+    return;
+  }
+
+  if (user.roleName?.toLowerCase() !== "admin") {
+    setPopupMessage("You must be an admin to make changes.");
+    setShowPopup(true);
+    return;
+  }
+
+  setEditingSection((prev) => ({ ...prev, [section]: !prev[section] }));
+};
 
   if (loading) return <p>Loading clinic data...</p>;
 
@@ -265,8 +282,32 @@ function ClinicDetails() {
           </tbody>
         </table>
       </div>
+
+        {showPopup && (
+          <div
+            className="popup-overlay"
+            onClick={() => setShowPopup(false)}
+          >
+            <div
+              className="popup-box"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="popup-close"
+                onClick={() => setShowPopup(false)}
+              >
+                ×
+              </button>
+              <p>{popupMessage}</p>
+            </div>
+          </div>
+        )}
+      
     </div>
+    
   );
+
+  
 }
 
 export default ClinicDetails;
