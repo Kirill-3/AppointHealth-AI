@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import './Conversations.css'
+import {
+  fetchConversations,
+  fetchConversationStars,
+  setConversationStar,
+} from '../api/conversationsApi'
 
 function Conversations() {
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
   const [starredSet, setStarredSet] = useState(() => new Set())
   const navigate = useNavigate()
-
-  const API_BASE = 'http://localhost:8000'
-  const CONVERSATIONS_URL = `${API_BASE}/api/conversations/`
-  const STARS_LIST_URL = `${API_BASE}/api/conversations/conversation-stars/`
-  const STAR_DETAIL_URL = (id) => `${API_BASE}/api/conversations/conversation-stars/${encodeURIComponent(id)}/`
 
   const isStarred = (conversationId) => starredSet.has(String(conversationId))
 
@@ -27,17 +27,9 @@ function Conversations() {
     })
 
     try {
-      const res = await fetch(STAR_DETAIL_URL(id), {
-        method: 'PUT',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ starred: next }),
-      })
-
-      if (!res.ok) throw new Error(`Failed to update star: ${res.status}`)
+      await setConversationStar(id, next)
     } catch (err) {
       console.error('Error updating star:', err)
-
       setStarredSet((prev) => {
         const copy = new Set(prev)
         if (next) copy.delete(id)
@@ -52,15 +44,10 @@ function Conversations() {
 
     const load = async () => {
       try {
-        const [convRes, starsRes] = await Promise.all([
-          fetch(CONVERSATIONS_URL, { credentials: 'include' }),
-          fetch(STARS_LIST_URL, { credentials: 'include' }),
+        const [convData, starsData] = await Promise.all([
+          fetchConversations(),
+          fetchConversationStars(),
         ])
-
-        if (!convRes.ok) throw new Error(`Failed to fetch conversations: ${convRes.status}`)
-
-        const convData = await convRes.json()
-        const starsData = starsRes.ok ? await starsRes.json() : { starred_ids: [] }
 
         if (cancelled) return
 
