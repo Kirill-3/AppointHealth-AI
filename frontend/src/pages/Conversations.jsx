@@ -11,6 +11,7 @@ function Conversations() {
   const [startedSortDir, setStartedSortDir] = useState('asc')
   const [lastMessageSortDir, setLastMessageSortDir] = useState('asc')
   const [followUpSortDir, setFollowUpSortDir] = useState('asc')
+  const [statusSortDir, setStatusSortDir] = useState('asc')
 
   const navigate = useNavigate()
 
@@ -46,7 +47,6 @@ function Conversations() {
     }
 
     if (sortBy === 'followUp') {
-      // false -> 0, true -> 1
       const dir = followUpSortDir === 'asc' ? 1 : -1
       return list.sort((a, b) => {
         const aVal = a.follow_up_message_sent ? 1 : 0
@@ -55,13 +55,33 @@ function Conversations() {
       })
     }
 
+    if (sortBy === 'status') {
+      const dir = statusSortDir === 'asc' ? 1 : -1
+      const rank = (status) => {
+        const v = (status ?? '').toString().trim().toLowerCase()
+        if (v === 'active') return 0
+        if (v === 'closed') return 1
+        return 2
+      }
+
+      return list.sort((a, b) => dir * (rank(a.status) - rank(b.status)))
+    }
+
     const dir = nameSortDir === 'asc' ? 1 : -1
     return list.sort((a, b) => {
       const nameA = (a.customer_name ?? '').toString().trim()
       const nameB = (b.customer_name ?? '').toString().trim()
       return dir * nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
     })
-  }, [conversations, sortBy, nameSortDir, startedSortDir, lastMessageSortDir, followUpSortDir])
+  }, [
+    conversations,
+    sortBy,
+    nameSortDir,
+    startedSortDir,
+    lastMessageSortDir,
+    followUpSortDir,
+    statusSortDir,
+  ])
 
   if (loading) return <p>Loading...</p>
 
@@ -116,6 +136,18 @@ function Conversations() {
           aria-label={`Sort by follow up ${followUpSortDir === 'asc' ? 'descending' : 'ascending'}`}
         >
           Sort by follow up: {followUpSortDir === 'asc' ? 'No → Yes' : 'Yes → No'}
+        </button>
+
+        <button
+          type="button"
+          className="sort-button"
+          onClick={() => {
+            setSortBy('status')
+            setStatusSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+          }}
+          aria-label={`Sort by status ${statusSortDir === 'asc' ? 'descending' : 'ascending'}`}
+        >
+          Sort by status: {statusSortDir === 'asc' ? 'Active → Closed' : 'Closed → Active'}
         </button>
       </div>
 
