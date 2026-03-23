@@ -115,6 +115,20 @@ CREATE TABLE messages (
 );
 
 
+CREATE TABLE IF NOT EXISTS conversation_stars (
+  staff_id UUID NOT NULL,
+  conversation_id UUID NOT NULL,
+  starred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (staff_id, conversation_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_stars_staff_id
+  ON conversation_stars(staff_id);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_stars_conversation_id
+  ON conversation_stars(conversation_id);
+
+
 CREATE OR REPLACE FUNCTION update_last_message_datetime()
 RETURNS TRIGGER AS $$
 BEGIN

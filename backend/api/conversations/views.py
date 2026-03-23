@@ -1,9 +1,12 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework import status
 from .models import Conversation
+from django.conf import settings
 from .serializers import ConversationSerializer
 from .models import Message
 from .serializers import MessageSerializer
+import psycopg
 
 
 @api_view(['GET'])
@@ -28,3 +31,113 @@ def get_conversation_messages(request, conversation_id):
         'conversation': conversation_data,
         'messages': messages_data,
     })
+
+def get_db_connection():
+    db = settings.DATABASES['default']
+    return psycopg.connect(
+        dbname=db['NAME'],
+        user=db['USER'],
+        password=db.get('PASSWORD', ''),
+        host=db.get('HOST', 'localhost'),
+        port=db.get('PORT', '5432'),
+    )
+
+
+def _require_staff_session(request):
+    staff_id = request.session.get('staff_id')
+    if not staff_id:
+        return None, Response({'error': 'Authentication required.'}, status=status.HTTP_401_UNAUTHORIZED)
+    return staff_id, None
+
+
+@api_view(['GET'])
+def get_conversations(request):
+    conversations = Conversation.objects.select_related('customer').all().order_by('-last_message_datetime')
+    serializer = ConversationSerializer(conversations, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def get_conversation_messages(request, conversation_id):
+    try:
+        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id)
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=404)
+
+    messages = Message.objects.filter(conversation=conversation).order_by('message_timestamp')
+
+    conversation_data = ConversationSerializer(conversation).data
+    messages_data = MessageSerializer(messages, many=True).data
+
+    return Response({
+        'conversation': conversation_data,
+        'messages': messages_data,
+    })
+
+
+@api_view(['GET'])
+def conversation_stars_list(request):
+    staff_id, err = _require_staff_session(request)
+    if err:
+        return err
+
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT conversation_id
+                FROM conversation_stars
+                WHERE staff_id = %s
+                ORDER BY starred_at DESC
+                """,
+                (staff_id,),
+            )
+            rows = cur.fetchall()
+        conn.close()
+
+        return Response({'starred_ids': [str(r[0]) for r in rows]}, status=status.HTTP_200_OK)
+    except Exception as e:
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['PUT'])
+def conversation_star_detail(request, conversation_id):
+    staff_id, err = _require_staff_session(request)
+    if err:
+        return err
+
+    starred = request.data.get('starred', None)
+    if type(starred) is not bool:
+        return Response({'error': '`starred` must be boolean.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            if starred:
+                cur.execute(
+                    """
+                    INSERT INTO conversation_stars (staff_id, conversation_id)
+                    VALUES (%s, %s)
+                    ON CONFLICT (staff_id, conversation_id) DO NOTHING
+                    """,
+                    (staff_id, conversation_id),
+                )
+            else:
+                cur.execute(
+                    """
+                    DELETE FROM conversation_stars
+                    WHERE staff_id = %s AND conversation_id = %s
+                    """,
+                    (staff_id, conversation_id),
+                )
+
+        conn.commit()
+        conn.close()
+
+        return Response(
+            {'conversation_id': str(conversation_id), 'starred': starred},
+            status=status.HTTP_200_OK
+        )
+    except Exception as e:
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
