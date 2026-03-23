@@ -19,6 +19,7 @@ function Conversations() {
   const [lastMessageSortDir, setLastMessageSortDir] = useState('asc')
   const [followUpSortDir, setFollowUpSortDir] = useState('asc')
   const [statusSortDir, setStatusSortDir] = useState('asc')
+  const [starsSortDir, setStarsSortDir] = useState('desc')
 
   const [starredSet, setStarredSet] = useState(() => new Set())
   const navigate = useNavigate()
@@ -79,6 +80,22 @@ function Conversations() {
   }, [])
 
   const sortedConversations = useMemo(() => {
+    if (sortBy === 'stars') {
+      const dir = starsSortDir === 'desc' ? 1 : -1
+      const arr = [...conversations]
+      arr.sort((a, b) => {
+        const aStar = starredSet.has(String(a.conversation_id)) ? 1 : 0
+        const bStar = starredSet.has(String(b.conversation_id)) ? 1 : 0
+
+        if (aStar !== bStar) return (bStar - aStar) * dir
+
+        const aName = (a.customer_name || '').toLowerCase()
+        const bName = (b.customer_name || '').toLowerCase()
+        return aName.localeCompare(bName)
+      })
+      return arr
+    }
+
     return sortConversations(conversations, sortBy, {
       name: nameSortDir,
       started: startedSortDir,
@@ -88,12 +105,14 @@ function Conversations() {
     })
   }, [
     conversations,
+    starredSet,
     sortBy,
     nameSortDir,
     startedSortDir,
     lastMessageSortDir,
     followUpSortDir,
     statusSortDir,
+    starsSortDir,
   ])
 
   const currentDir =
@@ -105,13 +124,16 @@ function Conversations() {
           ? followUpSortDir
           : sortBy === 'status'
             ? statusSortDir
-            : nameSortDir
+            : sortBy === 'stars'
+              ? starsSortDir
+              : nameSortDir
 
   const toggleCurrentDir = () => {
     if (sortBy === 'started') return setStartedSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
     if (sortBy === 'lastMessage') return setLastMessageSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
     if (sortBy === 'followUp') return setFollowUpSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
     if (sortBy === 'status') return setStatusSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    if (sortBy === 'stars') return setStarsSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
     return setNameSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
   }
 
@@ -134,6 +156,7 @@ function Conversations() {
             <option value="lastMessage">Last message</option>
             <option value="followUp">Follow up</option>
             <option value="status">Status</option>
+            <option value="stars">Stars</option>
           </select>
         </label>
 
@@ -148,32 +171,7 @@ function Conversations() {
       </div>
 
       <ul className="conversations-list">
-        {sortedConversations.map((conv) => (
-          <li
-            key={conv.conversation_id}
-            className="conversation-card"
-            onClick={() => navigate(`/conversations/${conv.conversation_id}`)}
-          >
-            <div className="conversation-field">
-              <strong>Name:</strong> {conv.customer_name}
-            </div>
-            <div className="conversation-field">
-              <strong>Started:</strong> {new Date(conv.start_datetime).toLocaleDateString()},{' '}
-              {new Date(conv.start_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </div>
-            <div className="conversation-field">
-              <strong>Last Message:</strong> {new Date(conv.last_message_datetime).toLocaleDateString()},{' '}
-              {new Date(conv.last_message_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </div>
-            <div className="conversation-field">
-              <strong>Follow-up:</strong> {conv.follow_up_message_sent ? 'Yes' : 'No'}
-            </div>
-            <div className="conversation-field">
-              <span className={`status-badge ${conv.status}`}>{conv.status}</span>
-            </div>
-          </li>
-        ))}
-        {conversations.map((conv) => {
+        {sortedConversations.map((conv) => {
           const starred = isStarred(conv.conversation_id)
 
           return (
