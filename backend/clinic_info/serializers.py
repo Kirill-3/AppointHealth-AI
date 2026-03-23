@@ -23,3 +23,19 @@ class ClinicDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClinicDetail
         fields = "__all__"
+
+class ClinicDetailUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClinicDetail
+        fields = [
+            "phone",
+            "email",
+            "website",
+            "street",
+            "city",
+            "postcode",
+            "country",
+            "operating_hours",
+            "services",
+            "social_media",
+        ]
