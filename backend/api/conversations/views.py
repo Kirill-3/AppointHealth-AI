@@ -4,6 +4,7 @@ from .models import Conversation
 from .serializers import ConversationSerializer
 from .models import Message
 from .serializers import MessageSerializer
+from .serializers import PatientDetailsSerializer
 
 
 @api_view(['GET'])
@@ -23,8 +24,10 @@ def get_conversation_messages(request, conversation_id):
 
     conversation_data = ConversationSerializer(conversation).data
     messages_data = MessageSerializer(messages, many=True).data
+    patient_data = PatientDetailsSerializer(conversation).data
 
     return Response({
         'conversation': conversation_data,
+        'patient': patient_data,
         'messages': messages_data,
     })

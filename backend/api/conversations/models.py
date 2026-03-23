@@ -6,7 +6,8 @@ class Customer(models.Model):
     customer_name = models.CharField(max_length=255)
     phone_number = models.CharField(max_length=20, null=True, blank=True, unique=True)
     customer_email = models.CharField(max_length=255, null=True, blank=True, unique=True)
-
+    address = models.CharField(max_length=255, null=True, blank=True)
+    priority = models.CharField(max_length=20, null=True, blank=True)
 
     class Meta:
         db_table = 'customers'
