@@ -6,6 +6,25 @@ This module defines API views for retrieving clinic data.
 Classes:
 - ClinicDetailView(APIView): Handles GET requests to return detailed information
   about all clinics, serialized using ClinicDetailSerializer.
+
+- UpdateClinicDetailView(APIView):
+  Handles POST requests to update clinic and clinic detail data.
+
+    Functionality:
+    - Requires a clinic_id in the request body to identify the clinic.
+    - Updates the clinic_name in the clinics table if a new name is provided.
+    - Prevents duplicate clinic names.
+    - Updates related clinic_details fields (e.g., contact info, location,
+      operating hours, services, and social media).
+
+    Error Handling:
+    - Returns 400 if clinic_id is missing or validation fails.
+    - Returns 404 if the clinic or its details are not found.
+    - Returns 500 for unexpected server errors.
+
+Notes:
+- Uses partial updates, so only provided fields are modified.
+- Assumes a one-to-one relationship between Clinic and ClinicDetail.
 """
 from rest_framework.views import APIView
 from rest_framework.response import Response

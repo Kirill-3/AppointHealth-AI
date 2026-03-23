@@ -5,6 +5,14 @@ This module defines API endpoints for clinic-related data.
 
 Endpoints:
 - /details/ : Returns detailed information for clinics using ClinicDetailView.
+- /update/  : Handles POST requests to update clinic and clinic detail information
+              using UpdateClinicDetailView.
+
+Notes:
+- The /update/ endpoint expects a clinic_id in the request body to identify
+  which clinic and associated clinic details to update.
+- Updates may affect both the clinics table (e.g., clinic_name) and the
+  clinic_details table (e.g., contact info, location, services).
 """
 from django.urls import path
 from .views import ClinicDetailView, UpdateClinicDetailView
