@@ -128,6 +128,8 @@ function Conversations() {
               ? starsSortDir
               : nameSortDir
 
+  const nextDir = currentDir === 'asc' ? 'desc' : 'asc'
+
   const toggleCurrentDir = () => {
     if (sortBy === 'started') return setStartedSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
     if (sortBy === 'lastMessage') return setLastMessageSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
@@ -164,9 +166,9 @@ function Conversations() {
           type="button"
           className="sort-button"
           onClick={toggleCurrentDir}
-          aria-label={`Toggle sort direction (currently ${currentDir === 'asc' ? 'ascending' : 'descending'})`}
+          aria-label={`Set sort direction to ${nextDir === 'asc' ? 'ascending' : 'descending'} (currently ${currentDir === 'asc' ? 'ascending' : 'descending'})`}
         >
-          {currentDir === 'asc' ? 'Ascending' : 'Descending'}
+          Sort {nextDir === 'asc' ? 'Ascending' : 'Descending'}
         </button>
       </div>
 
