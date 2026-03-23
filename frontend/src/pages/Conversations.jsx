@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import './Conversations.css'
+import { sortConversations } from '../utils/conversationSort'
+
 
 function Conversations() {
   const [conversations, setConversations] = useState([])
@@ -29,49 +31,12 @@ function Conversations() {
   }, [])
 
   const sortedConversations = useMemo(() => {
-    const safeTime = (value) => {
-      const t = new Date(value).getTime()
-      return Number.isFinite(t) ? t : 0
-    }
-
-    const list = [...conversations]
-
-    if (sortBy === 'started') {
-      const dir = startedSortDir === 'asc' ? 1 : -1
-      return list.sort((a, b) => dir * (safeTime(a.start_datetime) - safeTime(b.start_datetime)))
-    }
-
-    if (sortBy === 'lastMessage') {
-      const dir = lastMessageSortDir === 'asc' ? 1 : -1
-      return list.sort((a, b) => dir * (safeTime(a.last_message_datetime) - safeTime(b.last_message_datetime)))
-    }
-
-    if (sortBy === 'followUp') {
-      const dir = followUpSortDir === 'asc' ? 1 : -1
-      return list.sort((a, b) => {
-        const aVal = a.follow_up_message_sent ? 1 : 0
-        const bVal = b.follow_up_message_sent ? 1 : 0
-        return dir * (aVal - bVal)
-      })
-    }
-
-    if (sortBy === 'status') {
-      const dir = statusSortDir === 'asc' ? 1 : -1
-      const rank = (status) => {
-        const v = (status ?? '').toString().trim().toLowerCase()
-        if (v === 'active') return 0
-        if (v === 'closed') return 1
-        return 2
-      }
-
-      return list.sort((a, b) => dir * (rank(a.status) - rank(b.status)))
-    }
-
-    const dir = nameSortDir === 'asc' ? 1 : -1
-    return list.sort((a, b) => {
-      const nameA = (a.customer_name ?? '').toString().trim()
-      const nameB = (b.customer_name ?? '').toString().trim()
-      return dir * nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
+    return sortConversations(conversations, sortBy, {
+      name: nameSortDir,
+      started: startedSortDir,
+      lastMessage: lastMessageSortDir,
+      followUp: followUpSortDir,
+      status: statusSortDir,
     })
   }, [
     conversations,
