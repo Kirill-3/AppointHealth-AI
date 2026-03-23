@@ -19,7 +19,7 @@ export async function fetchConversations() {
 
 export async function fetchConversationStars() {
   const res = await fetch(`${API_BASE}/api/conversations/conversation-stars/`, { credentials: 'include' })
-  if (!res.ok) return { starred_ids: [] } // treat unauthenticated as none starred
+  if (!res.ok) return { starred_ids: [] } 
   return res.json()
 }
 
