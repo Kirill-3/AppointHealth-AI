@@ -5,7 +5,11 @@ import './Conversations.css'
 function Conversations() {
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
-  const [nameSortDir, setNameSortDir] = useState('asc') // 'asc' | 'desc'
+
+  const [sortBy, setSortBy] = useState('name')
+  const [nameSortDir, setNameSortDir] = useState('asc')
+  const [startedSortDir, setStartedSortDir] = useState('asc') 
+
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -22,13 +26,25 @@ function Conversations() {
   }, [])
 
   const sortedConversations = useMemo(() => {
+    const safeTime = (value) => {
+      const t = new Date(value).getTime()
+      return Number.isFinite(t) ? t : 0
+    }
+
+    const list = [...conversations]
+
+    if (sortBy === 'started') {
+      const dir = startedSortDir === 'asc' ? 1 : -1
+      return list.sort((a, b) => dir * (safeTime(a.start_datetime) - safeTime(b.start_datetime)))
+    }
+
     const dir = nameSortDir === 'asc' ? 1 : -1
-    return [...conversations].sort((a, b) => {
+    return list.sort((a, b) => {
       const nameA = (a.customer_name ?? '').toString().trim()
       const nameB = (b.customer_name ?? '').toString().trim()
       return dir * nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
     })
-  }, [conversations, nameSortDir])
+  }, [conversations, sortBy, nameSortDir, startedSortDir])
 
   if (loading) return <p>Loading...</p>
 
@@ -40,10 +56,25 @@ function Conversations() {
         <button
           type="button"
           className="sort-button"
-          onClick={() => setNameSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+          onClick={() => {
+            setSortBy('name')
+            setNameSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+          }}
           aria-label={`Sort by name ${nameSortDir === 'asc' ? 'descending' : 'ascending'}`}
         >
           Sort by name: {nameSortDir === 'asc' ? 'A → Z' : 'Z → A'}
+        </button>
+
+        <button
+          type="button"
+          className="sort-button"
+          onClick={() => {
+            setSortBy('started')
+            setStartedSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+          }}
+          aria-label={`Sort by started ${startedSortDir === 'asc' ? 'descending' : 'ascending'}`}
+        >
+          Sort by started: {startedSortDir === 'asc' ? 'Old → New' : 'New → Old'}
         </button>
       </div>
 
