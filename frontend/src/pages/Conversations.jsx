@@ -10,6 +10,7 @@ function Conversations() {
   const [nameSortDir, setNameSortDir] = useState('asc')
   const [startedSortDir, setStartedSortDir] = useState('asc')
   const [lastMessageSortDir, setLastMessageSortDir] = useState('asc')
+  const [followUpSortDir, setFollowUpSortDir] = useState('asc')
 
   const navigate = useNavigate()
 
@@ -44,13 +45,23 @@ function Conversations() {
       return list.sort((a, b) => dir * (safeTime(a.last_message_datetime) - safeTime(b.last_message_datetime)))
     }
 
+    if (sortBy === 'followUp') {
+      // false -> 0, true -> 1
+      const dir = followUpSortDir === 'asc' ? 1 : -1
+      return list.sort((a, b) => {
+        const aVal = a.follow_up_message_sent ? 1 : 0
+        const bVal = b.follow_up_message_sent ? 1 : 0
+        return dir * (aVal - bVal)
+      })
+    }
+
     const dir = nameSortDir === 'asc' ? 1 : -1
     return list.sort((a, b) => {
       const nameA = (a.customer_name ?? '').toString().trim()
       const nameB = (b.customer_name ?? '').toString().trim()
       return dir * nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
     })
-  }, [conversations, sortBy, nameSortDir, startedSortDir, lastMessageSortDir])
+  }, [conversations, sortBy, nameSortDir, startedSortDir, lastMessageSortDir, followUpSortDir])
 
   if (loading) return <p>Loading...</p>
 
@@ -93,6 +104,18 @@ function Conversations() {
           aria-label={`Sort by last message ${lastMessageSortDir === 'asc' ? 'descending' : 'ascending'}`}
         >
           Sort by last message: {lastMessageSortDir === 'asc' ? 'Old → New' : 'New → Old'}
+        </button>
+
+        <button
+          type="button"
+          className="sort-button"
+          onClick={() => {
+            setSortBy('followUp')
+            setFollowUpSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+          }}
+          aria-label={`Sort by follow up ${followUpSortDir === 'asc' ? 'descending' : 'ascending'}`}
+        >
+          Sort by follow up: {followUpSortDir === 'asc' ? 'No → Yes' : 'Yes → No'}
         </button>
       </div>
 
