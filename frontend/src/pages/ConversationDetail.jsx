@@ -2,62 +2,61 @@ import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
 import './ConversationDetail.css'
 
+import {
+  fetchConversationDetail,
+  patchConversation,
+  sendConversationMessage,
+} from '../api/conversationDetailApi'
+import {
+  buildConversationTimeline,
+  getLastMessageIso,
+} from '../utils/conversationTimeline'
+
+import ConversationTimeline from '../components/ConversationTimeline'
+import MessageComposer from '../components/MessageComposer'
+
 function ConversationDetail() {
   const { conversationId } = useParams()
   const [conversation, setConversation] = useState(null)
   const [messages, setMessages] = useState([])
+  const [events, setEvents] = useState([])
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
   const [updatingStatus, setUpdatingStatus] = useState(false)
 
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
 
-  const [events, setEvents] = useState([])
-
   useEffect(() => {
-    fetch(`http://127.0.0.1:8000/api/conversations/${conversationId}/messages/`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Conversation not found')
-        return res.json()
-      })
-      .then((data) => {
+    let cancelled = false
+
+    ;(async () => {
+      try {
+        const data = await fetchConversationDetail(conversationId)
+        if (cancelled) return
         setConversation(data.conversation)
         setMessages(data.messages || [])
         setEvents(data.events || [])
-        setLoading(false)
-      })
-      .catch((err) => {
-        console.error('Error fetching messages:', err)
-        setError(err.message)
-        setLoading(false)
-      })
+      } catch (e) {
+        if (cancelled) return
+        console.error('Error fetching messages:', e)
+        setError(e.message)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
   }, [conversationId])
 
-  const timeline = useMemo(() => {
-    const msgItems = (messages || []).map((m) => ({
-      kind: 'message',
-      id: m.message_id,
-      ts: m.message_timestamp,
-      data: m,
-    }))
-
-    const eventItems = (events || []).map((ev) => ({
-      kind: 'event',
-      id: ev.event_id,
-      ts: ev.event_timestamp,
-      data: ev,
-    }))
-
-    // If timestamps are equal, keep messages before events for stability
-    return [...msgItems, ...eventItems].sort((a, b) => {
-      const ta = new Date(a.ts).getTime()
-      const tb = new Date(b.ts).getTime()
-      if (ta !== tb) return ta - tb
-      if (a.kind === b.kind) return 0
-      return a.kind === 'message' ? -1 : 1
-    })
-  }, [messages, events])
+  const timeline = useMemo(
+    () => buildConversationTimeline(messages, events),
+    [messages, events]
+  )
 
   const toggleConversationStatus = async () => {
     if (!conversation) return
@@ -70,27 +69,13 @@ function ConversationDetail() {
     setError(null)
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/conversations/${conversationId}/`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: nextStatus,
-          follow_up_message_sent: nextFollowUpSent,
-        }),
+      const updated = await patchConversation(conversationId, {
+        status: nextStatus,
+        follow_up_message_sent: nextFollowUpSent,
       })
 
-      if (!res.ok) {
-        const text = await res.text().catch(() => '')
-        throw new Error(text || 'Failed to update conversation')
-      }
-
-      const updated = await res.json()
-
       if (updated.conversation) setConversation(updated.conversation)
-
-      if (updated.event) {
-        setEvents((prev) => [...prev, updated.event])
-      }
+      if (updated.event) setEvents((prev) => [...prev, updated.event])
     } catch (e) {
       console.error('Error updating conversation:', e)
       setError(e.message || 'Failed to update conversation')
@@ -107,28 +92,14 @@ function ConversationDetail() {
     setError(null)
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/conversations/${conversationId}/send-message/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message_text: text, sender: 'staff' }),
+      const data = await sendConversationMessage(conversationId, {
+        message_text: text,
+        sender: 'staff',
       })
 
-      if (!res.ok) {
-        const t = await res.text().catch(() => '')
-        throw new Error(t || 'Failed to send message')
-      }
-
-      const data = await res.json()
-
       if (data.conversation) setConversation(data.conversation)
-
-      if (data.event) {
-        setEvents((prev) => [...prev, data.event])
-      }
-
-      if (data.message) {
-        setMessages((prev) => [...prev, data.message])
-      }
+      if (data.event) setEvents((prev) => [...prev, data.event])
+      if (data.message) setMessages((prev) => [...prev, data.message])
 
       setDraft('')
     } catch (e) {
@@ -150,9 +121,7 @@ function ConversationDetail() {
   if (error) return <p className="error-text">Error: {error}</p>
   if (!conversation) return <p className="error-text">Error: Conversation not found</p>
 
-  const lastMessageIso =
-    conversation.last_message_datetime ??
-    (messages.length ? messages[messages.length - 1].message_timestamp : null)
+  const lastMessageIso = getLastMessageIso(conversation, messages)
 
   return (
     <div className="conversation-detail-page">
@@ -199,52 +168,15 @@ function ConversationDetail() {
         </span>
       </div>
 
-      <div className="messages-container">
-        {timeline.map((item) => {
-          if (item.kind === 'event') {
-            const text =
-              item.data.event_type === 'opened'
-                ? 'Staff opened the conversation'
-                : item.data.event_type === 'closed'
-                  ? 'Staff closed the conversation'
-                  : item.data.event_type
+      <ConversationTimeline timeline={timeline} />
 
-            return (
-              <div key={`event-${item.id}`} className="event-banner" role="status" aria-live="polite">
-                {text}
-              </div>
-            )
-          }
-
-          const msg = item.data
-          return (
-            <div key={msg.message_id} className={`message-bubble ${msg.sender}`}>
-              <div className="message-sender">{msg.sender}</div>
-              <div className="message-text">{msg.message_text}</div>
-              <div className="message-time">
-                {new Date(msg.message_timestamp).toLocaleString([], {
-                  dateStyle: 'short',
-                  timeStyle: 'short',
-                })}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      <div className="message-composer">
-        <textarea
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={onComposerKeyDown}
-          placeholder="Type a message…"
-          rows={3}
-          disabled={sending}
-        />
-        <button type="button" onClick={sendMessage} disabled={sending || !draft.trim()}>
-          {sending ? 'Sending…' : 'Send'}
-        </button>
-      </div>
+      <MessageComposer
+        draft={draft}
+        setDraft={setDraft}
+        sending={sending}
+        onSend={sendMessage}
+        onKeyDown={onComposerKeyDown}
+      />
     </div>
   )
 }
