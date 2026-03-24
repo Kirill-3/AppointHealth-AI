@@ -113,6 +113,49 @@ def update_conversation(request, conversation_id):
 
     return Response(ConversationSerializer(conversation).data, status=status.HTTP_200_OK)
 
+@api_view(['POST'])
+def send_conversation_message(request, conversation_id):
+    try:
+        conversation = Conversation.objects.get(conversation_id=conversation_id)
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    payload = request.data or {}
+    message_text = (payload.get('message_text') or '').strip()
+    sender = (payload.get('sender') or 'staff').strip()
+
+    if not message_text:
+        return Response({'error': '`message_text` is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    allowed_senders = {'staff', 'system', 'ai', 'customer'}
+    if sender not in allowed_senders:
+        return Response(
+            {'error': f'`sender` must be one of {sorted(allowed_senders)}.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    now = timezone.now()
+
+    msg = Message.objects.create(
+        conversation=conversation,
+        message_timestamp=now,
+        message_text=message_text,
+        sender=sender,
+    )
+
+    conversation.status = 'active'
+    conversation.end_datetime = None
+    conversation.last_message_datetime = now
+    conversation.follow_up_message_sent = True
+    conversation.save()
+
+    return Response(
+        {
+            'conversation': ConversationSerializer(conversation).data,
+            'message': MessageSerializer(msg).data,
+        },
+        status=status.HTTP_201_CREATED,
+    )
 
 @api_view(['GET'])
 def conversation_stars_list(request):
