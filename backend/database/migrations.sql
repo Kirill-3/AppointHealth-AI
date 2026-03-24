@@ -114,6 +114,35 @@ CREATE TABLE messages (
     sender message_sender NOT NULL
 );
 
+CREATE TABLE automation_emails (
+    email_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE,
+    template_key VARCHAR(100) NOT NULL,
+    template_name VARCHAR(255) NOT NULL,
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL,
+    trigger_type VARCHAR(100),
+    trigger_offset_minutes INTEGER,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE (clinic_id, template_key)
+);
+
+
+CREATE TABLE IF NOT EXISTS conversation_stars (
+  staff_id UUID NOT NULL,
+  conversation_id UUID NOT NULL,
+  starred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (staff_id, conversation_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_stars_staff_id
+  ON conversation_stars(staff_id);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_stars_conversation_id
+  ON conversation_stars(conversation_id);
+
 
 CREATE OR REPLACE FUNCTION update_last_message_datetime()
 RETURNS TRIGGER AS $$
