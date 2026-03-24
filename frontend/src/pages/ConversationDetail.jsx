@@ -58,10 +58,12 @@ function ConversationDetail() {
       }
 
       const updated = await res.json()
-      setConversation((prev) => ({
-        ...prev,
-        ...(updated.conversation ?? updated),
-      }))
+      if (updated.conversation) setConversation(updated.conversation)
+      else setConversation((prev) => ({ ...prev, ...(updated.conversation ?? updated) }))
+
+      if (updated.system_message) {
+        setMessages((prev) => [...prev, updated.system_message])
+      }
     } catch (e) {
       console.error('Error updating conversation:', e)
       setError(e.message || 'Failed to update conversation')
@@ -92,13 +94,18 @@ function ConversationDetail() {
         throw new Error(t || 'Failed to send message')
       }
 
+
       const data = await res.json()
 
       if (data.conversation) setConversation(data.conversation)
 
-      if (data.message) setMessages((prev) => [...prev, data.message])
+      if (Array.isArray(data.messages) && data.messages.length) {
+        setMessages((prev) => [...prev, ...data.messages])
+      } else if (data.message) {
+        setMessages((prev) => [...prev, data.message])
+        }
 
-      setDraft('')
+setDraft('')
     } catch (e) {
       console.error('Error sending message:', e)
       setError(e.message || 'Failed to send message')
@@ -121,6 +128,8 @@ function ConversationDetail() {
   const lastMessageIso =
     conversation.last_message_datetime ??
     (messages.length ? messages[messages.length - 1].message_timestamp : null)
+
+  const showOpenedBanner = conversation.status === 'active'
 
   return (
     <div className="conversation-detail-page">
@@ -161,7 +170,13 @@ function ConversationDetail() {
         <span><strong>Follow-up sent:</strong> {conversation.follow_up_message_sent ? 'Yes' : 'No'}</span>
       </div>
 
-      <div className="messages-container">
+       <div className="messages-container">
+        {showOpenedBanner && (
+          <div className="chat-banner" role="status" aria-live="polite">
+            Staff opened the conversation
+          </div>
+        )}
+
         {messages.map((msg) => (
           <div key={msg.message_id} className={`message-bubble ${msg.sender}`}>
             <div className="message-sender">{msg.sender}</div>
