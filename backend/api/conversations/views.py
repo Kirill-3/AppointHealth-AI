@@ -6,11 +6,8 @@ from django.conf import settings
 from .serializers import ConversationSerializer
 from .models import Message
 from .serializers import MessageSerializer
-<<<<<<< HEAD
 from .serializers import PatientDetailsSerializer
-=======
 import psycopg
->>>>>>> origin/main
 
 
 @api_view(['GET'])
