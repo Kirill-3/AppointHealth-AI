@@ -47,8 +47,10 @@ const activeTemplate = templates.find(
 const handleSave = () => {
 if (!activeTemplate) return;
 
+    console.log("Saving template:", activeTemplate);
+
     fetch(`http://127.0.0.1:8000/api/clinic-info/automation-emails/${activeTemplate.email_id}/`, {
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
       },

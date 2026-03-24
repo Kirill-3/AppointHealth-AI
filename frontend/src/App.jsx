@@ -37,7 +37,6 @@ function App() {
               <Route path="ai-setup" element={<ClinicAISetup />} />
               <Route path="staff" element={<ClinicStaff />} />
               <Route path="communications" element={<ClinicCommunications />} />
-              <Route path="automation-emails" element={<AutomationEmail />} />
             </Route>
               <Route path="/conversations" element={<Conversations />} />
               <Route path="/analytics" element={<Analytics />} />
