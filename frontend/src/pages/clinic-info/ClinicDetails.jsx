@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import AutomationEmail from "./AutomationEmail";
 import "../../styles/ClinicInfo.css";
 
 function ClinicDetails() {
