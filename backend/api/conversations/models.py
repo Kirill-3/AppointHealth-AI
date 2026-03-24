@@ -39,3 +39,20 @@ class Message(models.Model):
         db_table = 'messages'
         managed = False
         ordering = ['message_timestamp']
+
+class ConversationEvent(models.Model):
+    event_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    conversation = models.ForeignKey(
+        Conversation,
+        on_delete=models.CASCADE,
+        db_column='conversation_id',
+        related_name='events',
+    )
+    event_timestamp = models.DateTimeField()
+    event_type = models.CharField(max_length=30)  # 'opened' | 'closed'
+    actor_type = models.CharField(max_length=30, default='staff')
+    actor_id = models.UUIDField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'conversation_events'
+        managed = False

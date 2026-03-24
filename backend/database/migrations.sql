@@ -128,6 +128,18 @@ CREATE INDEX IF NOT EXISTS idx_conversation_stars_staff_id
 CREATE INDEX IF NOT EXISTS idx_conversation_stars_conversation_id
   ON conversation_stars(conversation_id);
 
+  CREATE TABLE IF NOT EXISTS conversation_events (
+  event_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id uuid NOT NULL REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+  event_timestamp timestamptz NOT NULL DEFAULT now(),
+  event_type varchar(30) NOT NULL,               -- 'opened' | 'closed'
+  actor_type varchar(30) NOT NULL DEFAULT 'staff',
+  actor_id uuid NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_events_conversation_time
+  ON conversation_events(conversation_id, event_timestamp);
+
 
 CREATE OR REPLACE FUNCTION update_last_message_datetime()
 RETURNS TRIGGER AS $$

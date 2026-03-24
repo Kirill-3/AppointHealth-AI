@@ -250,3 +250,16 @@
 .message-bubble.system .message-time {
   display: none;
 }
+
+.event-banner {
+  align-self: center;
+  max-width: 90%;
+  background: #fff;
+  color: #000;
+  border: 1.5px solid #000;
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}

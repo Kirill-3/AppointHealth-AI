@@ -8,6 +8,8 @@ from .models import Message
 from .serializers import MessageSerializer
 import psycopg
 from django.utils import timezone
+from .models import ConversationEvent
+from .serializers import ConversationEventSerializer
 
 
 @api_view(['GET'])
@@ -63,80 +65,66 @@ def get_conversation_messages(request, conversation_id):
     try:
         conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id)
     except Conversation.DoesNotExist:
-        return Response({'error': 'Conversation not found.'}, status=404)
-
-    messages = Message.objects.filter(conversation=conversation).order_by('message_timestamp')
-
-    conversation_data = ConversationSerializer(conversation).data
-    messages_data = MessageSerializer(messages, many=True).data
-
-    return Response({
-        'conversation': conversation_data,
-        'messages': messages_data,
-    })
-
-@api_view(['PATCH'])
-def update_conversation(request, conversation_id):
-    try:
-        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id)
-    except Conversation.DoesNotExist:
         return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-    payload = request.data or {}
-
-    allowed_statuses = {'active', 'closed'}
-    now = timezone.now()
-
-    old_status = conversation.status
-    status_changed = False
-
-    if 'status' in payload:
-        new_status = payload.get('status')
-        if new_status not in allowed_statuses:
-            return Response(
-                {'error': f'`status` must be one of {sorted(allowed_statuses)}.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if new_status != old_status:
-            status_changed = True
-            conversation.status = new_status
-
-            if new_status == 'closed':
-                conversation.end_datetime = conversation.end_datetime or now
-                conversation.follow_up_message_sent = False
-            else:  
-                conversation.end_datetime = None
-                conversation.follow_up_message_sent = True
-
-    if 'follow_up_message_sent' in payload and not status_changed:
-        follow_up = payload.get('follow_up_message_sent')
-        if type(follow_up) is not bool:
-            return Response(
-                {'error': '`follow_up_message_sent` must be boolean.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        conversation.follow_up_message_sent = follow_up
-
-    system_msg = None
-    if status_changed:
-        system_text = 'Staff opened the conversation' if conversation.status == 'active' else 'Staff closed the conversation'
-
-        system_msg = Message.objects.create(
-            conversation=conversation,
-            message_timestamp=now,
-            message_text=system_text,
-            sender='system',
-        )
-
-        conversation.last_message_datetime = now
-
-    conversation.save()
+    msgs = Message.objects.filter(conversation=conversation).order_by('message_timestamp')
+    events = ConversationEvent.objects.filter(conversation=conversation).order_by('event_timestamp')
 
     return Response(
         {
             'conversation': ConversationSerializer(conversation).data,
-            'system_message': MessageSerializer(system_msg).data if system_msg else None,
+            'messages': MessageSerializer(msgs, many=True).data,
+            'events': ConversationEventSerializer(events, many=True).data,
+        },
+        status=status.HTTP_200_OK,
+    )
+
+@api_view(['PATCH'])
+def update_conversation(request, conversation_id):
+    try:
+        conversation = Conversation.objects.get(conversation_id=conversation_id)
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    payload = request.data or {}
+    allowed_statuses = {'active', 'closed'}
+
+    if 'status' not in payload:
+        return Response({'error': '`status` is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    new_status = payload.get('status')
+    if new_status not in allowed_statuses:
+        return Response({'error': f'`status` must be one of {sorted(allowed_statuses)}.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    old_status = conversation.status
+    if new_status == old_status:
+        return Response({'conversation': ConversationSerializer(conversation).data}, status=status.HTTP_200_OK)
+
+    now = timezone.now()
+
+    conversation.status = new_status
+    if new_status == 'closed':
+        conversation.end_datetime = conversation.end_datetime or now
+        conversation.follow_up_message_sent = False
+    else:
+        conversation.end_datetime = None
+        conversation.follow_up_message_sent = True
+
+    conversation.last_message_datetime = now
+    conversation.save()
+
+    ev = ConversationEvent.objects.create(
+        conversation=conversation,
+        event_timestamp=now,
+        event_type='opened' if new_status == 'active' else 'closed',
+        actor_type='staff',
+        actor_id=None,
+    )
+
+    return Response(
+        {
+            'conversation': ConversationSerializer(conversation).data,
+            'event': ConversationEventSerializer(ev).data,
         },
         status=status.HTTP_200_OK,
     )
@@ -155,46 +143,38 @@ def send_conversation_message(request, conversation_id):
     if not message_text:
         return Response({'error': '`message_text` is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    allowed_senders = {'staff', 'system', 'ai', 'customer'}
-    if sender not in allowed_senders:
-        return Response(
-            {'error': f'`sender` must be one of {sorted(allowed_senders)}.'},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
     now = timezone.now()
 
-    created = []
+    opened_event = None
 
     if conversation.status != 'active':
-        opened_msg = Message.objects.create(
-            conversation=conversation,
-            message_timestamp=now,
-            message_text='Staff opened the conversation',
-            sender='system',
-        )
-        created.append(opened_msg)
-
         conversation.status = 'active'
         conversation.end_datetime = None
         conversation.follow_up_message_sent = True
 
-    msg_time = timezone.now()
+        opened_event = ConversationEvent.objects.create(
+            conversation=conversation,
+            event_timestamp=now,
+            event_type='opened',
+            actor_type='staff',
+            actor_id=None,
+        )
+
     msg = Message.objects.create(
         conversation=conversation,
-        message_timestamp=msg_time,
+        message_timestamp=timezone.now(),
         message_text=message_text,
         sender=sender,
     )
-    created.append(msg)
 
-    conversation.last_message_datetime = msg_time
+    conversation.last_message_datetime = msg.message_timestamp
     conversation.save()
 
     return Response(
         {
             'conversation': ConversationSerializer(conversation).data,
-            'messages': MessageSerializer(created, many=True).data,
+            'message': MessageSerializer(msg).data,
+            'event': ConversationEventSerializer(opened_event).data if opened_event else None,
         },
         status=status.HTTP_201_CREATED,
     )

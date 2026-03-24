@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
 import './ConversationDetail.css'
 
@@ -13,6 +13,8 @@ function ConversationDetail() {
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
 
+  const [events, setEvents] = useState([])
+
   useEffect(() => {
     fetch(`http://127.0.0.1:8000/api/conversations/${conversationId}/messages/`)
       .then((res) => {
@@ -21,7 +23,8 @@ function ConversationDetail() {
       })
       .then((data) => {
         setConversation(data.conversation)
-        setMessages(data.messages)
+        setMessages(data.messages || [])
+        setEvents(data.events || [])
         setLoading(false)
       })
       .catch((err) => {
@@ -31,12 +34,36 @@ function ConversationDetail() {
       })
   }, [conversationId])
 
+  const timeline = useMemo(() => {
+    const msgItems = (messages || []).map((m) => ({
+      kind: 'message',
+      id: m.message_id,
+      ts: m.message_timestamp,
+      data: m,
+    }))
+
+    const eventItems = (events || []).map((ev) => ({
+      kind: 'event',
+      id: ev.event_id,
+      ts: ev.event_timestamp,
+      data: ev,
+    }))
+
+    // If timestamps are equal, keep messages before events for stability
+    return [...msgItems, ...eventItems].sort((a, b) => {
+      const ta = new Date(a.ts).getTime()
+      const tb = new Date(b.ts).getTime()
+      if (ta !== tb) return ta - tb
+      if (a.kind === b.kind) return 0
+      return a.kind === 'message' ? -1 : 1
+    })
+  }, [messages, events])
+
   const toggleConversationStatus = async () => {
     if (!conversation) return
 
     const currentStatus = conversation.status
     const nextStatus = currentStatus === 'active' ? 'closed' : 'active'
-
     const nextFollowUpSent = nextStatus === 'active'
 
     setUpdatingStatus(true)
@@ -58,11 +85,11 @@ function ConversationDetail() {
       }
 
       const updated = await res.json()
-      if (updated.conversation) setConversation(updated.conversation)
-      else setConversation((prev) => ({ ...prev, ...(updated.conversation ?? updated) }))
 
-      if (updated.system_message) {
-        setMessages((prev) => [...prev, updated.system_message])
+      if (updated.conversation) setConversation(updated.conversation)
+
+      if (updated.event) {
+        setEvents((prev) => [...prev, updated.event])
       }
     } catch (e) {
       console.error('Error updating conversation:', e)
@@ -80,32 +107,30 @@ function ConversationDetail() {
     setError(null)
 
     try {
-      const res = await fetch(
-        `http://127.0.0.1:8000/api/conversations/${conversationId}/send-message/`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message_text: text, sender: 'staff' }),
-        }
-      )
+      const res = await fetch(`http://127.0.0.1:8000/api/conversations/${conversationId}/send-message/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message_text: text, sender: 'staff' }),
+      })
 
       if (!res.ok) {
         const t = await res.text().catch(() => '')
         throw new Error(t || 'Failed to send message')
       }
 
-
       const data = await res.json()
 
       if (data.conversation) setConversation(data.conversation)
 
-      if (Array.isArray(data.messages) && data.messages.length) {
-        setMessages((prev) => [...prev, ...data.messages])
-      } else if (data.message) {
-        setMessages((prev) => [...prev, data.message])
-        }
+      if (data.event) {
+        setEvents((prev) => [...prev, data.event])
+      }
 
-setDraft('')
+      if (data.message) {
+        setMessages((prev) => [...prev, data.message])
+      }
+
+      setDraft('')
     } catch (e) {
       console.error('Error sending message:', e)
       setError(e.message || 'Failed to send message')
@@ -129,19 +154,17 @@ setDraft('')
     conversation.last_message_datetime ??
     (messages.length ? messages[messages.length - 1].message_timestamp : null)
 
-  const showOpenedBanner = conversation.status === 'active'
-
   return (
     <div className="conversation-detail-page">
-      <Link to="/conversations" className="back-link">← Back to Conversations</Link>
+      <Link to="/conversations" className="back-link">
+        ← Back to Conversations
+      </Link>
 
       <div className="conversation-header">
         <h1>{conversation.customer_name}</h1>
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <span className={`status-badge ${conversation.status}`}>
-            {conversation.status}
-          </span>
+          <span className={`status-badge ${conversation.status}`}>{conversation.status}</span>
 
           <button type="button" onClick={toggleConversationStatus} disabled={updatingStatus}>
             {updatingStatus
@@ -154,7 +177,9 @@ setDraft('')
       </div>
 
       <div className="conversation-meta">
-        <span><strong>Started:</strong> {new Date(conversation.start_datetime).toLocaleString()}</span>
+        <span>
+          <strong>Started:</strong> {new Date(conversation.start_datetime).toLocaleString()}
+        </span>
 
         {lastMessageIso && (
           <span>
@@ -164,31 +189,47 @@ setDraft('')
         )}
 
         {conversation.end_datetime && (
-          <span><strong>Ended:</strong> {new Date(conversation.end_datetime).toLocaleString()}</span>
+          <span>
+            <strong>Ended:</strong> {new Date(conversation.end_datetime).toLocaleString()}
+          </span>
         )}
 
-        <span><strong>Follow-up sent:</strong> {conversation.follow_up_message_sent ? 'Yes' : 'No'}</span>
+        <span>
+          <strong>Follow-up sent:</strong> {conversation.follow_up_message_sent ? 'Yes' : 'No'}
+        </span>
       </div>
 
-       <div className="messages-container">
-        {showOpenedBanner && (
-          <div className="chat-banner" role="status" aria-live="polite">
-            Staff opened the conversation
-          </div>
-        )}
+      <div className="messages-container">
+        {timeline.map((item) => {
+          if (item.kind === 'event') {
+            const text =
+              item.data.event_type === 'opened'
+                ? 'Staff opened the conversation'
+                : item.data.event_type === 'closed'
+                  ? 'Staff closed the conversation'
+                  : item.data.event_type
 
-        {messages.map((msg) => (
-          <div key={msg.message_id} className={`message-bubble ${msg.sender}`}>
-            <div className="message-sender">{msg.sender}</div>
-            <div className="message-text">{msg.message_text}</div>
-            <div className="message-time">
-              {new Date(msg.message_timestamp).toLocaleString([], {
-                dateStyle: 'short',
-                timeStyle: 'short',
-              })}
+            return (
+              <div key={`event-${item.id}`} className="event-banner" role="status" aria-live="polite">
+                {text}
+              </div>
+            )
+          }
+
+          const msg = item.data
+          return (
+            <div key={msg.message_id} className={`message-bubble ${msg.sender}`}>
+              <div className="message-sender">{msg.sender}</div>
+              <div className="message-text">{msg.message_text}</div>
+              <div className="message-time">
+                {new Date(msg.message_timestamp).toLocaleString([], {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       <div className="message-composer">
