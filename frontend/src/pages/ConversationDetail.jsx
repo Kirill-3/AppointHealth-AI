@@ -118,6 +118,10 @@ function ConversationDetail() {
   if (error) return <p className="error-text">Error: {error}</p>
   if (!conversation) return <p className="error-text">Error: Conversation not found</p>
 
+  const lastMessageIso =
+    conversation.last_message_datetime ??
+    (messages.length ? messages[messages.length - 1].message_timestamp : null)
+
   return (
     <div className="conversation-detail-page">
       <Link to="/conversations" className="back-link">← Back to Conversations</Link>
@@ -142,9 +146,18 @@ function ConversationDetail() {
 
       <div className="conversation-meta">
         <span><strong>Started:</strong> {new Date(conversation.start_datetime).toLocaleString()}</span>
+
+        {lastMessageIso && (
+          <span>
+            <strong>Last message:</strong>{' '}
+            {new Date(lastMessageIso).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+          </span>
+        )}
+
         {conversation.end_datetime && (
           <span><strong>Ended:</strong> {new Date(conversation.end_datetime).toLocaleString()}</span>
         )}
+
         <span><strong>Follow-up sent:</strong> {conversation.follow_up_message_sent ? 'Yes' : 'No'}</span>
       </div>
 
