@@ -73,7 +73,7 @@ INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outloo
     ('e0000000-0000-0000-0000-000000000002', 'Rachel Thomas',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
         'rachel.thomas@cardiffclinic.com',
-        NULL, '$2b$12$dummyhashforRachelThomas00000000000000000000000000000000'),
+        NULL, '$2b$12$fXWSadFnlPuqkoStLS7T.OEqjRVt66FWc0.eGdxWBDcxszVl7kPUK'), -- Cardiffclinic123
     ('e0000000-0000-0000-0000-000000000003', 'Dr. James Morgan',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003',
         'james.morgan@cardiffclinic.com',
@@ -173,7 +173,6 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
 
 
 INSERT INTO messages (conversation_id, message_timestamp, message_text, sender) VALUES
-    -- conv1: James (8 messages, led to booking)
     ('b1000000-0000-0000-0000-000000000001', NOW() - INTERVAL '2 days',                        'Hi, I would like to book an appointment please',                                                        'customer'),
     ('b1000000-0000-0000-0000-000000000001', NOW() - INTERVAL '2 days' + INTERVAL '1 minute',  'Hi James! I am the booking assistant. What type of appointment are you looking for?',                   'ai'),
     ('b1000000-0000-0000-0000-000000000001', NOW() - INTERVAL '2 days' + INTERVAL '3 minutes', 'I think I need an initial consultation, I have been having back pain',                                  'customer'),
@@ -183,7 +182,6 @@ INSERT INTO messages (conversation_id, message_timestamp, message_text, sender) 
     ('b1000000-0000-0000-0000-000000000001', NOW() - INTERVAL '2 days' + INTERVAL '9 minutes', 'Yes please',                                                                                            'customer'),
     ('b1000000-0000-0000-0000-000000000001', NOW() - INTERVAL '2 days' + INTERVAL '10 minutes','Perfect! You are booked in with Dr. James Morgan at Cardiff Central Clinic. See you soon!',             'ai'),
 
-    -- conv2: Emily (6 messages, lead, follow up sent)
     ('b1000000-0000-0000-0000-000000000002', NOW() - INTERVAL '4 days',                        'Hello, how much does a consultation cost?',                                                             'customer'),
     ('b1000000-0000-0000-0000-000000000002', NOW() - INTERVAL '4 days' + INTERVAL '2 minutes', 'Hi Emily! An initial consultation is £120 for 40 minutes. Would you like to book?',                    'ai'),
     ('b1000000-0000-0000-0000-000000000002', NOW() - INTERVAL '4 days' + INTERVAL '5 minutes', 'That seems a bit expensive, do you offer any discounts?',                                               'customer'),
@@ -191,14 +189,120 @@ INSERT INTO messages (conversation_id, message_timestamp, message_text, sender) 
     ('b1000000-0000-0000-0000-000000000002', NOW() - INTERVAL '4 days' + INTERVAL '8 minutes', 'Ok let me think about it',                                                                              'customer'),
     ('b1000000-0000-0000-0000-000000000002', NOW() - INTERVAL '3 days',                        'Hi Emily, just following up — are you still interested in booking? We have availability this week.',    'ai'),
 
-    -- conv3: Tom (3 messages, lead, short)
     ('b1000000-0000-0000-0000-000000000003', NOW() - INTERVAL '5 days',                        'Hi, I was treated elsewhere and wanted to ask about follow up treatment',                               'customer'),
     ('b1000000-0000-0000-0000-000000000003', NOW() - INTERVAL '5 days' + INTERVAL '3 minutes', 'Hi Tom! A follow up session is 20 minutes and costs £60. Would you like to know more or book?',        'ai'),
     ('b1000000-0000-0000-0000-000000000003', NOW() - INTERVAL '5 days' + INTERVAL '10 minutes','I will have a think and get back to you',                                                               'customer'),
 
-    -- conv4: Sophie (5 messages, general enquiry, closed)
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days',                        'Hi, can you tell me what services you offer?',                                                          'customer'),
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '1 minute',  'Hi Sophie! We offer an initial consultation (40 mins, £120) and follow up treatment (20 mins, £60).',  'ai'),
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '4 minutes', 'Where are you located?',                                                                                'customer'),
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '5 minutes', 'We are at 8 Castle Road, Newport, NP20 4BX. Easy to reach by bus or car!',                             'ai'),
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '8 minutes', 'Great thanks for the info',                                                                             'customer');
+
+INSERT INTO automation_emails (
+    clinic_id,
+    template_key,
+    template_name,
+    subject,
+    body,
+    trigger_type,
+    trigger_offset_minutes,
+    is_active
+) VALUES
+(
+    'c0000000-0000-0000-0000-000000000001',
+    'booked_appointment',
+    'Booked Appointment Email',
+    'Appointment confirmed for {{appointment_date}}',
+    'Hi {{patient_name}},
+
+Your appointment is booked for {{appointment_date}} at {{appointment_time}}.
+
+Our address is:
+{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+
+If you have any questions, call us on {{clinic_phone}}.
+
+Thanks,
+{{clinic_name}}',
+    'appointment_booked',
+    NULL,
+    TRUE
+),
+(
+    'c0000000-0000-0000-0000-000000000001',
+    'rescheduled_appointment',
+    'Rescheduled Appointment Email',
+    'Appointment rescheduled',
+    'Hi {{patient_name}},
+
+Your appointment has been rescheduled to {{appointment_date}} at {{appointment_time}}.
+
+Our address is:
+{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+
+If you have any questions, call us on {{clinic_phone}}.
+
+Thanks,
+{{clinic_name}}',
+    'appointment_rescheduled',
+    NULL,
+    TRUE
+),
+(
+    'c0000000-0000-0000-0000-000000000001',
+    'cancelled_appointment',
+    'Cancelled Appointment Email',
+    'Appointment cancelled',
+    'Hi {{patient_name}},
+
+Your appointment has been cancelled.
+
+Please contact us if you need to rebook.
+
+Thanks,
+{{clinic_name}}',
+    'appointment_cancelled',
+    NULL,
+    TRUE
+),
+(
+    'c0000000-0000-0000-0000-000000000001',
+    'reminder_24h',
+    '24 Hour Appointment Reminder',
+    'Reminder: appointment tomorrow',
+    'Hi {{patient_name}},
+
+This is a reminder that you have an appointment on {{appointment_date}} at {{appointment_time}}.
+
+Our address is:
+{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+
+If you have any questions, call us on {{clinic_phone}}.
+
+Thanks,
+{{clinic_name}}',
+    'before_appointment',
+    1440,
+    TRUE
+),
+(
+    'c0000000-0000-0000-0000-000000000001',
+    'reminder_1h',
+    '1 Hour Appointment Reminder',
+    'Reminder: appointment in 1 hour',
+    'Hi {{patient_name}},
+
+This is a reminder that your appointment is at {{appointment_time}} in 1 hour.
+
+Our address is:
+{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+
+If you have any questions, call us on {{clinic_phone}}.
+
+Thanks,
+{{clinic_name}}',
+    'before_appointment',
+    60,
+    TRUE
+);
