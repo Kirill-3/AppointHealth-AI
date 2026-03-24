@@ -7,6 +7,7 @@ from .serializers import ConversationSerializer
 from .models import Message
 from .serializers import MessageSerializer
 import psycopg
+from django.utils import timezone
 
 
 @api_view(['GET'])
@@ -73,6 +74,44 @@ def get_conversation_messages(request, conversation_id):
         'conversation': conversation_data,
         'messages': messages_data,
     })
+
+@api_view(['PATCH'])
+def update_conversation(request, conversation_id):
+    try:
+        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id)
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    payload = request.data or {}
+
+    allowed_statuses = {'active', 'closed'}
+
+    if 'status' in payload:
+        new_status = payload.get('status')
+        if new_status not in allowed_statuses:
+            return Response(
+                {'error': f'`status` must be one of {sorted(allowed_statuses)}.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        conversation.status = new_status
+
+        if new_status == 'closed':
+            conversation.end_datetime = conversation.end_datetime or timezone.now()
+        elif new_status == 'active':
+            conversation.end_datetime = None
+
+    if 'follow_up_message_sent' in payload:
+        follow_up = payload.get('follow_up_message_sent')
+        if type(follow_up) is not bool:
+            return Response(
+                {'error': '`follow_up_message_sent` must be boolean.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        conversation.follow_up_message_sent = follow_up
+
+    conversation.save()
+
+    return Response(ConversationSerializer(conversation).data, status=status.HTTP_200_OK)
 
 
 @api_view(['GET'])
