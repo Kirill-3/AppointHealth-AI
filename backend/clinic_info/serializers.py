@@ -14,7 +14,7 @@ Serializers:
   services, and social media, excluding clinic-related fields which are handled separately.
 """
 from rest_framework import serializers
-from .models import Clinic, ClinicDetail
+from .models import Clinic, ClinicDetail, AutomationEmail
 
 class ClinicSerializer(serializers.ModelSerializer):
     class Meta:
@@ -26,6 +26,12 @@ class ClinicDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ClinicDetail
+        fields = "__all__"
+
+"""Automation Emails Section"""
+class AutomationEmailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AutomationEmail
         fields = "__all__"
 
 class ClinicDetailUpdateSerializer(serializers.ModelSerializer):

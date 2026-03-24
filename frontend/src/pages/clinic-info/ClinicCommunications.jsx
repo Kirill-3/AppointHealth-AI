@@ -1,5 +1,7 @@
+import AutomationEmail from "./AutomationEmail";
+
 function ClinicCommunications() {
-  return <h2>Communications Tab</h2>;
+  return <AutomationEmail />;
 }
 
 export default ClinicCommunications;

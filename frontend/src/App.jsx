@@ -5,6 +5,7 @@ import ClinicDetails from "./pages/clinic-info/ClinicDetails";
 import ClinicAISetup  from './pages/clinic-info/ClinicAiSetup';
 import ClinicStaff from "./pages/clinic-info/ClinicStaff";
 import ClinicCommunications from "./pages/clinic-info/ClinicCommunications";
+import AutomationEmail from './pages/clinic-info/AutomationEmail';
 import Conversations from './pages/Conversations'
 import ConversationDetail from './pages/ConversationDetail'
 import Analytics from './pages/Analytics'
