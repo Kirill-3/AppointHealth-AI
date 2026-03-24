@@ -8,6 +8,10 @@ Serializers:
 - ClinicSerializer: Serializes all fields of the Clinic model.
 - ClinicDetailSerializer: Serializes all fields of the ClinicDetail model and
   nests ClinicSerializer to include related clinic information.
+- ClinicDetailUpdateSerializer:
+  Used specifically for updating ClinicDetail records.
+  Limits writable fields to contact details, location, operating hours,
+  services, and social media, excluding clinic-related fields which are handled separately.
 """
 from rest_framework import serializers
 from .models import Clinic, ClinicDetail
@@ -23,3 +27,19 @@ class ClinicDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClinicDetail
         fields = "__all__"
+
+class ClinicDetailUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClinicDetail
+        fields = [
+            "phone",
+            "email",
+            "website",
+            "street",
+            "city",
+            "postcode",
+            "country",
+            "operating_hours",
+            "services",
+            "social_media",
+        ]
