@@ -51,3 +51,21 @@ class ClinicDetail(models.Model):
 
     def __str__(self):
         return str(self.detail_id)
+    
+"""Automation Emails Section"""
+class AutomationEmail(models.Model):
+    email_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    clinic = models.ForeignKey("Clinic", on_delete=models.CASCADE, db_column="clinic_id")
+    template_key = models.CharField(max_length=100)
+    template_name = models.CharField(max_length=255)
+    subject = models.TextField()
+    body = models.TextField()
+    trigger_type = models.CharField(max_length=100, null=True, blank=True)
+    trigger_offset_minutes = models.IntegerField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "automation_emails"
+        unique_together = ("clinic", "template_key")
