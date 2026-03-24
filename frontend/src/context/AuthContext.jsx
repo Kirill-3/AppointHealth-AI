@@ -12,7 +12,12 @@ export function AuthProvider({ children }) {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.authenticated) {
-          setUser({ staffId: data.staff_id, name: data.staff_name, email: data.staff_email })
+          setUser({
+            staffId: data.staff_id,
+            name: data.staff_name,
+            email: data.staff_email,
+            roleName: data.role_name || '',
+          })
         }
       })
       .catch(() => {})
@@ -21,7 +26,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = (userData) => {
-    setUser({ staffId: userData.staff_id, name: userData.staff_name, email: userData.staff_email })
+    setUser({
+      staffId: userData.staff_id,
+      name: userData.staff_name,
+      email: userData.staff_email,
+      roleName: userData.role_name || '',
+    })
   }
 
   const logout = async () => {

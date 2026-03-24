@@ -8,10 +8,56 @@ INSERT INTO roles (role_id, role_name) VALUES
 INSERT INTO contact_platforms (contact_platform_id, platform_name) VALUES
     ('b0000000-0000-0000-0000-000000000001', 'WhatsApp');
 
-INSERT INTO clinics (clinic_id, clinic_name, address, postcode) VALUES
-    ('c0000000-0000-0000-0000-000000000001', 'Cardiff Central Clinic', '12 High Street, Cardiff',  'CF10 1AA'),
-    ('c0000000-0000-0000-0000-000000000002', 'Swansea Bay Clinic',     '45 Queen Street, Swansea', 'SA1 3AB'),
-    ('c0000000-0000-0000-0000-000000000003', 'Newport Health Clinic',  '8 Castle Road, Newport',   'NP20 4BX');
+INSERT INTO clinics (clinic_id, clinic_name) VALUES
+    ('c0000000-0000-0000-0000-000000000001', 'Cardiff Central Clinic'),
+    ('c0000000-0000-0000-0000-000000000002', 'Swansea Bay Clinic'),
+    ('c0000000-0000-0000-0000-000000000003', 'Newport Health Clinic');
+
+
+INSERT INTO clinic_details (
+    detail_id,
+    clinic_id,
+    phone,
+    email,
+    website,
+    street,
+    city,
+    postcode,
+    country,
+    operating_hours,
+    services,
+    social_media
+) VALUES (
+    gen_random_uuid(),
+    'c0000000-0000-0000-0000-000000000001',  -- Cardiff Central Clinic
+    '029 1234 5678',
+    'info@cardiffspine.co.uk',
+    'www.cardiffspine.co.uk',
+    '123 Queen Street',
+    'Cardiff',
+    'CF10 1AA',
+    'United Kingdom',  -- <- this is fine now
+    '{
+        "Monday": "9:00 AM - 5:00 PM",
+        "Tuesday": "9:00 AM - 5:00 PM",
+        "Wednesday": "9:00 AM - 5:00 PM",
+        "Thursday": "9:00 AM - 5:00 PM",
+        "Friday": "9:00 AM - 5:00 PM",
+        "Saturday": "10:00 AM - 2:00 PM",
+        "Sunday": "Closed"
+    }'::jsonb,
+    '[
+        "Chiropractic Adjustment",
+        "Massage Therapy",
+        "Physiotherapy",
+        "Acupuncture"
+    ]'::jsonb,
+    '{
+        "Facebook": "facebook.com/CardiffSpine",
+        "Instagram": "@cardiffspine",
+        "Twitter": "@CardiffSpineChiro"
+    }'::jsonb
+);
 
 INSERT INTO appointment_types (appointment_type_id, service_name, appointment_length, appointment_price, cancellation_fee_percentage) VALUES
     ('d0000000-0000-0000-0000-000000000001', 'Initial Consultation', '40 minutes', 120.00, 100.00),
@@ -21,11 +67,11 @@ INSERT INTO appointment_types (appointment_type_id, service_name, appointment_le
 INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outlook_calendar_link, password_hash) VALUES
     -- Cardiff Central Clinic
     ('e0000000-0000-0000-0000-000000000001', 'Dr. Helen Davies',
-        'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
+        'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003',
         'helen.davies@cardiffclinic.com',
         NULL, '$2b$12$dummyhashforHelenDavies000000000000000000000000000000000'),
     ('e0000000-0000-0000-0000-000000000002', 'Rachel Thomas',
-        'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002',
+        'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
         'rachel.thomas@cardiffclinic.com',
         NULL, '$2b$12$dummyhashforRachelThomas00000000000000000000000000000000'),
     ('e0000000-0000-0000-0000-000000000003', 'Dr. James Morgan',
@@ -35,11 +81,11 @@ INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outloo
         '$2b$12$dummyhashforJamesMorgan000000000000000000000000000000000'),
     -- Swansea Bay Clinic
     ('e0000000-0000-0000-0000-000000000004', 'Dr. Sian Evans',
-        'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001',
+        'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003',
         'sian.evans@swanseaclinic.com',
         NULL, '$2b$12$dummyhashforSianEvans0000000000000000000000000000000000'),
     ('e0000000-0000-0000-0000-000000000005', 'Mark Williams',
-        'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000002',
+        'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001',
         'mark.williams@swanseaclinic.com',
         NULL, '$2b$12$dummyhashforMarkWilliams00000000000000000000000000000000'),
     ('e0000000-0000-0000-0000-000000000006', 'Dr. Owen Phillips',
@@ -49,18 +95,23 @@ INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outloo
         '$2b$12$dummyhashforOwenPhillips00000000000000000000000000000000'),
     -- Newport Health Clinic
     ('e0000000-0000-0000-0000-000000000007', 'Dr. Cerys Jones',
-        'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001',
+        'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003',
         'cerys.jones@newportclinic.com',
         NULL, '$2b$12$dummyhashforCerysJones000000000000000000000000000000000'),
     ('e0000000-0000-0000-0000-000000000008', 'Lisa Bennett',
-        'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000002',
+        'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001',
         'lisa.bennett@newportclinic.com',
         NULL, '$2b$12$dummyhashforLisaBennett000000000000000000000000000000000'),
     ('e0000000-0000-0000-0000-000000000009', 'Dr. Rhys Carter',
         'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003',
         'rhys.carter@newportclinic.com',
         'https://outlook.office365.com/owa/calendar/rhys.carter@newportclinic.com/calendar.ics',
-        '$2b$12$dummyhashforRhysCarter000000000000000000000000000000000');
+        '$2b$12$dummyhashforRhysCarter000000000000000000000000000000000'),  
+    -- Admin (Lunax Digital)
+    ('e0000000-0000-0000-0000-000000000010', 'Lunax Digital',
+        NULL, 'a0000000-0000-0000-0000-000000000002',
+        'lunax.digital@email.com',
+        NULL, '$2b$12$ZGRca8ctp7Rk7w2LlLScT.3P5kGJ6v.04u.IoMZxGCgAveay.t1PK');
 
 
 INSERT INTO customers (customer_id, customer_name, phone_number, customer_email, address, priority, contact_platform_id, lead_converted, do_not_contact, last_contacted, chased_up) VALUES

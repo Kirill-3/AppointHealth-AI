@@ -10,6 +10,9 @@
 }
 
 .sidebar {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
   width: 220px;
   background: #ecebeb;
   color: #333;
