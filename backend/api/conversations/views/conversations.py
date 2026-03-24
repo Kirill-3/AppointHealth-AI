@@ -9,19 +9,30 @@ from ..serializers import (
     MessageSerializer,
     ConversationEventSerializer,
 )
+from .queries import require_clinic_staff
 
 
 @api_view(['GET'])
 def get_conversations(request):
-    conversations = Conversation.objects.select_related('customer').all().order_by('-last_message_datetime')
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
+    conversations = (
+        Conversation.objects.select_related('customer')
+        .filter(clinic_id=clinic_id)
+        .order_by('-last_message_datetime')
+    )
     serializer = ConversationSerializer(conversations, many=True)
     return Response(serializer.data)
 
 
 @api_view(['GET'])
 def get_conversation_messages(request, conversation_id):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
     try:
-        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id)
+        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id, clinic_id=clinic_id)
     except Conversation.DoesNotExist:
         return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -40,8 +51,11 @@ def get_conversation_messages(request, conversation_id):
 
 @api_view(['PATCH'])
 def update_conversation(request, conversation_id):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
     try:
-        conversation = Conversation.objects.get(conversation_id=conversation_id)
+        conversation = Conversation.objects.get(conversation_id=conversation_id, clinic_id=clinic_id)
     except Conversation.DoesNotExist:
         return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -94,8 +108,11 @@ def update_conversation(request, conversation_id):
 
 @api_view(['POST'])
 def send_conversation_message(request, conversation_id):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
     try:
-        conversation = Conversation.objects.get(conversation_id=conversation_id)
+        conversation = Conversation.objects.get(conversation_id=conversation_id, clinic_id=clinic_id)
     except Conversation.DoesNotExist:
         return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
 
