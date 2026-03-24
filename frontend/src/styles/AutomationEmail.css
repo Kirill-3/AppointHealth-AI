@@ -84,9 +84,23 @@
 
 /* Label */
 .automation-label {
-  font-size: 1rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: #374151;
+}
+
+/* Subject */
+.automation-input {
+  width: 100%;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #111827;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  resize: vertical;
+  box-sizing: border-box;
+  font-family: inherit;
 }
 
 /* Textarea */
@@ -94,7 +108,7 @@
   width: 100%;
   min-height: 220px;
   padding: 18px 20px;
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 1.6;
   color: #111827;
   background-color: #ffffff;
