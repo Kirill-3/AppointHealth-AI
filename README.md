@@ -44,6 +44,10 @@
 Email: Lunax.digital@email.com
 Password: Lunaxdigi123
 
+*Clinic Login details*
+Email: rachel.thomas@cardiffclinic.com
+Password: Cardiffclinic123
+
 ## Add your files
 
 - [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
