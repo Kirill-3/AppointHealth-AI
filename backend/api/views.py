@@ -157,7 +157,7 @@ def login(request):
         # Try to find the user in the database
         cur.execute(
             """
-            SELECT s.staff_id, s.staff_name, s.password_hash, r.role_name
+            SELECT s.staff_id, s.staff_name, s.password_hash, r.role_name, s.clinic_id
             FROM staff s
             LEFT JOIN roles r ON s.role_id = r.role_id
             WHERE s.staff_email = %s
@@ -172,7 +172,7 @@ def login(request):
         if not staff:
             return JsonResponse({'error': 'Invalid email or password.'}, status=400)
 
-        staff_id, staff_name, password_hash, role_name = staff
+        staff_id, staff_name, password_hash, role_name, clinic_id = staff
 
         if not password_hash or not bcrypt.checkpw(password.encode('utf-8'), password_hash.encode('utf-8')):
             return JsonResponse({'error': 'Invalid email or password.'}, status=400)
@@ -182,13 +182,18 @@ def login(request):
         request.session['staff_name'] = staff_name
         request.session['staff_email'] = email
         request.session['role_name'] = role_name or ''
+        # Used to scope clinic data. omit if staff has no clinic.
+        if clinic_id is not None:
+            request.session['clinic_id'] = str(clinic_id)
 
-        return JsonResponse({
+        response_body = {
             'message': f'Welcome, {staff_name}!',
             'staff_id': str(staff_id),
             'staff_name': staff_name,
             'role_name': role_name or '',
-        }, status=200)
+            'clinic_id': str(clinic_id) if clinic_id is not None else None,
+        }
+        return JsonResponse(response_body, status=200)
 
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
@@ -207,7 +212,7 @@ def session_check(request):
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT s.staff_name, s.staff_email, r.role_name
+                SELECT s.staff_name, s.staff_email, r.role_name, s.clinic_id
                 FROM staff s
                 LEFT JOIN roles r ON s.role_id = r.role_id
                 WHERE s.staff_id = %s
@@ -223,10 +228,14 @@ def session_check(request):
         request.session.flush()
         return JsonResponse({'authenticated': False}, status=401)
 
-    staff_name, staff_email, role_name = row[0], row[1], (row[2] or '')
+    staff_name, staff_email, role_name, clinic_id = row[0], row[1], (row[2] or ''), row[3]
     request.session['staff_name'] = staff_name
     request.session['staff_email'] = staff_email or ''
     request.session['role_name'] = role_name
+    if clinic_id is not None:
+        request.session['clinic_id'] = str(clinic_id)
+    else:
+        request.session.pop('clinic_id', None)
     request.session.modified = True
 
     return JsonResponse({
@@ -235,6 +244,7 @@ def session_check(request):
         'staff_name': staff_name,
         'staff_email': staff_email or '',
         'role_name': role_name,
+        'clinic_id': str(clinic_id) if clinic_id is not None else None,
     })
 
 

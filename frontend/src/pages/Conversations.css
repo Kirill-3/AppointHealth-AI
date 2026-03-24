@@ -193,3 +193,8 @@
   background: #888;
   color: #fff;
 }
+
+.error-text {
+  color: #991b1b;
+  font-weight: 500;
+}

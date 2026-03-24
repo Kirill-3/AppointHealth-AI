@@ -11,32 +11,22 @@ const pages = [
 
 function Sidebar() {
   const { user } = useAuth()
-  // separate the sidebar for admin and non-admin users
-  return (
+  // Rendered only when authenticated (see App.jsx); user is always set here
+  return ( 
     <nav className="sidebar">
-      {user ? (
-        <>
-          <NavLink
-            to="/account"
-            className={({ isActive }) => `sidebar-button sidebar-user-link ${isActive ? 'active' : ''}`}
-          >
-            {user.name}
-          </NavLink>
-          {user.roleName === 'admin' && (
-            <NavLink
-              to="/register"
-              className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}
-            >
-              Register
-            </NavLink>
-          )}
-        </>
-      ) : (
+      <NavLink
+        to="/account"
+        className={({ isActive }) => `sidebar-button sidebar-user-link ${isActive ? 'active' : ''}`}
+      >
+        {user.name} 
+      {/* Admin only route */}
+      </NavLink>
+      {user.roleName === 'admin' && (
         <NavLink
-          to="/login"
+          to="/register"
           className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}
         >
-          Login
+          Register
         </NavLink>
       )}
       {pages.map((page) => (
@@ -48,7 +38,7 @@ function Sidebar() {
           {page.name}
         </NavLink>
       ))}
-    </nav>
+    </nav> 
   )
 }
 

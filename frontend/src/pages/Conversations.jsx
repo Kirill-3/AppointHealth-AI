@@ -1,17 +1,21 @@
 import { useState, useEffect, useMemo } from 'react'
+import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router'
 import './Conversations.css'
 import { sortConversations } from '../utils/conversationSort'
 
 import {
-  fetchConversations,
   fetchConversationStars,
   setConversationStar,
 } from '../api/conversationsApi'
 
+const API_BASE = 'http://localhost:8000'
+
 function Conversations() {
+  const { logout } = useAuth()
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   const [sortBy, setSortBy] = useState('name')
   const [nameSortDir, setNameSortDir] = useState('asc')
@@ -53,23 +57,54 @@ function Conversations() {
   useEffect(() => {
     let cancelled = false
 
-    const load = async () => {
+    async function load() {
+      setError(null)
       try {
-        const [convData, starsData] = await Promise.all([
-          fetchConversations(),
-          fetchConversationStars(),
-        ])
+        const res = await fetch(`${API_BASE}/api/conversations/`, {
+          credentials: 'include',
+        })
+
+        if (res.status === 401) {
+          await logout()
+          return
+        }
+
+        const data = await res.json().catch(() => ({}))
 
         if (cancelled) return
 
-        setConversations(convData)
+        if (!res.ok) {
+          setError(
+            typeof data.error === 'string'
+              ? data.error
+              : 'Unable to load conversations.',
+          )
+          setLoading(false)
+          return
+        }
 
-        const ids = Array.isArray(starsData?.starred_ids) ? starsData.starred_ids : []
-        setStarredSet(new Set(ids.map((x) => String(x))))
-      } catch (err) {
-        console.error('Error fetching conversations:', err)
-      } finally {
+        const list = Array.isArray(data) ? data : []
+        setConversations(list)
+
+        try {
+          const starsData = await fetchConversationStars()
+          if (cancelled) return
+          const ids = Array.isArray(starsData?.starred_ids)
+            ? starsData.starred_ids
+            : []
+          setStarredSet(new Set(ids.map((x) => String(x))))
+        } catch (starsErr) {
+          console.error('Error fetching conversation stars:', starsErr)
+          if (!cancelled) setStarredSet(new Set())
+        }
+
         if (!cancelled) setLoading(false)
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Error fetching conversations:', err)
+          setError('Unable to connect to the server.')
+          setLoading(false)
+        }
       }
     }
 
@@ -77,7 +112,7 @@ function Conversations() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [logout])
 
   const sortedConversations = useMemo(() => {
     if (sortBy === 'stars') {
@@ -140,6 +175,17 @@ function Conversations() {
   }
 
   if (loading) return <p>Loading...</p>
+
+  if (error) {
+    return (
+      <div className="conversations-page">
+        <h1>Conversations</h1>
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="conversations-page">

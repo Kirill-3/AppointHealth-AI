@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 import './ConversationDetail.css'
 
 import {
@@ -17,6 +18,7 @@ import MessageComposer from '../components/MessageComposer'
 
 function ConversationDetail() {
   const { conversationId } = useParams()
+  const { logout } = useAuth()
   const [conversation, setConversation] = useState(null)
   const [messages, setMessages] = useState([])
   const [events, setEvents] = useState([])
@@ -33,6 +35,8 @@ function ConversationDetail() {
     let cancelled = false
 
     ;(async () => {
+      setLoading(true)
+      setError(null)
       try {
         const data = await fetchConversationDetail(conversationId)
         if (cancelled) return
@@ -41,8 +45,12 @@ function ConversationDetail() {
         setEvents(data.events || [])
       } catch (e) {
         if (cancelled) return
+        if (e.status === 401) {
+          await logout()
+          return
+        }
         console.error('Error fetching messages:', e)
-        setError(e.message)
+        setError(e.message || 'Unable to load this conversation.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -51,11 +59,11 @@ function ConversationDetail() {
     return () => {
       cancelled = true
     }
-  }, [conversationId])
+  }, [conversationId, logout])
 
   const timeline = useMemo(
     () => buildConversationTimeline(messages, events),
-    [messages, events]
+    [messages, events],
   )
 
   const toggleConversationStatus = async () => {
@@ -77,6 +85,10 @@ function ConversationDetail() {
       if (updated.conversation) setConversation(updated.conversation)
       if (updated.event) setEvents((prev) => [...prev, updated.event])
     } catch (e) {
+      if (e.status === 401) {
+        await logout()
+        return
+      }
       console.error('Error updating conversation:', e)
       setError(e.message || 'Failed to update conversation')
     } finally {
@@ -103,6 +115,10 @@ function ConversationDetail() {
 
       setDraft('')
     } catch (e) {
+      if (e.status === 401) {
+        await logout()
+        return
+      }
       console.error('Error sending message:', e)
       setError(e.message || 'Failed to send message')
     } finally {
@@ -118,8 +134,32 @@ function ConversationDetail() {
   }
 
   if (loading) return <p>Loading...</p>
-  if (error) return <p className="error-text">Error: {error}</p>
-  if (!conversation) return <p className="error-text">Error: Conversation not found</p>
+
+  if (error) {
+    return (
+      <div className="conversation-detail-page">
+        <Link to="/conversations" className="back-link">
+          ← Back to Conversations
+        </Link>
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      </div>
+    )
+  }
+
+  if (!conversation) {
+    return (
+      <div className="conversation-detail-page">
+        <Link to="/conversations" className="back-link">
+          ← Back to Conversations
+        </Link>
+        <p className="error-text" role="alert">
+          Conversation not found.
+        </p>
+      </div>
+    )
+  }
 
   const lastMessageIso = getLastMessageIso(conversation, messages)
 

@@ -2,12 +2,12 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 
-from .queries import get_db_connection, require_staff_session
+from .queries import get_db_connection, require_clinic_staff
 
 
 @api_view(['GET'])
 def conversation_stars_list(request):
-    staff_id, err = require_staff_session(request)
+    staff_id, clinic_id, err = require_clinic_staff(request)
     if err:
         return err
 
@@ -16,12 +16,13 @@ def conversation_stars_list(request):
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT conversation_id
-                FROM conversation_stars
-                WHERE staff_id = %s
-                ORDER BY starred_at DESC
+                SELECT cs.conversation_id
+                FROM conversation_stars cs
+                JOIN conversations c ON c.conversation_id = cs.conversation_id
+                WHERE cs.staff_id = %s AND c.clinic_id = %s::uuid
+                ORDER BY cs.starred_at DESC
                 """,
-                (staff_id,),
+                (staff_id, clinic_id),
             )
             rows = cur.fetchall()
         conn.close()
@@ -33,7 +34,7 @@ def conversation_stars_list(request):
 
 @api_view(['PUT'])
 def conversation_star_detail(request, conversation_id):
-    staff_id, err = require_staff_session(request)
+    staff_id, clinic_id, err = require_clinic_staff(request)
     if err:
         return err
 
@@ -44,6 +45,17 @@ def conversation_star_detail(request, conversation_id):
     try:
         conn = get_db_connection()
         with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT 1 FROM conversations
+                WHERE conversation_id = %s AND clinic_id = %s::uuid
+                """,
+                (str(conversation_id), clinic_id),
+            )
+            if not cur.fetchone():
+                conn.close()
+                return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
             if starred:
                 cur.execute(
                     """
