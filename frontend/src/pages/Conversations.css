@@ -10,7 +10,98 @@
   color: #000;
   border-bottom: 2px solid #000;
   padding-bottom: 0.5rem;
-  width: 100%
+  width: 100%;
+}
+
+.conversations-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.conversations-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #000;
+}
+
+.conversations-controls select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background-color: #fff;
+  color: #000;
+
+  border: 1px solid #000;
+  border-radius: 4px;
+
+  padding: 0.55rem 2.25rem 0.55rem 0.75rem; 
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+}
+
+.conversations-controls select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, #000 50%),
+    linear-gradient(135deg, #000 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 55%,
+    calc(100% - 11px) 55%,
+    calc(100% - 2.25rem) 50%;
+  background-size:
+    6px 6px,
+    6px 6px,
+    1px 60%;
+  background-repeat: no-repeat;
+}
+
+.conversations-controls select:hover {
+  background-color: #f5f5f5;
+}
+
+.conversations-controls select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px #000;
+}
+
+.conversations-controls option {
+  color: #000;
+  background: #fff;
+}
+
+.sort-button {
+  border: 1px solid #000;
+  background: #000;
+  color: #fff;
+  border-radius: 4px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease;
+}
+
+.sort-button:hover {
+  background: #fff;
+  color: #000;
+}
+
+.sort-button:active {
+  transform: translateY(1px);
+}
+
+.sort-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px #000;
 }
 
 .conversations-list {
