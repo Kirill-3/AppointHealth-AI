@@ -1,16 +1,26 @@
 import uuid
 
+import psycopg2
+from django.conf import settings
+from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework import status
-from .models import Conversation
-from django.conf import settings
-from .serializers import ConversationSerializer
-from .models import Message
-from .serializers import MessageSerializer
-import psycopg
 
-#Validate the clinic UID from the session data
+from .models import Conversation, Message
+from .serializers import ConversationSerializer, MessageSerializer
+
+
+def get_db_connection():
+    db = settings.DATABASES['default']
+    return psycopg2.connect(
+        dbname=db['NAME'],
+        user=db['USER'],
+        password=db.get('PASSWORD', ''),
+        host=db.get('HOST', 'localhost'),
+        port=db.get('PORT', '5432'),
+    )
+
+
 def staff_clinic_uid(request):
     #Check if the user is authenticated
     if not request.session.get('staff_id'):
@@ -20,11 +30,7 @@ def staff_clinic_uid(request):
     clinic_raw = request.session.get('clinic_id')
     if not clinic_raw:
         return None, Response(
-            {
-                'error': (
-                    'No clinic is assigned to your account.'
-                ),
-            },
+            {'error': 'No clinic is assigned to your account.'},
             status=403,
         )
     #Convert the clinic UID to a UUID object
@@ -33,7 +39,17 @@ def staff_clinic_uid(request):
     except (ValueError, TypeError, AttributeError):
         return None, Response({'error': 'Invalid session.'}, status=400)
 
-# Getter for the conversations for the clinic
+
+def _require_staff_session(request):
+    staff_id = request.session.get('staff_id')
+    if not staff_id:
+        return None, Response(
+            {'error': 'Authentication required.'},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+    return staff_id, None
+
+
 @api_view(['GET'])
 def get_conversations(request):
     clinic_uid, err = staff_clinic_uid(request)
@@ -49,9 +65,9 @@ def get_conversations(request):
     serializer = ConversationSerializer(conversations, many=True)
     return Response(serializer.data)
 
+
 @api_view(['GET'])
 def get_conversation_messages(request, conversation_id):
-    #Validate the session and get the clinic UID
     clinic_uid, err = staff_clinic_uid(request)
     if err:
         return err
@@ -63,7 +79,6 @@ def get_conversation_messages(request, conversation_id):
     except Conversation.DoesNotExist:
         return Response({'error': 'Conversation not found.'}, status=404)
 
-    # Same clinic only; conversations with no clinic are not visible to clinic staff.
     if conversation.clinic_id is None or conversation.clinic_id != clinic_uid:
         return Response(
             {'error': 'You do not have permission to view this conversation.'},
@@ -73,48 +88,6 @@ def get_conversation_messages(request, conversation_id):
     messages = Message.objects.filter(conversation=conversation).order_by(
         'message_timestamp'
     )
-
-    conversation_data = ConversationSerializer(conversation).data
-    messages_data = MessageSerializer(messages, many=True).data
-
-    return Response({
-        'conversation': conversation_data,
-        'messages': messages_data,
-    })
-
-def get_db_connection():
-    db = settings.DATABASES['default']
-    return psycopg.connect(
-        dbname=db['NAME'],
-        user=db['USER'],
-        password=db.get('PASSWORD', ''),
-        host=db.get('HOST', 'localhost'),
-        port=db.get('PORT', '5432'),
-    )
-
-
-def _require_staff_session(request):
-    staff_id = request.session.get('staff_id')
-    if not staff_id:
-        return None, Response({'error': 'Authentication required.'}, status=status.HTTP_401_UNAUTHORIZED)
-    return staff_id, None
-
-
-@api_view(['GET'])
-def get_conversations(request):
-    conversations = Conversation.objects.select_related('customer').all().order_by('-last_message_datetime')
-    serializer = ConversationSerializer(conversations, many=True)
-    return Response(serializer.data)
-
-
-@api_view(['GET'])
-def get_conversation_messages(request, conversation_id):
-    try:
-        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id)
-    except Conversation.DoesNotExist:
-        return Response({'error': 'Conversation not found.'}, status=404)
-
-    messages = Message.objects.filter(conversation=conversation).order_by('message_timestamp')
 
     conversation_data = ConversationSerializer(conversation).data
     messages_data = MessageSerializer(messages, many=True).data
