@@ -73,7 +73,7 @@ INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outloo
     ('e0000000-0000-0000-0000-000000000002', 'Rachel Thomas',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
         'rachel.thomas@cardiffclinic.com',
-        NULL, '$2b$12$dummyhashforRachelThomas00000000000000000000000000000000'),
+        NULL, '$2b$12$fXWSadFnlPuqkoStLS7T.OEqjRVt66FWc0.eGdxWBDcxszVl7kPUK'), -- Cardiffclinic123
     ('e0000000-0000-0000-0000-000000000003', 'Dr. James Morgan',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003',
         'james.morgan@cardiffclinic.com',
