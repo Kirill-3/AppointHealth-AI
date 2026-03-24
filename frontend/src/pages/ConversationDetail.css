@@ -20,10 +20,81 @@
 .conversation-header {
   display: flex;
   align-items: center;
+  justify-content: space-between; 
   gap: 1rem;
   border-bottom: 2px solid #000;
   padding-bottom: 0.5rem;
   margin-bottom: 1rem;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border: 1.5px solid #000;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: #fff;
+  color: #000;
+}
+
+.status-badge.active {
+  background: #fff;
+  color: #000;
+}
+
+.status-badge.closed {
+  background: #000;
+  color: #fff;
+}
+
+.conversation-header button {
+  appearance: none;
+  border: 2px solid #000;
+  background: #000;
+  color: #fff;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease, box-shadow 120ms ease;
+  box-shadow: 0 2px 0 #000;
+}
+
+.conversation-header button:hover:not(:disabled) {
+  background: #fff;
+  color: #000;
+}
+
+.conversation-header button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #000;
+}
+
+.conversation-header button:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 2px;
+}
+
+.conversation-header button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.conversation-header .status-badge.closed + button {
+  background: #fff;
+  color: #000;
+}
+
+.conversation-header .status-badge.closed + button:hover:not(:disabled) {
+  background: #000;
+  color: #fff;
 }
 
 .conversation-header h1 {
