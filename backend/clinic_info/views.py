@@ -98,13 +98,11 @@ class UpdateClinicDetailView(APIView):
         except ClinicDetail.DoesNotExist:
             return Response({"error": "Clinic details not found"}, status=status.HTTP_404_NOT_FOUND)
 
-        # Update clinic name if provided
         new_name = request.data.get("clinic_name")
         if new_name:
             clinic.clinic_name = new_name
             clinic.save()
 
-        # Update clinic detail fields
         serializer = ClinicDetailUpdateSerializer(clinic_detail, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
@@ -158,3 +156,28 @@ class StaffCreateView(APIView):
             return Response({"message": "Staff created successfully!"}, status=status.HTTP_201_CREATED)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)    
+    
+class StaffDeleteView(APIView):
+    """
+    Handles deleting a staff member.
+    Expects 'staff_id' in the request body.
+    """
+
+    def post(self, request):
+        staff_id = request.data.get("staff_id")
+        if not staff_id:
+            return Response(
+                {"error": "staff_id is required"}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            staff_member = Staff.objects.get(staff_id=staff_id)
+        except Staff.DoesNotExist:
+            return Response(
+                {"error": "Staff member not found"}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        staff_member.delete()
+        return Response({"message": "Staff deleted successfully!"}, status=status.HTTP_200_OK)    

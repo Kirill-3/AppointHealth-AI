@@ -15,7 +15,7 @@ Notes:
   clinic_details table (e.g., contact info, location, services).
 """
 from django.urls import path
-from .views import ClinicDetailView, UpdateClinicDetailView, AutomationEmailListView, AutomationEmailDetailView, StaffListView, StaffUpdateView, StaffCreateView
+from .views import ClinicDetailView, UpdateClinicDetailView, AutomationEmailListView, AutomationEmailDetailView, StaffListView, StaffUpdateView, StaffCreateView, StaffDeleteView
 
 urlpatterns = [
     path('details/', ClinicDetailView.as_view()),
@@ -25,4 +25,5 @@ urlpatterns = [
     path('staff/', StaffListView.as_view()),
     path('staff/update/', StaffUpdateView.as_view()), 
     path('staff/create/', StaffCreateView.as_view()),
+    path('staff/delete/', StaffDeleteView.as_view()),
 ]

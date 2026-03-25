@@ -10,6 +10,7 @@ function ClinicStaff() {
 
   const [popupMessage, setPopupMessage] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null); // staffId pending delete
 
   const roles = [
     { id: "a0000000-0000-0000-0000-000000000001", name: "owner" },
@@ -19,17 +20,23 @@ function ClinicStaff() {
 
   const clinicId = "c0000000-0000-0000-0000-000000000001";
 
+  // Fetch staff from API
+  const fetchStaff = async () => {
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/api/clinic-info/staff/?clinic_id=${clinicId}`);
+      const data = await res.json();
+      setStaff(data);
+    } catch (err) {
+      console.error(err);
+      setPopupMessage("Error fetching staff data.");
+      setShowPopup(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetch(`http://127.0.0.1:8000/api/clinic-info/staff/?clinic_id=${clinicId}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setStaff(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setLoading(false);
-      });
+    fetchStaff();
   }, []);
 
   const handleChange = (staffId, field, value) => {
@@ -40,27 +47,18 @@ function ClinicStaff() {
   };
 
   const validateStaff = (staffObj) => {
-    if (!staffObj.staff_name || staffObj.staff_name.trim() === "") {
-      return "Staff name is required";
-    }
-    if (!staffObj.staff_email || staffObj.staff_email.trim() === "") {
-      return "Email is required";
-    }
-    const emailRegex = /\S+@\S+\.\S+/;
-    if (!emailRegex.test(staffObj.staff_email)) {
-      return "Invalid email format";
-    }
+    if (!staffObj.staff_name || staffObj.staff_name.trim() === "") return "Staff name is required";
+    if (!staffObj.staff_email || staffObj.staff_email.trim() === "") return "Email is required";
+    if (!/\S+@\S+\.\S+/.test(staffObj.staff_email)) return "Invalid email format";
     return null;
   };
 
+  // Save edits or add new staff
   const handleSave = async () => {
     try {
-      // 1️⃣ Update existing staff
+      // Update existing staff
       for (const [staffId, data] of Object.entries(editedStaff)) {
-        const error = validateStaff({
-          staff_name: data.staff_name,
-          staff_email: data.staff_email,
-        });
+        const error = validateStaff(data);
         if (error) {
           setPopupMessage(error);
           setShowPopup(true);
@@ -81,8 +79,7 @@ function ClinicStaff() {
         });
       }
 
-      // 2️⃣ Add new staff
-      let newStaffFromAPI = null;
+      // Add new staff
       if (newStaff) {
         const error = validateStaff(newStaff);
         if (error) {
@@ -100,41 +97,23 @@ function ClinicStaff() {
           outlook_calendar_link: newStaff.outlook_calendar_link || null,
         };
 
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/clinic-info/staff/create/",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          }
-        );
+        const response = await fetch("http://127.0.0.1:8000/api/clinic-info/staff/create/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
 
         if (!response.ok) {
           const errorData = await response.json();
           console.error(errorData);
           throw new Error("Failed to create staff");
         }
-
-        newStaffFromAPI = await response.json();
       }
 
-      const updatedStaff = [
-        ...staff.map((member) =>
-          editedStaff[member.staff_id]
-            ? { ...member, ...editedStaff[member.staff_id] }
-            : member
-        ),
-        ...(newStaffFromAPI
-          ? [
-              {
-                ...newStaff,
-                staff_id: newStaffFromAPI.staff_id,
-              },
-            ]
-          : []),
-      ];
+      // Refresh staff list from API to ensure sync
+      await fetchStaff();
 
-      setStaff(updatedStaff);
+      // Reset editing state
       setEditedStaff({});
       setNewStaff(null);
       setIsEditing(false);
@@ -148,18 +127,51 @@ function ClinicStaff() {
     }
   };
 
+  // Ask user to confirm delete
+  const requestDelete = (staffId) => {
+    setConfirmDelete(staffId);
+    setPopupMessage("Are you sure you want to delete this staff member?");
+    setShowPopup(true);
+  };
+
+  // Actually delete staff
+  const handleDelete = async () => {
+    if (!confirmDelete) return;
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/clinic-info/staff/delete/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ staff_id: confirmDelete }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Failed to delete staff");
+      }
+
+      setStaff((prev) => prev.filter((s) => s.staff_id !== confirmDelete));
+      setEditedStaff((prev) => {
+        const copy = { ...prev };
+        delete copy[confirmDelete];
+        return copy;
+      });
+
+      setPopupMessage("Staff deleted successfully!");
+    } catch (err) {
+      console.error(err);
+      setPopupMessage("Error deleting staff.");
+    } finally {
+      setConfirmDelete(null);
+      setShowPopup(true);
+    }
+  };
+
   if (loading) return <p>Loading staff...</p>;
 
   return (
     <div className="staff-container">
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "15px",
-        }}
-      >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
         <h1>Staff</h1>
         <button
           className="edit-btn"
@@ -185,6 +197,7 @@ function ClinicStaff() {
               <th>Role</th>
               <th>Email</th>
               <th>Calendar</th>
+              {isEditing && <th>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -193,13 +206,8 @@ function ClinicStaff() {
                 <td>
                   {isEditing ? (
                     <input
-                      value={
-                        editedStaff[member.staff_id]?.staff_name ??
-                        member.staff_name
-                      }
-                      onChange={(e) =>
-                        handleChange(member.staff_id, "staff_name", e.target.value)
-                      }
+                      value={editedStaff[member.staff_id]?.staff_name ?? member.staff_name}
+                      onChange={(e) => handleChange(member.staff_id, "staff_name", e.target.value)}
                     />
                   ) : (
                     member.staff_name
@@ -208,12 +216,8 @@ function ClinicStaff() {
                 <td>
                   {isEditing ? (
                     <select
-                      value={
-                        editedStaff[member.staff_id]?.role_name ?? member.role_name
-                      }
-                      onChange={(e) =>
-                        handleChange(member.staff_id, "role_name", e.target.value)
-                      }
+                      value={editedStaff[member.staff_id]?.role_name ?? member.role_name}
+                      onChange={(e) => handleChange(member.staff_id, "role_name", e.target.value)}
                     >
                       {roles.map((role) => (
                         <option key={role.id} value={role.name}>
@@ -228,13 +232,8 @@ function ClinicStaff() {
                 <td>
                   {isEditing ? (
                     <input
-                      value={
-                        editedStaff[member.staff_id]?.staff_email ??
-                        member.staff_email
-                      }
-                      onChange={(e) =>
-                        handleChange(member.staff_id, "staff_email", e.target.value)
-                      }
+                      value={editedStaff[member.staff_id]?.staff_email ?? member.staff_email}
+                      onChange={(e) => handleChange(member.staff_id, "staff_email", e.target.value)}
                     />
                   ) : (
                     member.staff_email
@@ -243,27 +242,28 @@ function ClinicStaff() {
                 <td>
                   {isEditing ? (
                     <input
-                      value={
-                        editedStaff[member.staff_id]?.outlook_calendar_link ??
-                        member.outlook_calendar_link ??
-                        ""
-                      }
-                      onChange={(e) =>
-                        handleChange(
-                          member.staff_id,
-                          "outlook_calendar_link",
-                          e.target.value
-                        )
-                      }
+                      value={editedStaff[member.staff_id]?.outlook_calendar_link ?? member.outlook_calendar_link ?? ""}
+                      onChange={(e) => handleChange(member.staff_id, "outlook_calendar_link", e.target.value)}
                     />
                   ) : member.outlook_calendar_link ? (
-                    <a href={member.outlook_calendar_link} target="_blank">
+                    <a href={member.outlook_calendar_link} target="_blank" rel="noreferrer">
                       View
                     </a>
                   ) : (
                     <span style={{ color: "#aaa" }}>—</span>
                   )}
                 </td>
+                {isEditing && (
+                  <td>
+                    <button
+                      className="edit-btn"
+                      style={{ background: "#d9534f" }}
+                      onClick={() => requestDelete(member.staff_id)}
+                    >
+                      🗑 Delete
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
 
@@ -273,17 +273,13 @@ function ClinicStaff() {
                   <input
                     placeholder="Name"
                     value={newStaff.staff_name}
-                    onChange={(e) =>
-                      setNewStaff({ ...newStaff, staff_name: e.target.value })
-                    }
+                    onChange={(e) => setNewStaff({ ...newStaff, staff_name: e.target.value })}
                   />
                 </td>
                 <td>
                   <select
                     value={newStaff.role_name}
-                    onChange={(e) =>
-                      setNewStaff({ ...newStaff, role_name: e.target.value })
-                    }
+                    onChange={(e) => setNewStaff({ ...newStaff, role_name: e.target.value })}
                   >
                     {roles.map((role) => (
                       <option key={role.id} value={role.name}>
@@ -296,57 +292,36 @@ function ClinicStaff() {
                   <input
                     placeholder="Email"
                     value={newStaff.staff_email}
-                    onChange={(e) =>
-                      setNewStaff({ ...newStaff, staff_email: e.target.value })
-                    }
+                    onChange={(e) => setNewStaff({ ...newStaff, staff_email: e.target.value })}
                   />
                 </td>
                 <td>
                   <input
                     placeholder="Calendar URL (optional)"
                     value={newStaff.outlook_calendar_link}
-                    onChange={(e) =>
-                      setNewStaff({
-                        ...newStaff,
-                        outlook_calendar_link: e.target.value,
-                      })
-                    }
+                    onChange={(e) => setNewStaff({ ...newStaff, outlook_calendar_link: e.target.value })}
                   />
                 </td>
+                <td></td>
               </tr>
             )}
           </tbody>
         </table>
 
         {isEditing && (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginTop: "10px",
-            }}
-          >
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: "10px" }}>
             <div>
               {!newStaff ? (
                 <button
                   className="edit-btn"
                   onClick={() =>
-                    setNewStaff({
-                      staff_name: "",
-                      role_name: "doctor",
-                      staff_email: "",
-                      outlook_calendar_link: "",
-                    })
+                    setNewStaff({ staff_name: "", role_name: "doctor", staff_email: "", outlook_calendar_link: "" })
                   }
                 >
                   + Add Staff
                 </button>
               ) : (
-                <button
-                  className="edit-btn"
-                  onClick={() => setNewStaff(null)}
-                  style={{ background: "#666" }}
-                >
+                <button className="edit-btn" onClick={() => setNewStaff(null)} style={{ background: "#666" }}>
                   Cancel
                 </button>
               )}
@@ -361,13 +336,27 @@ function ClinicStaff() {
       {showPopup && (
         <div className="popup-overlay" onClick={() => setShowPopup(false)}>
           <div className="popup-box" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="popup-close"
-              onClick={() => setShowPopup(false)}
-            >
+            <button className="popup-close" onClick={() => setShowPopup(false)}>
               ×
             </button>
             <p>{popupMessage}</p>
+            {confirmDelete && (
+              <div style={{ marginTop: "1rem", display: "flex", justifyContent: "space-around" }}>
+                <button className="edit-btn" style={{ background: "#d9534f" }} onClick={handleDelete}>
+                  Yes, Delete
+                </button>
+                <button
+                  className="edit-btn"
+                  style={{ background: "#666" }}
+                  onClick={() => {
+                    setConfirmDelete(null);
+                    setShowPopup(false);
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
