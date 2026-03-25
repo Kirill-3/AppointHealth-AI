@@ -9,32 +9,6 @@ from .serializers import MessageSerializer
 from .serializers import PatientDetailsSerializer
 import psycopg
 
-
-@api_view(['GET'])
-def get_conversations(request):
-    conversations = Conversation.objects.select_related('customer').all().order_by('-last_message_datetime')
-    serializer = ConversationSerializer(conversations, many=True)
-    return Response(serializer.data)
-
-@api_view(['GET'])
-def get_conversation_messages(request, conversation_id):
-    try:
-        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id)
-    except Conversation.DoesNotExist:
-        return Response({'error': 'Conversation not found.'}, status=404)
-
-    messages = Message.objects.filter(conversation=conversation).order_by('message_timestamp')
-
-    conversation_data = ConversationSerializer(conversation).data
-    messages_data = MessageSerializer(messages, many=True).data
-    patient_data = PatientDetailsSerializer(conversation).data
-
-    return Response({
-        'conversation': conversation_data,
-        'patient': patient_data,
-        'messages': messages_data,
-    })
-
 def get_db_connection():
     db = settings.DATABASES['default']
     return psycopg.connect(
@@ -45,13 +19,11 @@ def get_db_connection():
         port=db.get('PORT', '5432'),
     )
 
-
 def _require_staff_session(request):
     staff_id = request.session.get('staff_id')
     if not staff_id:
         return None, Response({'error': 'Authentication required.'}, status=status.HTTP_401_UNAUTHORIZED)
     return staff_id, None
-
 
 @api_view(['GET'])
 def get_conversations(request):

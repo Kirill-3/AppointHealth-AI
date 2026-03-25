@@ -43,6 +43,7 @@ function ConversationDetail() {
         const data = await fetchConversationDetail(conversationId)
         if (cancelled) return
         setConversation(data.conversation)
+        setPatient(data.patient || null)
         setMessages(data.messages || [])
         setEvents(data.events || [])
       } catch (e) {
@@ -212,15 +213,20 @@ function ConversationDetail() {
         </span>
       </div>
 
-      <ConversationTimeline timeline={timeline} />
+      <div className="conversation-layout">
+        <div className="conversation-main">
+          <ConversationTimeline timeline={timeline} />
 
-      <MessageComposer
-        draft={draft}
-        setDraft={setDraft}
-        sending={sending}
-        onSend={sendMessage}
-        onKeyDown={onComposerKeyDown}
-      />
+          <MessageComposer
+            draft={draft}
+            setDraft={setDraft}
+            sending={sending}
+            onSend={sendMessage}
+            onKeyDown={onComposerKeyDown}
+          />
+        </div>
+        <PatientDetails patient={patient} />
+      </div>
     </div>
   )
 }
