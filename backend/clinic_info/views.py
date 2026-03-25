@@ -34,9 +34,30 @@ from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, A
 from rest_framework import status
 
 
+def get_clinic_owner(request):
+    """Return the session clinic_id or an error Response if the user is unauthenticated or has no clinic assigned."""
+    staff_id = request.session.get("staff_id")
+    if not staff_id:
+        return None, Response(
+            {"error": "Authentication required."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+    clinic_id = request.session.get("clinic_id")
+    if not clinic_id:
+        return None, Response(
+            {"error": "No clinic associated with this account."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return clinic_id, None
+
+
 class ClinicDetailView(APIView):
     def get(self, request):
-        data = ClinicDetail.objects.all()
+        clinic_id, err = get_clinic_owner(request)
+        if err:
+            return err
+
+        data = ClinicDetail.objects.filter(clinic_id=clinic_id)
         serializer = ClinicDetailSerializer(data, many=True)
         return Response(serializer.data)
     
@@ -58,6 +79,11 @@ class AutomationEmailDetailView(generics.RetrieveUpdateAPIView):
 
 class UpdateClinicDetailView(APIView):
     def post(self, request):
+        # Ownership check — clinic_id comes from the session, not the body
+        session_clinic_id, err = get_clinic_owner(request)
+        if err:
+            return err
+
         try:
             clinic_id = request.data.get("clinic_id")
 
@@ -68,7 +94,7 @@ class UpdateClinicDetailView(APIView):
                 )
 
           
-            clinic = Clinic.objects.get(clinic_id=clinic_id)
+            clinic = Clinic.objects.get(clinic_id=session_clinic_id)
 
             new_name = request.data.get("clinic_name")
 

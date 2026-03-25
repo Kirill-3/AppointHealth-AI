@@ -33,8 +33,13 @@ function ClinicDetails() {
 
   // Fetch clinic details from backend
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/clinic-info/details/")
-      .then((res) => res.json())
+    fetch("http://localhost:8000/api/clinic-info/details/", {
+      credentials: "include",
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Unauthorized or no clinic data");
+        return res.json();
+      })
       .then((data) => {
         if (data.length > 0) {
           const clinic = data[0];
@@ -57,7 +62,7 @@ function ClinicDetails() {
         console.error(err);
         setLoading(false);
       });
-  }, []);
+  }, [user]);
 
   // Toggle edit mode or save data
   const toggleEdit = async (section) => {
@@ -67,8 +72,9 @@ function ClinicDetails() {
       return;
     }
 
-    if (user.roleName?.toLowerCase() !== "admin") {
-      setPopupMessage("You must be an admin to make changes.");
+    const role = user.roleName?.toLowerCase();
+    if (role !== "admin" && role !== "owner") {
+      setPopupMessage("You must be an admin or owner to make changes.");
       setShowPopup(true);
       return;
     }
