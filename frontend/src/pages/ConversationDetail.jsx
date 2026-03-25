@@ -1,78 +1,244 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
 import PatientDetails from '../components/PatientDetails'
+import { useAuth } from '../context/AuthContext'
 import './ConversationDetail.css'
+
+import {
+  fetchConversationDetail,
+  patchConversation,
+  sendConversationMessage,
+} from '../api/conversationDetailApi'
+import {
+  buildConversationTimeline,
+  getLastMessageIso,
+} from '../utils/conversationTimeline'
+
+import ConversationTimeline from '../components/ConversationTimeline'
+import MessageComposer from '../components/MessageComposer'
 
 function ConversationDetail() {
   const { conversationId } = useParams()
+  const { logout } = useAuth()
+
   const [conversation, setConversation] = useState(null)
   const [patient, setPatient] = useState(null)
   const [messages, setMessages] = useState([])
+  const [events, setEvents] = useState([])
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const [updatingStatus, setUpdatingStatus] = useState(false)
+
+  const [draft, setDraft] = useState('')
+  const [sending, setSending] = useState(false)
+
   useEffect(() => {
-    fetch(`http://127.0.0.1:8000/api/conversations/${conversationId}/messages/`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Conversation not found')
-        return res.json()
+    let cancelled = false
+
+    ;(async () => {
+      setLoading(true)
+      setError(null)
+
+      try {
+        const data = await fetchConversationDetail(conversationId)
+        if (cancelled) return
+
+        setConversation(data.conversation || null)
+        setPatient(data.patient || null)
+        setMessages(data.messages || [])
+        setEvents(data.events || [])
+      } catch (e) {
+        if (cancelled) return
+        if (e?.status === 401) {
+          await logout()
+          return
+        }
+        console.error('Error fetching conversation detail:', e)
+        setError(e?.message || 'Unable to load this conversation.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [conversationId, logout])
+
+  const timeline = useMemo(
+    () => buildConversationTimeline(messages, events),
+    [messages, events],
+  )
+
+  const toggleConversationStatus = async () => {
+    if (!conversation) return
+
+    const currentStatus = conversation.status
+    const nextStatus = currentStatus === 'active' ? 'closed' : 'active'
+    const nextFollowUpSent = nextStatus === 'active'
+
+    setUpdatingStatus(true)
+    setError(null)
+
+    try {
+      const updated = await patchConversation(conversationId, {
+        status: nextStatus,
+        follow_up_message_sent: nextFollowUpSent,
       })
-      .then((data) => {
-        setConversation(data.conversation)
-        setPatient(data.patient)
-        setMessages(data.messages)
-        setLoading(false)
+
+      if (updated?.conversation) setConversation(updated.conversation)
+      if (updated?.event) setEvents((prev) => [...prev, updated.event])
+    } catch (e) {
+      if (e?.status === 401) {
+        await logout()
+        return
+      }
+      console.error('Error updating conversation:', e)
+      setError(e?.message || 'Failed to update conversation')
+    } finally {
+      setUpdatingStatus(false)
+    }
+  }
+
+  const sendMessage = async () => {
+    const text = draft.trim()
+    if (!text) return
+
+    setSending(true)
+    setError(null)
+
+    try {
+      const data = await sendConversationMessage(conversationId, {
+        message_text: text,
+        sender: 'staff',
       })
-      .catch((err) => {
-        console.error('Error fetching messages:', err)
-        setError(err.message)
-        setLoading(false)
-      })
-  }, [conversationId])
+
+      if (data?.conversation) setConversation(data.conversation)
+      if (data?.event) setEvents((prev) => [...prev, data.event])
+      if (data?.message) setMessages((prev) => [...prev, data.message])
+
+      setDraft('')
+    } catch (e) {
+      if (e?.status === 401) {
+        await logout()
+        return
+      }
+      console.error('Error sending message:', e)
+      setError(e?.message || 'Failed to send message')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const onComposerKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage()
+    }
+  }
 
   if (loading) return <p>Loading...</p>
-  if (error) return <p className="error-text">Error: {error}</p>
+
+  if (error) {
+    return (
+      <div className="conversation-detail-page">
+        <Link to="/conversations" className="back-link">
+          ← Back to Conversations
+        </Link>
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      </div>
+    )
+  }
+
+  if (!conversation) {
+    return (
+      <div className="conversation-detail-page">
+        <Link to="/conversations" className="back-link">
+          ← Back to Conversations
+        </Link>
+        <p className="error-text" role="alert">
+          Conversation not found.
+        </p>
+      </div>
+    )
+  }
+
+  const lastMessageIso = getLastMessageIso(conversation, messages)
 
   return (
     <div className="conversation-detail-page">
-      <Link to="/conversations" className="back-link">← Back to Conversations</Link>
+      <Link to="/conversations" className="back-link">
+        ← Back to Conversations
+      </Link>
 
       <div className="conversation-layout">
         <div className="coversation-main">
           <div className="conversation-header">
             <h1>{conversation.customer_name}</h1>
-            <span className={`status-badge ${conversation.status}`}>
-              {conversation.status}
-            </span>
+
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <span className={`status-badge ${conversation.status}`}>
+                {conversation.status}
+              </span>
+
+              <button
+                type="button"
+                onClick={toggleConversationStatus}
+                disabled={updatingStatus}
+              >
+                {updatingStatus
+                  ? 'Updating...'
+                  : conversation.status === 'active'
+                    ? 'Close conversation'
+                    : 'Reopen conversation'}
+              </button>
+            </div>
           </div>
 
           <div className="conversation-meta">
-            <span><strong>Started:</strong> {new Date(conversation.start_datetime).toLocaleString()}</span>
-            {conversation.end_datetime && (
-              <span><strong>Ended:</strong> {new Date(conversation.end_datetime).toLocaleString()}</span>
+            <span>
+              <strong>Started:</strong>{' '}
+              {new Date(conversation.start_datetime).toLocaleString()}
+            </span>
+
+            {lastMessageIso && (
+              <span>
+                <strong>Last message:</strong>{' '}
+                {new Date(lastMessageIso).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+              </span>
             )}
-            <span><strong>Follow-up sent:</strong> {conversation.follow_up_message_sent ? 'Yes' : 'No'}</span>
+
+            {conversation.end_datetime && (
+              <span>
+                <strong>Ended:</strong>{' '}
+                {new Date(conversation.end_datetime).toLocaleString()}
+              </span>
+            )}
+
+            <span>
+              <strong>Follow-up sent:</strong>{' '}
+              {conversation.follow_up_message_sent ? 'Yes' : 'No'}
+            </span>
           </div>
 
-          <div className="messages-container">
-            {messages.map((msg) => (
-              <div key={msg.message_id} className={`message-bubble ${msg.sender}`}>
-                <div className="message-sender">{msg.sender}</div>
-                <div className="message-text">{msg.message_text}</div>
-                <div className="message-time">
-                  {new Date(msg.message_timestamp).toLocaleString([], {
-                    dateStyle: 'short',
-                    timeStyle: 'short',
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
+          <ConversationTimeline timeline={timeline} />
+
+          <MessageComposer
+            draft={draft}
+            setDraft={setDraft}
+            sending={sending}
+            onSend={sendMessage}
+            onKeyDown={onComposerKeyDown}
+          />
         </div>
 
         <PatientDetails patient={patient} />
       </div>
-    </div>  
+    </div>
   )
 }
 

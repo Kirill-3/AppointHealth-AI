@@ -8,10 +8,23 @@ CREATE TYPE appointment_status_types AS ENUM ('cancelled', 'rearranged', 'going 
 
 CREATE TABLE clinics (
     clinic_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    clinic_name VARCHAR(255) UNIQUE NOT NULL,
-    address VARCHAR(255) UNIQUE NOT NULL,
-    postcode VARCHAR(20) UNIQUE NOT NULL
+    clinic_name VARCHAR(255) UNIQUE NOT NULL
     -- ADD GEOMETRY??
+);
+
+CREATE TABLE clinic_details (
+    detail_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE,
+    phone VARCHAR(50),
+    email VARCHAR(100),
+    website VARCHAR(200),
+    street VARCHAR(255),
+    city VARCHAR(100),
+    postcode VARCHAR(20),
+    country VARCHAR(100),
+    operating_hours JSONB,
+    services JSONB,
+    social_media JSONB
 );
 
 CREATE TABLE appointment_types (
@@ -102,6 +115,47 @@ CREATE TABLE messages (
     message_text TEXT NOT NULL,
     sender message_sender NOT NULL
 );
+
+CREATE TABLE automation_emails (
+    email_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE,
+    template_key VARCHAR(100) NOT NULL,
+    template_name VARCHAR(255) NOT NULL,
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL,
+    trigger_type VARCHAR(100),
+    trigger_offset_minutes INTEGER,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE (clinic_id, template_key)
+);
+
+
+CREATE TABLE IF NOT EXISTS conversation_stars (
+  staff_id UUID NOT NULL,
+  conversation_id UUID NOT NULL,
+  starred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (staff_id, conversation_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_stars_staff_id
+  ON conversation_stars(staff_id);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_stars_conversation_id
+  ON conversation_stars(conversation_id);
+
+  CREATE TABLE IF NOT EXISTS conversation_events (
+  event_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id uuid NOT NULL REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+  event_timestamp timestamptz NOT NULL DEFAULT now(),
+  event_type varchar(30) NOT NULL,               -- 'opened' | 'closed'
+  actor_type varchar(30) NOT NULL DEFAULT 'staff',
+  actor_id uuid NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_events_conversation_time
+  ON conversation_events(conversation_id, event_timestamp);
 
 
 CREATE OR REPLACE FUNCTION update_last_message_datetime()

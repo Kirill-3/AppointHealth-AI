@@ -2,7 +2,7 @@
 
 
 1. To run the backend Django server for API calls, open a new terminal:
-- run `pip install django djangorest framework django-cors-headers`
+- run `pip install django djangorestframework django-cors-headers`
 - run `pip install psycopg[binary]` 
 - run `cd backend` 
 - run `python manage.py runserver`
@@ -40,7 +40,13 @@
 11. Run Migrations.sql
 12. Run data.sql
 
+*Admin Login details*
+Email: Lunax.digital@email.com
+Password: Lunaxdigi123
 
+*Clinic Login details*
+Email: rachel.thomas@cardiffclinic.com
+Password: Cardiffclinic123
 
 ## Add your files
 

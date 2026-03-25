@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from .models import Conversation
 from .models import Message
+from .models import ConversationEvent
 
 
 class ConversationSerializer(serializers.ModelSerializer):
@@ -25,3 +26,9 @@ class PatientDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Conversation
         fields = ['name', 'phone_number', 'customer_email', 'address', 'priority', 'symptoms']
+class ConversationEventSerializer(serializers.ModelSerializer):
+    conversation_id = serializers.UUIDField(source='conversation.conversation_id', read_only=True)
+
+    class Meta:
+        model = ConversationEvent
+        fields = ['event_id', 'conversation_id', 'event_timestamp', 'event_type', 'actor_type', 'actor_id']

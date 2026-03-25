@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 
 const AuthContext = createContext(null)
 
@@ -11,7 +11,13 @@ export function AuthProvider({ children }) {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.authenticated) {
-          setUser({ staffId: data.staff_id, name: data.staff_name, email: data.staff_email })
+          setUser({
+            staffId: data.staff_id,
+            name: data.staff_name,
+            email: data.staff_email,
+            roleName: data.role_name || '',
+            clinicId: data.clinic_id,
+          })
         }
       })
       .catch(() => {})
@@ -19,16 +25,22 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = (userData) => {
-    setUser({ staffId: userData.staff_id, name: userData.staff_name, email: userData.staff_email })
+    setUser({
+      staffId: userData.staff_id,
+      name: userData.staff_name,
+      email: userData.staff_email,
+      roleName: userData.role_name || '',
+      clinicId: userData.clinic_id,
+    })
   }
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     await fetch('http://localhost:8000/api/logout/', {
       method: 'POST',
       credentials: 'include',
     })
     setUser(null)
-  }
+  }, [])
 
   return (
     <AuthContext.Provider value={{ user, loading, login, logout }}>

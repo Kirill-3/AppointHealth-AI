@@ -1,0 +1,164 @@
+from django.utils import timezone
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
+from ..serializers import PatientDetailsSerializer
+
+from ..models import Conversation, Message, ConversationEvent
+from ..serializers import (
+    ConversationSerializer,
+    MessageSerializer,
+    ConversationEventSerializer,
+)
+from .queries import require_clinic_staff
+
+
+@api_view(['GET'])
+def get_conversations(request):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
+    conversations = (
+        Conversation.objects.select_related('customer')
+        .filter(clinic_id=clinic_id)
+        .order_by('-last_message_datetime')
+    )
+    serializer = ConversationSerializer(conversations, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def get_conversation_messages(request, conversation_id):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
+    try:
+        conversation = Conversation.objects.select_related('customer').get(conversation_id=conversation_id, clinic_id=clinic_id)
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    msgs = Message.objects.filter(conversation=conversation).order_by('message_timestamp')
+    events = ConversationEvent.objects.filter(conversation=conversation).order_by('event_timestamp')
+    patient_data = PatientDetailsSerializer(conversation).data
+
+    return Response(
+        {
+            'conversation': ConversationSerializer(conversation).data,
+            'messages': MessageSerializer(msgs, many=True).data,
+            'events': ConversationEventSerializer(events, many=True).data,
+            'patient': patient_data,
+            
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+@api_view(['PATCH'])
+def update_conversation(request, conversation_id):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
+    try:
+        conversation = Conversation.objects.get(conversation_id=conversation_id, clinic_id=clinic_id)
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    payload = request.data or {}
+    allowed_statuses = {'active', 'closed'}
+
+    if 'status' not in payload:
+        return Response({'error': '`status` is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    new_status = payload.get('status')
+    if new_status not in allowed_statuses:
+        return Response(
+            {'error': f'`status` must be one of {sorted(allowed_statuses)}.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    old_status = conversation.status
+    if new_status == old_status:
+        return Response({'conversation': ConversationSerializer(conversation).data}, status=status.HTTP_200_OK)
+
+    now = timezone.now()
+
+    conversation.status = new_status
+    if new_status == 'closed':
+        conversation.end_datetime = conversation.end_datetime or now
+        conversation.follow_up_message_sent = False
+    else:
+        conversation.end_datetime = None
+        conversation.follow_up_message_sent = True
+
+    conversation.last_message_datetime = now
+    conversation.save()
+
+    ev = ConversationEvent.objects.create(
+        conversation=conversation,
+        event_timestamp=now,
+        event_type='opened' if new_status == 'active' else 'closed',
+        actor_type='staff',
+        actor_id=None,
+    )
+
+    return Response(
+        {
+            'conversation': ConversationSerializer(conversation).data,
+            'event': ConversationEventSerializer(ev).data,
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+@api_view(['POST'])
+def send_conversation_message(request, conversation_id):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
+    try:
+        conversation = Conversation.objects.get(conversation_id=conversation_id, clinic_id=clinic_id)
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    payload = request.data or {}
+    message_text = (payload.get('message_text') or '').strip()
+    sender = (payload.get('sender') or 'staff').strip()
+
+    if not message_text:
+        return Response({'error': '`message_text` is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    now = timezone.now()
+    opened_event = None
+
+    # Auto-open if closed
+    if conversation.status != 'active':
+        conversation.status = 'active'
+        conversation.end_datetime = None
+        conversation.follow_up_message_sent = True
+
+        opened_event = ConversationEvent.objects.create(
+            conversation=conversation,
+            event_timestamp=now,
+            event_type='opened',
+            actor_type='staff',
+            actor_id=None,
+        )
+
+    msg = Message.objects.create(
+        conversation=conversation,
+        message_timestamp=timezone.now(),
+        message_text=message_text,
+        sender=sender,
+    )
+
+    conversation.last_message_datetime = msg.message_timestamp
+    conversation.save()
+
+    return Response(
+        {
+            'conversation': ConversationSerializer(conversation).data,
+            'message': MessageSerializer(msg).data,
+            'event': ConversationEventSerializer(opened_event).data if opened_event else None,
+        },
+        status=status.HTTP_201_CREATED,
+    )

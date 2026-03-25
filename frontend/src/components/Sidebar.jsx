@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 
 const pages = [
   { name: 'Dashboard', path: '/' },
-  { name: 'Clinic Details', path: '/clinic-details' },
+  { name: 'Clinic Info', path: '/clinic-info' },
   { name: 'Conversations', path: '/conversations' },
   { name: 'Analytics', path: '/analytics' },
   { name: 'Settings', path: '/settings' },
@@ -11,17 +11,17 @@ const pages = [
 
 function Sidebar() {
   const { user } = useAuth()
-
-  return (
+  // Rendered only when authenticated (see App.jsx); user is always set here
+  return ( 
     <nav className="sidebar">
-      {user ? (
-        <NavLink
-          to="/account"
-          className={({ isActive }) => `sidebar-button sidebar-user-link ${isActive ? 'active' : ''}`}
-        >
-          {user.name}
-        </NavLink>
-      ) : (
+      <NavLink
+        to="/account"
+        className={({ isActive }) => `sidebar-button sidebar-user-link ${isActive ? 'active' : ''}`}
+      >
+        {user.name} 
+      {/* Admin only route */}
+      </NavLink>
+      {user.roleName === 'admin' && (
         <NavLink
           to="/register"
           className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}
@@ -38,7 +38,7 @@ function Sidebar() {
           {page.name}
         </NavLink>
       ))}
-    </nav>
+    </nav> 
   )
 }
 

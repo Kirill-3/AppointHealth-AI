@@ -1,0 +1,154 @@
+/* Outer section spacing */
+.automation-section {
+  width: 100%;
+  margin-top: 32px;
+}
+
+/* Main card */
+.automation-card {
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 36px;
+  box-sizing: border-box;
+}
+
+/* Title */
+.automation-card-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Layout: sidebar + editor */
+.automation-layout {
+  display: flex;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+/* LEFT SIDEBAR */
+.automation-sidebar {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Sidebar buttons */
+.side-btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: white;
+  color: #111827;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* ACTIVE = black */
+.side-btn.active {
+  background-color: #111827;
+  color: white;
+  border-color: #111827;
+}
+
+/* HOVER = blue (only when NOT active) */
+.side-btn:not(.active):hover {
+  background-color: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+/* RIGHT SIDE EDITOR */
+.automation-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Template title */
+.automation-editor-title {
+  margin: 0 0 8px 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Label */
+.automation-label {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+/* Subject */
+.automation-input {
+  width: 100%;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #111827;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  resize: vertical;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+/* Textarea */
+.automation-textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 18px 20px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #111827;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  resize: vertical;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+/* Focus styling */
+.automation-textarea:focus {
+  outline: none;
+  border-color: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+}
+
+/* Save button */
+.automation-button {
+  width: fit-content;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background-color: #111827;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Hover effect for save button */
+.automation-button:hover {
+  background-color: #1f2937;
+}
+
+/* Saved text */
+.automation-saved {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: green;
+}
