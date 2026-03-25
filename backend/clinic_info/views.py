@@ -115,3 +115,13 @@ class UpdateClinicDetailView(APIView):
                 {"error": str(e)},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+from .models import Staff
+from .serializers import StaffSerializer
+
+
+class StaffListView(APIView):
+    def get(self, request):
+        staff = Staff.objects.select_related("role").all()
+        serializer = StaffSerializer(staff, many=True)
+        return Response(serializer.data)

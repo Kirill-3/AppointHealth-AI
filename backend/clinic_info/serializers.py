@@ -14,7 +14,7 @@ Serializers:
   services, and social media, excluding clinic-related fields which are handled separately.
 """
 from rest_framework import serializers
-from .models import Clinic, ClinicDetail, AutomationEmail
+from .models import Clinic, ClinicDetail, AutomationEmail, Staff, Role
 
 class ClinicSerializer(serializers.ModelSerializer):
     class Meta:
@@ -48,4 +48,16 @@ class ClinicDetailUpdateSerializer(serializers.ModelSerializer):
             "operating_hours",
             "services",
             "social_media",
+        ]
+class StaffSerializer(serializers.ModelSerializer):
+    role_name = serializers.CharField(source="role.role_name", read_only=True)
+
+    class Meta:
+        model = Staff
+        fields = [
+            "staff_id",
+            "staff_name",
+            "role_name",
+            "staff_email",
+            "outlook_calendar_link",
         ]
