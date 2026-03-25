@@ -62,19 +62,6 @@ function ClinicDetails() {
   }, [user]);
 
   const toggleEdit = async (section) => {
-    if (!user) {
-      setPopupMessage("You must be logged in to edit.");
-      setShowPopup(true);
-      return;
-    }
-
-    const role = user.roleName?.toLowerCase();
-    if (role !== "admin" && role !== "owner") {
-      setPopupMessage("You must be an admin or owner to make changes.");
-      setShowPopup(true);
-      return;
-    }
-
     if (editingSection[section]) {
       const payload = {
         clinic_id: clinicId,

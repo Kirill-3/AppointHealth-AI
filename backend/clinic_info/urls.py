@@ -17,7 +17,6 @@ Notes:
 from django.urls import path
 from .views import ClinicDetailView, UpdateClinicDetailView, AutomationEmailListView, AutomationEmailDetailView, StaffListView, StaffUpdateView
 
-
 urlpatterns = [
     path('details/', ClinicDetailView.as_view()),
     path("automation-emails/", AutomationEmailListView.as_view()),
