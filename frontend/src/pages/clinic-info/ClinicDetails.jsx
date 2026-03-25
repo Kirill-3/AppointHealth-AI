@@ -8,7 +8,6 @@ function ClinicDetails() {
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
-  // Editing state
   const [editingSection, setEditingSection] = useState({
     keyInfo: false,
     location: false,
@@ -17,7 +16,6 @@ function ClinicDetails() {
     social: false,
   });
 
-  // Data states
   const [clinicId, setClinicId] = useState(null);
   const [clinicName, setClinicName] = useState("");
   const [phone, setPhone] = useState("");
@@ -31,7 +29,6 @@ function ClinicDetails() {
   const [services, setServices] = useState([]);
   const [social, setSocial] = useState({});
 
-  // Fetch clinic details from backend
   useEffect(() => {
     fetch("http://localhost:8000/api/clinic-info/details/", {
       credentials: "include",
@@ -64,7 +61,6 @@ function ClinicDetails() {
       });
   }, [user]);
 
-  // Toggle edit mode or save data
   const toggleEdit = async (section) => {
     if (!user) {
       setPopupMessage("You must be logged in to edit.");
@@ -79,7 +75,6 @@ function ClinicDetails() {
       return;
     }
 
-    // If the section is being edited, save it
     if (editingSection[section]) {
       const payload = {
         clinic_id: clinicId,
@@ -102,7 +97,7 @@ function ClinicDetails() {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            credentials: "include", // important for session-based auth
+            credentials: "include",
             body: JSON.stringify(payload),
           }
         );
@@ -117,11 +112,9 @@ function ClinicDetails() {
         setPopupMessage("Error saving changes.");
         setShowPopup(true);
       }
-
-      return; // exit after saving
+      return;
     }
 
-    // Otherwise, enable edit mode
     setEditingSection((prev) => ({ ...prev, [section]: true }));
   };
 
@@ -131,11 +124,10 @@ function ClinicDetails() {
     <div className="clinic-container">
       <h1>Clinic Details</h1>
 
-      {/* Key Information */}
       <div className="clinic-card">
         <div className="card-header">
           <h2>Key Information</h2>
-          <button onClick={() => toggleEdit("keyInfo")}>
+          <button className="edit-btn" onClick={() => toggleEdit("keyInfo")}>
             {editingSection.keyInfo ? "Save" : "Edit"}
           </button>
         </div>
@@ -185,11 +177,10 @@ function ClinicDetails() {
         </table>
       </div>
 
-      {/* Location */}
       <div className="clinic-card">
         <div className="card-header">
           <h2>Location</h2>
-          <button onClick={() => toggleEdit("location")}>
+          <button className="edit-btn" onClick={() => toggleEdit("location")}>
             {editingSection.location ? "Save" : "Edit"}
           </button>
         </div>
@@ -239,11 +230,10 @@ function ClinicDetails() {
         </table>
       </div>
 
-      {/* Operating Hours */}
       <div className="clinic-card">
         <div className="card-header">
           <h2>Operating Hours</h2>
-          <button onClick={() => toggleEdit("hours")}>
+          <button className="edit-btn" onClick={() => toggleEdit("hours")}>
             {editingSection.hours ? "Save" : "Edit"}
           </button>
         </div>
@@ -270,11 +260,10 @@ function ClinicDetails() {
         </table>
       </div>
 
-      {/* Services */}
       <div className="clinic-card">
         <div className="card-header">
           <h2>Services</h2>
-          <button onClick={() => toggleEdit("services")}>
+          <button className="edit-btn" onClick={() => toggleEdit("services")}>
             {editingSection.services ? "Save" : "Edit"}
           </button>
         </div>
@@ -298,11 +287,10 @@ function ClinicDetails() {
         </ul>
       </div>
 
-      {/* Social */}
       <div className="clinic-card">
         <div className="card-header">
           <h2>Social</h2>
-          <button onClick={() => toggleEdit("social")}>
+          <button className="edit-btn" onClick={() => toggleEdit("social")}>
             {editingSection.social ? "Save" : "Edit"}
           </button>
         </div>
@@ -329,7 +317,6 @@ function ClinicDetails() {
         </table>
       </div>
 
-      {/* Popup */}
       {showPopup && (
         <div className="popup-overlay" onClick={() => setShowPopup(false)}>
           <div className="popup-box" onClick={(e) => e.stopPropagation()}>
