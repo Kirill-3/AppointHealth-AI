@@ -43,17 +43,20 @@ function ClinicStaff() {
                 <td>{member.staff_name}</td>
                 <td>{member.role_name}</td>
                 <td>{member.staff_email}</td>
-                <td>
+               <td>
                   {member.outlook_calendar_link ? (
                     <a
                       href={member.outlook_calendar_link}
                       target="_blank"
                       rel="noreferrer"
+                      title="Open calendar"
                     >
                       View
                     </a>
                   ) : (
-                    "—"
+                    <span style={{ color: "#aaa" }} title="Calendar not set up yet">
+                      View
+                    </span>
                   )}
                 </td>
               </tr>
