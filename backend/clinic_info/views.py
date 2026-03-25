@@ -119,9 +119,14 @@ class UpdateClinicDetailView(APIView):
 from .models import Staff
 from .serializers import StaffSerializer
 
-
 class StaffListView(APIView):
     def get(self, request):
-        staff = Staff.objects.select_related("role").all()
+        clinic_id = request.query_params.get("clinic_id")
+
+        staff = Staff.objects.select_related("role")
+
+        if clinic_id:
+            staff = staff.filter(clinic_id=clinic_id)
+
         serializer = StaffSerializer(staff, many=True)
         return Response(serializer.data)
