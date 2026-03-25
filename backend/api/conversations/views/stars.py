@@ -42,18 +42,18 @@ def conversation_star_detail(request, conversation_id):
     if type(starred) is not bool:
         return Response({'error': '`starred` must be boolean.'}, status=status.HTTP_400_BAD_REQUEST)
 
+    staff_id_param = str(staff_id)
+    clinic_id_param = str(clinic_id)
+    conversation_id_param = str(conversation_id)
+
     try:
         conn = get_db_connection()
         with conn.cursor() as cur:
             cur.execute(
-                """
-                SELECT 1 FROM conversations
-                WHERE conversation_id = %s AND clinic_id = %s::uuid
-                """,
-                (str(conversation_id), clinic_id),
+                "SELECT 1 FROM conversations WHERE conversation_id = %s::uuid AND clinic_id = %s::uuid",
+                (conversation_id_param, clinic_id_param),
             )
-            if not cur.fetchone():
-                conn.close()
+            if cur.fetchone() is None:
                 return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
 
             if starred:
@@ -63,7 +63,7 @@ def conversation_star_detail(request, conversation_id):
                     VALUES (%s, %s)
                     ON CONFLICT (staff_id, conversation_id) DO NOTHING
                     """,
-                    (staff_id, conversation_id),
+                    (staff_id_param, conversation_id_param),
                 )
             else:
                 cur.execute(
@@ -71,12 +71,12 @@ def conversation_star_detail(request, conversation_id):
                     DELETE FROM conversation_stars
                     WHERE staff_id = %s AND conversation_id = %s
                     """,
-                    (staff_id, conversation_id),
+                    (staff_id_param, conversation_id_param),
                 )
 
         conn.commit()
         conn.close()
 
-        return Response({'conversation_id': str(conversation_id), 'starred': starred}, status=status.HTTP_200_OK)
+        return Response({'conversation_id': conversation_id_param, 'starred': starred}, status=status.HTTP_200_OK)
     except Exception as e:
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
