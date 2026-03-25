@@ -30,7 +30,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import generics
 from .models import Clinic, ClinicDetail, AutomationEmail, Staff
-from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, AutomationEmailSerializer, StaffSerializer, StaffUpdateSerializer
+from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, AutomationEmailSerializer, StaffSerializer, StaffUpdateSerializer, StaffCreateSerializer
 from rest_framework import status
 
 
@@ -144,3 +144,17 @@ class StaffUpdateView(APIView):
             serializer.save()
             return Response({"message": "Staff updated successfully!"})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+class StaffCreateView(APIView):
+    """
+    Handles creating a new staff member.
+    """
+
+    def post(self, request):
+        serializer = StaffCreateSerializer(data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Staff created successfully!"}, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)    
