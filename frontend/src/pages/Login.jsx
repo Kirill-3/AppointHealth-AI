@@ -40,6 +40,7 @@ function Login() {
           staff_name: data.staff_name,
           staff_email: email,
           role_name: data.role_name,
+          clinic_id: data.clinic_id,
         })
         setMessage({ text: data.message, type: 'success' })
         setEmail('')
