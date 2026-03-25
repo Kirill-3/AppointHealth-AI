@@ -79,7 +79,6 @@ class AutomationEmailDetailView(generics.RetrieveUpdateAPIView):
 
 class UpdateClinicDetailView(APIView):
     def post(self, request):
-        # Ownership check — clinic_id comes from the session, not the body
         session_clinic_id, err = get_clinic_owner(request)
         if err:
             return err
