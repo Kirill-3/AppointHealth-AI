@@ -79,7 +79,6 @@ class AutomationEmailDetailView(generics.RetrieveUpdateAPIView):
 
 class UpdateClinicDetailView(APIView):
     def post(self, request):
-        # Ownership check — clinic_id comes from the session, not the body
         session_clinic_id, err = get_clinic_owner(request)
         if err:
             return err
@@ -141,3 +140,18 @@ class UpdateClinicDetailView(APIView):
                 {"error": str(e)},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+from .models import Staff
+from .serializers import StaffSerializer
+
+class StaffListView(APIView):
+    def get(self, request):
+        clinic_id = request.query_params.get("clinic_id")
+
+        staff = Staff.objects.select_related("role")
+
+        if clinic_id:
+            staff = staff.filter(clinic_id=clinic_id)
+
+        serializer = StaffSerializer(staff, many=True)
+        return Response(serializer.data)
