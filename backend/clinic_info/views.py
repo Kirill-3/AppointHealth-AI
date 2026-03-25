@@ -155,3 +155,36 @@ class StaffListView(APIView):
 
         serializer = StaffSerializer(staff, many=True)
         return Response(serializer.data)
+    
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from .models import Staff, Role
+from .serializers import StaffSerializer
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from .models import Staff
+from .serializers import StaffSerializer, StaffUpdateSerializer
+
+class StaffUpdateView(APIView):
+    """
+    Handles updating a staff member.
+    """
+
+    def post(self, request):
+        staff_id = request.data.get("staff_id")
+        if not staff_id:
+            return Response({"error": "staff_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            staff = Staff.objects.get(staff_id=staff_id)
+        except Staff.DoesNotExist:
+            return Response({"error": "Staff member not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = StaffUpdateSerializer(staff, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Staff updated successfully!"})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

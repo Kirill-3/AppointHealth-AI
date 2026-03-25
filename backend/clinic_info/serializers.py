@@ -61,3 +61,37 @@ class StaffSerializer(serializers.ModelSerializer):
             "staff_email",
             "outlook_calendar_link",
         ]
+
+from rest_framework import serializers
+from .models import Staff, Role
+
+class StaffUpdateSerializer(serializers.ModelSerializer):
+    role_id = serializers.UUIDField(write_only=True, required=False)
+
+    class Meta:
+        model = Staff
+        fields = [
+            "staff_id",
+            "staff_name",
+            "staff_email",
+            "outlook_calendar_link",
+            "role_id",
+        ]
+        read_only_fields = ["staff_id"]
+
+    def update(self, instance, validated_data):
+        # Update role if role_id provided
+        role_id = validated_data.pop("role_id", None)
+        if role_id:
+            try:
+                role = Role.objects.get(role_id=role_id)
+                instance.role = role
+            except Role.DoesNotExist:
+                raise serializers.ValidationError({"role_id": "Invalid role_id"})
+
+        # Update other fields
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+
+        instance.save()
+        return instance
