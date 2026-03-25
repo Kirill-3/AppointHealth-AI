@@ -43,27 +43,24 @@ function ClinicStaff() {
     if (!staffObj.staff_name || staffObj.staff_name.trim() === "") {
       return "Staff name is required";
     }
-
     if (!staffObj.staff_email || staffObj.staff_email.trim() === "") {
       return "Email is required";
     }
-
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(staffObj.staff_email)) {
       return "Invalid email format";
     }
-
     return null;
   };
 
   const handleSave = async () => {
     try {
+      // 1️⃣ Update existing staff
       for (const [staffId, data] of Object.entries(editedStaff)) {
         const error = validateStaff({
           staff_name: data.staff_name,
           staff_email: data.staff_email,
         });
-
         if (error) {
           setPopupMessage(error);
           setShowPopup(true);
@@ -71,23 +68,21 @@ function ClinicStaff() {
         }
 
         const payload = { ...data };
-
         if (payload.role_name) {
           const roleObj = roles.find((r) => r.name === payload.role_name);
           if (roleObj) payload.role_id = roleObj.id;
           delete payload.role_name;
         }
 
-        await fetch(
-          "http://127.0.0.1:8000/api/clinic-info/staff/update/",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ staff_id: staffId, ...payload }),
-          }
-        );
+        await fetch("http://127.0.0.1:8000/api/clinic-info/staff/update/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ staff_id: staffId, ...payload }),
+        });
       }
 
+      // 2️⃣ Add new staff
+      let newStaffFromAPI = null;
       if (newStaff) {
         const error = validateStaff(newStaff);
         if (error) {
@@ -102,8 +97,7 @@ function ClinicStaff() {
           ...newStaff,
           role_id: roleObj?.id,
           clinic_id: clinicId,
-          outlook_calendar_link:
-            newStaff.outlook_calendar_link || null, 
+          outlook_calendar_link: newStaff.outlook_calendar_link || null,
         };
 
         const response = await fetch(
@@ -121,27 +115,28 @@ function ClinicStaff() {
           throw new Error("Failed to create staff");
         }
 
-        const data = await response.json();
-
-        setStaff((prev) => [
-          ...prev,
-          {
-            ...newStaff,
-            staff_id: data.staff_id,
-          },
-        ]);
-
-        setNewStaff(null);
+        newStaffFromAPI = await response.json();
       }
 
-      const updatedStaff = staff.map((member) =>
-        editedStaff[member.staff_id]
-          ? { ...member, ...editedStaff[member.staff_id] }
-          : member
-      );
+      const updatedStaff = [
+        ...staff.map((member) =>
+          editedStaff[member.staff_id]
+            ? { ...member, ...editedStaff[member.staff_id] }
+            : member
+        ),
+        ...(newStaffFromAPI
+          ? [
+              {
+                ...newStaff,
+                staff_id: newStaffFromAPI.staff_id,
+              },
+            ]
+          : []),
+      ];
 
       setStaff(updatedStaff);
       setEditedStaff({});
+      setNewStaff(null);
       setIsEditing(false);
 
       setPopupMessage("Changes saved successfully!");
@@ -161,7 +156,7 @@ function ClinicStaff() {
         style={{
           display: "flex",
           justifyContent: "space-between",
-           alignItems: "center",
+          alignItems: "center",
           marginBottom: "15px",
         }}
       >
@@ -192,7 +187,6 @@ function ClinicStaff() {
               <th>Calendar</th>
             </tr>
           </thead>
-
           <tbody>
             {staff.map((member) => (
               <tr key={member.staff_id}>
@@ -204,31 +198,21 @@ function ClinicStaff() {
                         member.staff_name
                       }
                       onChange={(e) =>
-                        handleChange(
-                          member.staff_id,
-                          "staff_name",
-                          e.target.value
-                        )
+                        handleChange(member.staff_id, "staff_name", e.target.value)
                       }
                     />
                   ) : (
                     member.staff_name
                   )}
                 </td>
-
                 <td>
                   {isEditing ? (
                     <select
                       value={
-                        editedStaff[member.staff_id]?.role_name ??
-                        member.role_name
+                        editedStaff[member.staff_id]?.role_name ?? member.role_name
                       }
                       onChange={(e) =>
-                        handleChange(
-                          member.staff_id,
-                          "role_name",
-                          e.target.value
-                        )
+                        handleChange(member.staff_id, "role_name", e.target.value)
                       }
                     >
                       {roles.map((role) => (
@@ -241,7 +225,6 @@ function ClinicStaff() {
                     member.role_name
                   )}
                 </td>
-
                 <td>
                   {isEditing ? (
                     <input
@@ -250,18 +233,13 @@ function ClinicStaff() {
                         member.staff_email
                       }
                       onChange={(e) =>
-                        handleChange(
-                          member.staff_id,
-                          "staff_email",
-                          e.target.value
-                        )
+                        handleChange(member.staff_id, "staff_email", e.target.value)
                       }
                     />
                   ) : (
                     member.staff_email
                   )}
                 </td>
-
                 <td>
                   {isEditing ? (
                     <input
@@ -296,22 +274,15 @@ function ClinicStaff() {
                     placeholder="Name"
                     value={newStaff.staff_name}
                     onChange={(e) =>
-                      setNewStaff({
-                        ...newStaff,
-                        staff_name: e.target.value,
-                      })
+                      setNewStaff({ ...newStaff, staff_name: e.target.value })
                     }
                   />
                 </td>
-
                 <td>
                   <select
                     value={newStaff.role_name}
                     onChange={(e) =>
-                      setNewStaff({
-                        ...newStaff,
-                        role_name: e.target.value,
-                      })
+                      setNewStaff({ ...newStaff, role_name: e.target.value })
                     }
                   >
                     {roles.map((role) => (
@@ -321,20 +292,15 @@ function ClinicStaff() {
                     ))}
                   </select>
                 </td>
-
                 <td>
                   <input
                     placeholder="Email"
                     value={newStaff.staff_email}
                     onChange={(e) =>
-                      setNewStaff({
-                        ...newStaff,
-                        staff_email: e.target.value,
-                      })
+                      setNewStaff({ ...newStaff, staff_email: e.target.value })
                     }
                   />
                 </td>
-
                 <td>
                   <input
                     placeholder="Calendar URL (optional)"
@@ -385,7 +351,6 @@ function ClinicStaff() {
                 </button>
               )}
             </div>
-
             <button className="edit-btn" onClick={handleSave}>
               Save Changes
             </button>
