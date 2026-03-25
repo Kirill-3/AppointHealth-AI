@@ -44,8 +44,7 @@ function ConversationDetail() {
       try {
         const data = await fetchConversationDetail(conversationId)
         if (cancelled) return
-
-        setConversation(data.conversation || null)
+        setConversation(data.conversation)
         setPatient(data.patient || null)
         setMessages(data.messages || [])
         setEvents(data.events || [])
@@ -168,6 +167,8 @@ function ConversationDetail() {
   }
 
   const lastMessageIso = getLastMessageIso(conversation, messages)
+
+  console.log('messages state:', messages)
 
   return (
     <div className="conversation-detail-page">
