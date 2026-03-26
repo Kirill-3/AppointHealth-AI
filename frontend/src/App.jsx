@@ -14,6 +14,7 @@ import AdminRegisterRoute from './components/AdminRegisterRoute'
 import Login from './pages/Login'
 import Account from './pages/Account'
 import Sidebar from './components/Sidebar'
+import InterestForm from './pages/InterestForm'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
@@ -37,6 +38,7 @@ function AppShell() {
     return <AuthLoadingScreen />
   }
 
+  // Not logged in, redirects to login page
   if (!user) {
     return (
       <Routes>
@@ -76,7 +78,16 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppShell />
+        {/* Public routes (No Sidebar) */}
+        <Routes>
+          <Route path="/interest" element={<InterestForm />} />
+          <Route path="/login" element={<Login />} />
+
+          {/* All other route (Protected) */}
+          <Route path="/*" element={<AppShell />} />
+ 
+        </Routes>
+
       </AuthProvider>
     </BrowserRouter>
   )

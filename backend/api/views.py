@@ -21,7 +21,7 @@ def get_db_connection():
     db = settings.DATABASES['default']
     return psycopg2.connect(
         dbname=db['NAME'],
-        user=db['USER'], 
+        user=db['USER'],
         password=db.get('PASSWORD', ''),
         host=db.get('HOST', 'localhost'),
         port=db.get('PORT', '5432'),

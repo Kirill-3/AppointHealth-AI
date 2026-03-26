@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500&display=swap');
+
+/* 
+The style here is more bespoke and doesn't fit the rest of the site 
+This is because its a standalone form that only customers interact with
+Because of this we want a more premium looking design
+*/
+
+.signup-wrap {
+    min-height: 100vh;
+    background: #f7f4ef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.signup-card {
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: 0 2px 40px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 560px;
+    overflow: hidden;
+}
+
+.signup-header {
+    background: #1a1a2e;
+    padding: 2.5rem 2.5rem 2rem;
+    color: #fff;
+}
+
+.signup-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c9a96e;
+    margin-bottom: 0.6rem;
+    font-weight: 500;
+}
+
+.signup-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+}
+
+.signup-sub {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.6;
+}
+
+.signup-form {
+    padding: 2rem 2.5rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.field-group { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 0.4rem; 
+}
+
+.field-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #333;
+    letter-spacing: 0.02em;
+}
+
+.required { color: #c9a96e; 
+    margin-left: 2px; 
+}
+
+.field-input {
+    border: 1.5px solid #e0dbd2;
+    border-radius: 2px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    color: #1a1a2e;
+    background: #faf9f7;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    resize: none;
+}
+
+.field-input:focus {
+    border-color: #1a1a2e;
+    box-shadow: 0 0 0 3px rgba(26,26,46,0.07);
+    background: #fff;
+}
+
+.has-error .field-input {
+    border-color: #c0392b;
+}
+
+.field-error {
+    font-size: 0.78rem;
+    color: #c0392b;
+}
+
+.server-error {
+    background: #fdf0ef;
+    border: 1px solid #f5c6c3;
+    border-radius: 2px;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: #c0392b;
+}
+
+.submit-btn {
+    margin-top: 0.5rem;
+    background: #1a1a2e;
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    padding: 0.9rem 1.5rem;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+}
+
+.submit-btn:hover:not(:disabled) { 
+    background: #2d2d50; 
+}
+.submit-btn:active:not(:disabled) { 
+    transform: scale(0.99); 
+}
+.submit-btn:disabled { 
+    opacity: 0.6; 
+    cursor: not-allowed; 
+}
+
+.spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Success */
+.success-card {
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: 0 2px 40px rgba(0,0,0,0.08);
+    max-width: 440px;
+    width: 100%;
+    padding: 3rem 2.5rem;
+    text-align: center;
+}
+
+.success-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #1a1a2e;
+    color: #c9a96e;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+}
+
+.success-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: #1a1a2e;
+    margin-bottom: 0.75rem;
+}
+
+.success-card p {
+    font-size: 0.9rem;
+    color: #666;
+    line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+    .signup-header { padding: 2rem 1.5rem 1.5rem; }
+    .signup-form { padding: 1.5rem; }
+    .signup-title { font-size: 1.6rem; }
+}
+
+.field-row { 
+    display: flex; 
+    gap: 1rem; 
+}
+.field-row .field-group { 
+    flex: 1; 
+}
+.field-row .react-datepicker-wrapper { 
+    width: 100%; 
+}
+.react-datepicker-wrapper { 
+    width: 100%; 
+}
+.react-datepicker__input-container input { 
+    width: 100%; 
+}
+.react-datepicker { 
+    font-family: 'DM Sans', sans-serif; 
+    border: 1.5px solid #e0dbd2; 
+    border-radius: 2px; 
+}
+.react-datepicker__header { 
+    background: #1a1a2e; 
+    border-bottom: none; 
+    border-radius: 0; 
+}
+.react-datepicker__current-month, .react-datepicker__day-name { 
+    color: #fff; 
+}
+.react-datepicker__day--selected { 
+    background: #1a1a2e; 
+    border-radius: 2px; 
+}
+.react-datepicker__day--selected:hover { 
+    background: #2d2d50; 
+}
+.react-datepicker__day:hover { 
+    background: #f0ece5; 
+    border-radius: 2px; 
+}
+.react-datepicker__navigation-icon::before { 
+    border-color: #c9a96e; 
+}
+
+@media (max-width: 480px) {
+    .field-row { 
+        flex-direction: column; 
+    }
+}
