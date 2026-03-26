@@ -13,6 +13,7 @@ import AdminRegisterRoute from './components/AdminRegisterRoute'
 import Login from './pages/Login'
 import Account from './pages/Account'
 import Sidebar from './components/Sidebar'
+import InterestForm from './pages/InterestForm'
 
 import { BrowserRouter, Routes, Route, Navigate} from 'react-router'
 import { AuthProvider } from './context/AuthContext'
@@ -21,28 +22,36 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="app-container">
-          <Sidebar />
-          <main className="main-content">
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/register" element={<AdminRegisterRoute />} />
-              <Route path="/login" element={<Login />} />
-            <Route path="/account" element={<Account />} />
-            <Route path="/conversations/:conversationId" element={<ConversationDetail />} />
-              <Route path="/clinic-info" element={<ClinicInfoLayout />}>
-              <Route index element={<Navigate to="details" />} />
-              <Route path="details" element={<ClinicDetails />} />
-              <Route path="ai-setup" element={<ClinicAISetup />} />
-              <Route path="staff" element={<ClinicStaff />} />
-              <Route path="communications" element={<ClinicCommunications />} />
-            </Route>
-              <Route path="/conversations" element={<Conversations />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/settings" element={<Settings />} />
-            </Routes>
-          </main>
-        </div>
+        {/* Public routes (No Sidebar) */}
+        <Routes>
+          <Route path="/interest" element={<InterestForm />} />
+          <Route path="/login" element={<Login />} />
+
+          {/* Protected routes (With Sidebar) */}
+          <Route path="/*" element={
+          <div className="app-container">
+            <Sidebar />
+            <main className="main-content">
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/login" element={<Login />} />
+              <Route path="/account" element={<Account />} />
+              <Route path="/conversations/:conversationId" element={<ConversationDetail />} />
+                <Route path="/clinic-info" element={<ClinicInfoLayout />}>
+                <Route index element={<Navigate to="details" />} />
+                <Route path="details" element={<ClinicDetails />} />
+                <Route path="ai-setup" element={<ClinicAISetup />} />
+                <Route path="staff" element={<ClinicStaff />} />
+                <Route path="communications" element={<ClinicCommunications />} />
+              </Route>
+                <Route path="/conversations" element={<Conversations />} />
+                <Route path="/analytics" element={<Analytics />} />
+                <Route path="/settings" element={<Settings />} />
+              </Routes>
+            </main>
+          </div>
+          } />
+        </Routes>
       </AuthProvider>
     </BrowserRouter>
   )
