@@ -28,7 +28,7 @@ function formatSentiment(v) {
   return v.toFixed(2)
 }
 
-function Analytics() {
+function SemanticAnalytics() {
   const [days, setDays] = useState(14)
   const [sender, setSender] = useState('customer')
 
@@ -93,8 +93,8 @@ function Analytics() {
   }, [data])
 
   return (
-    <div style={{ padding: 16 }}>
-      <h1>Analytics</h1>
+    <div>
+      <h1 style={{ marginTop: 0 }}>Analytics</h1>
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>
@@ -121,6 +121,10 @@ function Analytics() {
 
         <button type="button" onClick={() => fetchAnalytics('POST')} disabled={loading}>
           {loading ? 'Refreshing…' : 'Refresh'}
+        </button>
+
+        <button type="button" onClick={() => fetchAnalytics('GET')} disabled={loading}>
+          Reload
         </button>
       </div>
 
@@ -203,7 +207,7 @@ function Analytics() {
                     <XAxis type="number" domain={[-1, 1]} />
                     <YAxis type="category" dataKey="name" width={110} />
                     <Tooltip
-                      formatter={(value, name, props) => {
+                      formatter={(value, name) => {
                         if (name === 'avg_sentiment') return [formatSentiment(value), 'Avg sentiment']
                         return [value, name]
                       }}
@@ -212,17 +216,6 @@ function Analytics() {
                     <Bar dataKey="avg_sentiment" fill={COLORS.negative} />
                   </BarChart>
                 </ResponsiveContainer>
-              </div>
-
-              <div style={{ marginTop: 8, fontSize: 12 }}>
-                {(data?.most_negative || []).map((c) => (
-                  <div key={c.conversation_id} style={{ padding: '6px 0', borderTop: '1px solid #eee' }}>
-                    <div>
-                      <strong>{c.customer_name || c.conversation_id}</strong> ({c.status}) — avg:{' '}
-                      {formatSentiment(c.avg_sentiment)} — msgs: {c.message_count}
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>
@@ -239,4 +232,4 @@ function Analytics() {
   )
 }
 
-export default Analytics
+export default SemanticAnalytics
