@@ -45,8 +45,7 @@ def label_to_value(label: str) -> float:
     return 0.0
 
 
-@api_view(["GET"])
-def sentiment_analytics(request):
+def _compute_sentiment_payload(request):
     _, clinic_id, err = require_clinic_staff(request)
     if err:
         return err
@@ -58,7 +57,10 @@ def sentiment_analytics(request):
 
     sender = (request.query_params.get("sender", "customer") or "customer").strip().lower()
     if sender not in {"customer", "staff", "ai", "system", "all"}:
-        return Response({"error": "`sender` must be one of customer|staff|ai|system|all."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"error": "`sender` must be one of customer|staff|ai|system|all."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     try:
         max_messages = int(request.query_params.get("max_messages", "1000"))
@@ -96,7 +98,6 @@ def sentiment_analytics(request):
     results = nlp(texts, batch_size=32, truncation=True)
 
     distribution = {"positive": 0, "neutral": 0, "negative": 0}
-
     by_day_sum = defaultdict(float)
     by_day_count = defaultdict(int)
 
@@ -170,6 +171,11 @@ def sentiment_analytics(request):
     )
 
 
+@api_view(["GET"])
+def sentiment_analytics(request):
+    return _compute_sentiment_payload(request)
+
+
 @api_view(["POST"])
 def refresh_sentiment_analytics(request):
-    return sentiment_analytics(request)
+    return _compute_sentiment_payload(request)

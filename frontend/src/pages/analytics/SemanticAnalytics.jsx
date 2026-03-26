@@ -1,100 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  Legend,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  BarChart,
-  Bar,
-} from 'recharts'
-
-const API_BASE = 'http://localhost:8000'
-
-const COLORS = {
-  positive: '#2e7d32',
-  neutral: '#757575',
-  negative: '#c62828',
-}
-
-function formatSentiment(v) {
-  if (typeof v !== 'number' || Number.isNaN(v)) return ''
-  return v.toFixed(2)
-}
+import { useSentimentAnalytics } from './sentiment/useSentimentAnalytics'
+import SentimentDistributionPie from './sentiment/charts/SentimentDistribution'
+import SentimentOverTimeLine from './sentiment/charts/SentimentOverTime'
+import MostNegativeConversationsBar from './sentiment/charts/MostNegativeConversations'
 
 function SemanticAnalytics() {
-  const [days, setDays] = useState(14)
-  const [sender, setSender] = useState('customer')
-
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-
-  const fetchAnalytics = async (method) => {
-    setLoading(true)
-    setError(null)
-    try {
-      const params = new URLSearchParams({
-        days: String(days),
-        sender,
-      })
-
-      const url =
-        method === 'POST'
-          ? `${API_BASE}/api/analytics/sentiment/refresh/?${params}`
-          : `${API_BASE}/api/analytics/sentiment/?${params}`
-
-      const res = await fetch(url, { method, credentials: 'include' })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body?.error || 'Failed to load sentiment analytics')
-
-      setData(body)
-    } catch (e) {
-      setError(e?.message || 'Failed to load sentiment analytics')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchAnalytics('GET')
-  }, [])
-
-  const distributionData = useMemo(() => {
-    const d = data?.distribution || {}
-    return [
-      { name: 'positive', value: d.positive ?? 0 },
-      { name: 'neutral', value: d.neutral ?? 0 },
-      { name: 'negative', value: d.negative ?? 0 },
-    ]
-  }, [data])
-
-  const timeSeries = useMemo(() => {
-    return (data?.sentiment_over_time || []).map((x) => ({
-      day: x.day,
-      avg_sentiment: typeof x.avg_sentiment === 'number' ? x.avg_sentiment : 0,
-    }))
-  }, [data])
-
-  const mostNegativeBars = useMemo(() => {
-    return (data?.most_negative || []).map((x) => ({
-      name: x.customer_name || x.conversation_id?.slice?.(0, 8) || 'Unknown',
-      avg_sentiment: typeof x.avg_sentiment === 'number' ? x.avg_sentiment : 0,
-      message_count: x.message_count ?? 0,
-      status: x.status,
-      conversation_id: x.conversation_id,
-    }))
-  }, [data])
+  const { days, setDays, sender, setSender, data, loading, error, fetchAnalytics } = useSentimentAnalytics()
 
   return (
     <div>
-      <h1 style={{ marginTop: 0 }}>Analytics</h1>
+      <h1 style={{ marginTop: 0 }}>Semantic Analytics</h1>
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>
@@ -142,7 +56,7 @@ function SemanticAnalytics() {
             <strong>Model:</strong> {data?.meta?.model}
           </p>
           <p style={{ marginTop: 4 }}>
-            <strong>Computed at:</strong> {data?.computed_at}
+            <strong>Calculated at:</strong> {data?.computed_at}
           </p>
 
           <div
@@ -153,71 +67,9 @@ function SemanticAnalytics() {
               marginTop: 16,
             }}
           >
-            <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
-              <h2 style={{ marginTop: 0, fontSize: 16 }}>Sentiment distribution</h2>
-              <div style={{ width: '100%', height: 260 }}>
-                <ResponsiveContainer>
-                  <PieChart>
-                    <Pie
-                      data={distributionData}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={55}
-                      outerRadius={90}
-                      paddingAngle={2}
-                    >
-                      {distributionData.map((entry) => (
-                        <Cell key={entry.name} fill={COLORS[entry.name] || '#8884d8'} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
-              <h2 style={{ marginTop: 0, fontSize: 16 }}>Average sentiment over time</h2>
-              <div style={{ width: '100%', height: 260 }}>
-                <ResponsiveContainer>
-                  <LineChart data={timeSeries}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="day" />
-                    <YAxis domain={[-1, 1]} />
-                    <Tooltip
-                      formatter={(value) => formatSentiment(value)}
-                      labelFormatter={(label) => `Day: ${label}`}
-                    />
-                    <Line type="monotone" dataKey="avg_sentiment" stroke="#1976d2" strokeWidth={2} dot />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-              <p style={{ marginBottom: 0, color: '#555', fontSize: 12 }}>
-                Range is mapped to [-1, 1] (negative → neutral → positive).
-              </p>
-            </div>
-
-            <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
-              <h2 style={{ marginTop: 0, fontSize: 16 }}>Most negative conversations</h2>
-              <div style={{ width: '100%', height: 260 }}>
-                <ResponsiveContainer>
-                  <BarChart data={mostNegativeBars} layout="vertical" margin={{ left: 16, right: 16 }}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis type="number" domain={[-1, 1]} />
-                    <YAxis type="category" dataKey="name" width={110} />
-                    <Tooltip
-                      formatter={(value, name) => {
-                        if (name === 'avg_sentiment') return [formatSentiment(value), 'Avg sentiment']
-                        return [value, name]
-                      }}
-                      labelFormatter={() => ''}
-                    />
-                    <Bar dataKey="avg_sentiment" fill={COLORS.negative} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
+            <SentimentDistributionPie distribution={data.distribution} />
+            <SentimentOverTimeLine series={data.sentiment_over_time} />
+            <MostNegativeConversationsBar conversations={data.most_negative} />
           </div>
 
           <details style={{ marginTop: 16 }}>
