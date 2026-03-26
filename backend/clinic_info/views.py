@@ -28,74 +28,119 @@ Notes:
 """
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework import generics
+from .models import Clinic, ClinicDetail, AutomationEmail, Staff
+from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, AutomationEmailSerializer, StaffSerializer, StaffUpdateSerializer
 from rest_framework import status
-from .models import Clinic, ClinicDetail
-from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer
+
+
+def get_clinic_owner(request):
+    """Return the session clinic_id or an error Response if the user is unauthenticated or has no clinic assigned."""
+    staff_id = request.session.get("staff_id")
+    if not staff_id:
+        return None, Response(
+            {"error": "Authentication required."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+    clinic_id = request.session.get("clinic_id")
+    if not clinic_id:
+        return None, Response(
+            {"error": "No clinic associated with this account."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return clinic_id, None
 
 
 class ClinicDetailView(APIView):
     def get(self, request):
-        data = ClinicDetail.objects.all()
+        clinic_id, err = get_clinic_owner(request)
+        if err:
+            return err
+
+        data = ClinicDetail.objects.filter(clinic_id=clinic_id)
         serializer = ClinicDetailSerializer(data, many=True)
         return Response(serializer.data)
+    
+"""Automation Emails Section"""
+class AutomationEmailListView(generics.ListAPIView):
+    serializer_class = AutomationEmailSerializer
+
+    def get_queryset(self):
+        return AutomationEmail.objects.filter(
+            clinic_id="c0000000-0000-0000-0000-000000000001"
+        ).order_by("template_name")
+
+
+class AutomationEmailDetailView(generics.RetrieveUpdateAPIView):
+    queryset = AutomationEmail.objects.all()
+    serializer_class = AutomationEmailSerializer
+    lookup_field = "email_id"
 
 
 class UpdateClinicDetailView(APIView):
+    """
+    Open clinic update endpoint — no auth/session checks, works like StaffUpdateView.
+    Expects clinic_id in the request body.
+    """
+
     def post(self, request):
+        clinic_id = request.data.get("clinic_id")
+        if not clinic_id:
+            return Response({"error": "clinic_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+
         try:
-            clinic_id = request.data.get("clinic_id")
-
-            if not clinic_id:
-                return Response(
-                    {"error": "clinic_id is required"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-          
             clinic = Clinic.objects.get(clinic_id=clinic_id)
-
-            new_name = request.data.get("clinic_name")
-
-            if new_name and new_name != clinic.clinic_name:
-                if Clinic.objects.filter(clinic_name=new_name)\
-                        .exclude(clinic_id=clinic.clinic_id)\
-                        .exists():
-                    return Response(
-                        {"error": "Clinic name already exists"},
-                        status=status.HTTP_400_BAD_REQUEST
-                    )
-
-                clinic.clinic_name = new_name
-                clinic.save()
-
-            clinic_detail = ClinicDetail.objects.get(clinic=clinic)
-
-            serializer = ClinicDetailUpdateSerializer(
-                clinic_detail,
-                data=request.data,
-                partial=True
-            )
-
-            if serializer.is_valid():
-                serializer.save()
-                return Response({"message": "Clinic updated successfully!"})
-
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
         except Clinic.DoesNotExist:
-            return Response(
-                {"error": "Clinic not found"},
-                status=status.HTTP_404_NOT_FOUND
-            )
+            return Response({"error": "Clinic not found"}, status=status.HTTP_404_NOT_FOUND)
 
+        try:
+            clinic_detail = ClinicDetail.objects.get(clinic=clinic)
         except ClinicDetail.DoesNotExist:
-            return Response(
-                {"error": "Clinic details not found"},
-                status=status.HTTP_404_NOT_FOUND
-            )
+            return Response({"error": "Clinic details not found"}, status=status.HTTP_404_NOT_FOUND)
 
-        except Exception as e:
-            return Response(
-                {"error": str(e)},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        # Update clinic name if provided
+        new_name = request.data.get("clinic_name")
+        if new_name:
+            clinic.clinic_name = new_name
+            clinic.save()
+
+        # Update clinic detail fields
+        serializer = ClinicDetailUpdateSerializer(clinic_detail, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Clinic updated successfully!"})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+class StaffListView(APIView):
+    def get(self, request):
+        clinic_id = request.query_params.get("clinic_id")
+
+        staff = Staff.objects.select_related("role")
+
+        if clinic_id:
+            staff = staff.filter(clinic_id=clinic_id)
+
+        serializer = StaffSerializer(staff, many=True)
+        return Response(serializer.data)
+
+
+class StaffUpdateView(APIView):
+    """
+    Handles updating a staff member.
+    """
+
+    def post(self, request):
+        staff_id = request.data.get("staff_id")
+        if not staff_id:
+            return Response({"error": "staff_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            staff = Staff.objects.get(staff_id=staff_id)
+        except Staff.DoesNotExist:
+            return Response({"error": "Staff member not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = StaffUpdateSerializer(staff, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Staff updated successfully!"})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

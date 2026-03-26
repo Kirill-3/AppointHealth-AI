@@ -51,3 +51,61 @@ class ClinicDetail(models.Model):
 
     def __str__(self):
         return str(self.detail_id)
+    
+"""Automation Emails Section"""
+class AutomationEmail(models.Model):
+    email_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    clinic = models.ForeignKey("Clinic", on_delete=models.CASCADE, db_column="clinic_id")
+    template_key = models.CharField(max_length=100)
+    template_name = models.CharField(max_length=255)
+    subject = models.TextField()
+    body = models.TextField()
+    trigger_type = models.CharField(max_length=100, null=True, blank=True)
+    trigger_offset_minutes = models.IntegerField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "automation_emails"
+        unique_together = ("clinic", "template_key")
+
+class Role(models.Model):
+    role_id = models.UUIDField(primary_key=True)
+    role_name = models.CharField(max_length=255)
+
+    class Meta:
+        db_table = "roles"
+        managed = False
+
+    def __str__(self):
+        return self.role_name
+
+
+class Staff(models.Model):
+    staff_id = models.UUIDField(primary_key=True)
+    staff_name = models.CharField(max_length=255)
+
+    clinic = models.ForeignKey(
+        "Clinic",
+        on_delete=models.CASCADE,
+        db_column="clinic_id",
+        null=True
+    )
+
+    role = models.ForeignKey(
+        Role,
+        on_delete=models.SET_NULL,
+        db_column="role_id",
+        null=True
+    )
+
+    staff_email = models.CharField(max_length=255, null=True)
+    outlook_calendar_link = models.CharField(max_length=255, null=True)
+
+    class Meta:
+        db_table = "staff"
+        managed = False
+
+    def __str__(self):
+        return self.staff_name

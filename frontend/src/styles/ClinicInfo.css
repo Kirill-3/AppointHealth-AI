@@ -85,7 +85,7 @@ body {
 }
 
 .edit-btn {
-  background: #2563eb;
+  background: #000000;
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -260,4 +260,46 @@ body {
   background: transparent;
   font-size: 20px;
   cursor: pointer;
+}
+
+/* ---------- Staff Table ---------- */
+.staff-container {
+  background-color: #ffffff; 
+  padding: 20px;
+  border-radius: 10px;
+}
+.staff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;  
+}
+
+.staff-table th,
+.staff-table td {
+  padding: 12px;
+  background-color: #ffffff; 
+  color: #333;
+}
+
+.staff-table th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.staff-table td {
+  border-bottom: 1px solid #eee;
+}
+
+.staff-table tr:hover {
+  background-color: #f9fafb; 
+}
+
+.staff-table a {
+  color: #000000;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.staff-table a:hover {
+  text-decoration: underline;
 }
