@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import './ConversationDetail.css'
+import '../Styles/ConversationDetail.css'
 
 import {
   fetchConversationDetail,
