@@ -15,16 +15,17 @@ function SemanticAnalytics() {
 
   const distribution = data?.distribution || { positive: 0, neutral: 0, negative: 0 }
   const totalMessages = (distribution.positive || 0) + (distribution.neutral || 0) + (distribution.negative || 0)
-  const overallAvg =
-    totalMessages > 0 ? ((distribution.positive || 0) - (distribution.negative || 0)) / totalMessages : 0
+
+  const overTime = Array.isArray(data?.sentiment_over_time) ? data.sentiment_over_time : []
+  const avgSentiment =
+    overTime.length > 0
+      ? overTime.reduce((acc, r) => acc + (typeof r.avg_sentiment === 'number' ? r.avg_sentiment : 0), 0) /
+        overTime.length
+      : 0
+
   const negativeRate = totalMessages > 0 ? ((distribution.negative || 0) / totalMessages) * 100 : 0
-    const conversationCount = data?.meta?.conversation_count ?? 0
-    const trend = computeTrend(data?.sentiment_over_time)
-
-
-  const convCount =
-    (Array.isArray(data?.most_negative) ? data.most_negative.length : 0) +
-    (Array.isArray(data?.most_positive) ? data.most_positive.length : 0)
+  const conversationCount = data?.meta?.conversation_count ?? 0
+  const trend = computeTrend(data?.sentiment_over_time)
 
   return (
     <div>
@@ -110,7 +111,7 @@ function SemanticAnalytics() {
 
             <div className="semantic-kpi">
               <div className="semantic-kpi-label">Avg sentiment</div>
-              <div className="semantic-kpi-value">{overallAvg.toFixed(2)}</div>
+              <div className="semantic-kpi-value">{avgSentiment.toFixed(2)}</div>
             </div>
 
             <div className="semantic-kpi">
