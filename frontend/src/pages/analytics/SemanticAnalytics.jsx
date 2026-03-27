@@ -22,8 +22,19 @@ function SemanticAnalytics() {
             type="number"
             min={1}
             max={365}
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value || 14))}
+            value={days ?? ''}
+            onChange={(e) => {
+              const v = e.target.value
+              if (v === '') {
+                setDays(null)
+                return
+              }
+              setDays(Number(v))
+            }}
+            onBlur={() => {
+              if (days == null || Number.isNaN(days) || days < 1) setDays(14)
+              else if (days > 365) setDays(365)
+            }}
           />
         </label>
 
@@ -37,8 +48,15 @@ function SemanticAnalytics() {
           </select>
         </label>
 
-        <button type="button" onClick={() => fetchAnalytics('POST')} disabled={loading}>
-          {loading ? 'Refreshing…' : 'Refresh'}
+        <button type="button" className="semantic-btn" onClick={() => fetchAnalytics('POST')} disabled={loading}>
+          {loading ? (
+            <>
+              <span className="btn-spinner" aria-hidden="true" />
+              Refreshing…
+            </>
+          ) : (
+            'Refresh'
+          )}
         </button>
       </div>
 
@@ -52,12 +70,17 @@ function SemanticAnalytics() {
 
       {data && (
         <div style={{ marginTop: 16 }}>
-          <p style={{ margin: 0 }}>
-            <strong>Model:</strong> {data?.meta?.model}
-          </p>
-          <p style={{ marginTop: 4 }}>
-            <strong>Calculated at:</strong> {data?.computed_at}
-          </p>
+          <div className="semantic-meta">
+            <div className="semantic-meta-item">
+              <span className="semantic-meta-label">Model</span>
+              <span className="semantic-meta-value">{data?.meta?.model}</span>
+            </div>
+
+            <div className="semantic-meta-item">
+              <span className="semantic-meta-label">Calculated at</span>
+              <span className="semantic-meta-value">{data?.computed_at}</span>
+            </div>
+          </div>
 
           <div
             style={{
