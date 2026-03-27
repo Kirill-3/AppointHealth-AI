@@ -4,6 +4,8 @@ import SentimentOverTimeLine from './sentiment/charts/SentimentOverTime'
 import MostNegativeConversationsBar from './sentiment/charts/MostNegativeConversations'
 import MostPositiveConversations from './sentiment/charts/MostPositiveConversations'
 import SentimentByStatus from './sentiment/charts/SentimentByStatus'
+import { computeTrend } from './sentiment/trendUtils'
+
 
 import '../../styles/Analytics.css'
 import '../../styles/SemanticAnalytics.css'
@@ -17,6 +19,7 @@ function SemanticAnalytics() {
     totalMessages > 0 ? ((distribution.positive || 0) - (distribution.negative || 0)) / totalMessages : 0
   const negativeRate = totalMessages > 0 ? ((distribution.negative || 0) / totalMessages) * 100 : 0
     const conversationCount = data?.meta?.conversation_count ?? 0
+    const trend = computeTrend(data?.sentiment_over_time)
 
 
   const convCount =
@@ -101,6 +104,11 @@ function SemanticAnalytics() {
             </div>
 
             <div className="semantic-kpi">
+              <div className="semantic-kpi-label">Conversations analysed</div>
+              <div className="semantic-kpi-value">{conversationCount}</div>
+            </div>
+
+            <div className="semantic-kpi">
               <div className="semantic-kpi-label">Avg sentiment</div>
               <div className="semantic-kpi-value">{overallAvg.toFixed(2)}</div>
             </div>
@@ -111,8 +119,22 @@ function SemanticAnalytics() {
             </div>
 
             <div className="semantic-kpi">
-              <div className="semantic-kpi-label">Conversations analysed</div>
-              <div className="semantic-kpi-value">{conversationCount}</div>
+              <div className="semantic-kpi-label">7-day avg (daily)</div>
+              <div className="semantic-kpi-value">{trend.last7 == null ? '—' : trend.last7.toFixed(2)}</div>
+            </div>
+
+            <div className="semantic-kpi">
+              <div className="semantic-kpi-label">Trend vs prev 7 days</div>
+              <div className="semantic-kpi-value">
+                {trend.delta7 == null ? (
+                  '—'
+                ) : (
+                  <span className={trend.delta7 >= 0 ? 'semantic-trend-pos' : 'semantic-trend-neg'}>
+                    {trend.delta7 >= 0 ? '+' : ''}
+                    {trend.delta7.toFixed(2)}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 

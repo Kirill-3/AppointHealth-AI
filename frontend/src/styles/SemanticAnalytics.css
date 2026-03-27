@@ -275,3 +275,11 @@ semantic-kpis {
   font-weight: 800;
   color: #111;
 }
+
+.semantic-trend-pos {
+  color: #1b5e20;
+}
+
+.semantic-trend-neg {
+  color: #8a1f1f;
+}
