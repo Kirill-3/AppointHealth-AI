@@ -1,13 +1,55 @@
+"""
+Sentiment/Semantic analytics API views.
+
+This module provides endpoints used by the frontend "Semantic Analytics" page.
+It computes simple sentiment metrics over recent conversation messages for the
+current clinic staff user.
+
+High-level flow
+---------------
+1) Authorize the request (clinic staff) and resolve the clinic id.
+2) Fetch recent messages (optionally filtered by sender, limited by max_messages).
+3) Run a HuggingFace sentiment pipeline over message text.
+4) Aggregate results into:
+   - label distribution (positive/neutral/negative)
+   - daily average sentiment trend (sentiment_over_time)
+   - average sentiment grouped by conversation status (sentiment_by_status)
+   - top-N most negative/positive conversations by average sentiment
+
+Notes / Caveats
+---------------
+- The HuggingFace pipeline is cached in-process to avoid reloading the model per request.
+- Sentiment scoring uses a coarse mapping: positive=+1, neutral=0, negative=-1.
+- CPU inference is forced (device=-1). This may be slow at higher volumes.
+- `sentiment_over_time` is computed per day from message-level scores.
+- `sentiment_by_status` is computed from per-conversation averages (each conversation counts once).
+
+Query Parameters
+----------------
+- days: int, default 14
+- sender: one of {customer, staff, ai, system, all}, default customer
+- max_messages: int, default 1000
+
+Responses
+---------
+On success: HTTP 200 with a JSON payload containing a `meta` object and the
+computed aggregates. On validation error: HTTP 400 with an {"error": "..."}.
+
+See Also
+--------
+backend/api/analytics/sentiment_analysis/urls.py
+"""
+
 from __future__ import annotations
 
 from collections import defaultdict
 from datetime import timedelta
+from typing import Any, Dict, Optional, Tuple
 
 from django.utils import timezone
+from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework import status
-
 from transformers import pipeline
 
 from api.conversations.models import Message
@@ -19,18 +61,41 @@ _nlp = None
 
 
 def get_pipeline():
+    """
+    Lazily construct and cache the HuggingFace sentiment-analysis pipeline.
+
+    The pipeline is created on first use and reused for subsequent requests.
+
+    Returns
+    -------
+    transformers.pipelines.Pipeline
+        A sentiment-analysis pipeline using `_SENTIMENT_MODEL`.
+    """
     global _nlp
     if _nlp is None:
         _nlp = pipeline(
             "sentiment-analysis",
             model=_SENTIMENT_MODEL,
             tokenizer=_SENTIMENT_MODEL,
-            device=-1,
+            device=-1,  # CPU
         )
     return _nlp
 
 
 def normalize_label(label: str) -> str:
+    """
+    Normalize a model output label into one of: positive | neutral | negative.
+
+    Parameters
+    ----------
+    label : str
+        Raw label returned from the model.
+
+    Returns
+    -------
+    str
+        One of {"positive", "neutral", "negative"}. Unknown labels default to "neutral".
+    """
     l = (label or "").strip().lower()
     if l in {"positive", "neutral", "negative"}:
         return l
@@ -38,6 +103,19 @@ def normalize_label(label: str) -> str:
 
 
 def label_to_value(label: str) -> float:
+    """
+    Map a normalized sentiment label to a numeric score.
+
+    Parameters
+    ----------
+    label : str
+        Normalized label ("positive", "neutral", "negative").
+
+    Returns
+    -------
+    float
+        +1.0 for positive, 0.0 for neutral, -1.0 for negative.
+    """
     if label == "positive":
         return 1.0
     if label == "negative":
@@ -46,6 +124,23 @@ def label_to_value(label: str) -> float:
 
 
 def _compute_sentiment_payload(request):
+    """
+    Compute the sentiment analytics payload for the current clinic staff user.
+
+    This function is used by both:
+    - GET /sentiment/ (read current analytics)
+    - POST /sentiment/refresh/ (force recompute; same computation path)
+
+    Parameters
+    ----------
+    request : rest_framework.request.Request
+        DRF request object.
+
+    Returns
+    -------
+    rest_framework.response.Response
+        JSON payload with `meta`, aggregates, and top conversations; or an error response.
+    """
     _, clinic_id, err = require_clinic_staff(request)
     if err:
         return err
@@ -80,7 +175,13 @@ def _compute_sentiment_payload(request):
     msgs = list(qs[:max_messages])
 
     base_payload = {
-        "meta": {"days": days, "sender": sender, "max_messages": max_messages, "model": _SENTIMENT_MODEL, "conversation_count": 0},
+        "meta": {
+            "days": days,
+            "sender": sender,
+            "max_messages": max_messages,
+            "model": _SENTIMENT_MODEL,
+            "conversation_count": 0,
+        },
         "computed_at": timezone.now().isoformat(),
         "distribution": {"positive": 0, "neutral": 0, "negative": 0},
         "sentiment_over_time": [],
@@ -179,9 +280,42 @@ def _compute_sentiment_payload(request):
 
 @api_view(["GET"])
 def sentiment_analytics(request):
+    """
+    Retrieve sentiment analytics for the current clinic.
+
+    This endpoint computes (or reads, depending on implementation) sentiment analytics
+    for messages in the last `days` window, optionally filtered by sender.
+
+    Query parameters are documented in `_compute_sentiment_payload`.
+
+    Parameters
+    ----------
+    request : rest_framework.request.Request
+
+    Returns
+    -------
+    rest_framework.response.Response
+        JSON analytics payload.
+    """
     return _compute_sentiment_payload(request)
 
 
 @api_view(["POST"])
 def refresh_sentiment_analytics(request):
+    """
+    Refresh/recompute sentiment analytics for the current clinic.
+
+    In this implementation, refresh uses the same computation path as GET, but
+    is separated as a POST endpoint so the frontend can explicitly request a
+    recomputation.
+
+    Parameters
+    ----------
+    request : rest_framework.request.Request
+
+    Returns
+    -------
+    rest_framework.response.Response
+        JSON analytics payload.
+    """
     return _compute_sentiment_payload(request)

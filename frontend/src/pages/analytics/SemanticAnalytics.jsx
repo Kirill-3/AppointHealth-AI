@@ -6,25 +6,126 @@ import MostPositiveConversations from './sentiment/charts/MostPositiveConversati
 import SentimentByStatus from './sentiment/charts/SentimentByStatus'
 import { computeTrend } from './sentiment/trendUtils'
 
-
 import '../../styles/Analytics.css'
 import '../../styles/SemanticAnalytics.css'
 
+/**
+ * @typedef {Object} Distribution
+ * @property {number} positive
+ * @property {number} neutral
+ * @property {number} negative
+ */
+
+/**
+ * @typedef {Object} SentimentOverTimePoint
+ * @property {string} day ISO date string (YYYY-MM-DD)
+ * @property {number} avg_sentiment Average sentiment value for that day.
+ */
+
+/**
+ * @typedef {Object} SentimentByStatusRow
+ * @property {string} status Conversation status (e.g. "active", "closed").
+ * @property {number} avg_sentiment Average sentiment for conversations in this status.
+ * @property {number} conversation_count Number of conversations in this status.
+ */
+
+/**
+ * @typedef {Object} ConversationSummary
+ * @property {string} conversation_id
+ * @property {string} [customer_name]
+ * @property {string} [status]
+ * @property {string} [last_message_datetime] ISO datetime string
+ * @property {number} avg_sentiment Average sentiment for the conversation.
+ * @property {number} message_count Number of messages analyzed for the conversation.
+ */
+
+/**
+ * @typedef {Object} SemanticAnalyticsMeta
+ * @property {number} days
+ * @property {('customer'|'staff'|'ai'|'all')} sender
+ * @property {number} max_messages
+ * @property {string} model
+ * @property {number} conversation_count Unique conversations analysed in the window.
+ */
+
+/**
+ * @typedef {Object} SemanticAnalyticsResponse
+ * @property {SemanticAnalyticsMeta} meta
+ * @property {string} computed_at ISO datetime string
+ * @property {Distribution} distribution
+ * @property {SentimentOverTimePoint[]} sentiment_over_time
+ * @property {SentimentByStatusRow[]} sentiment_by_status
+ * @property {ConversationSummary[]} most_negative
+ * @property {ConversationSummary[]} most_positive
+ */
+
+/**
+ * Semantic analytics dashboard page.
+ *
+ * Fetches sentiment analytics from the backend and renders:
+ * - filter controls (days, sender)
+ * - a KPI summary row
+ * - sentiment charts (distribution, over time, by status, top conversations)
+ * - raw JSON response (for debugging)
+ *
+ * Notes on metrics:
+ * - "Avg sentiment" is computed as the mean of the backend's daily averages in `sentiment_over_time`.
+ *   This matches what users typically expect when they see a trend line.
+ * - "Negative rate" is based on message label distribution: negative / totalMessages.
+ *
+ * @returns {import('react').JSX.Element}
+ */
 function SemanticAnalytics() {
+  /**
+   * Values returned by the analytics hook.
+   * `days` is nullable to allow the numeric input to be temporarily cleared while editing.
+   *
+   * @type {{
+   *  days: (number|null),
+   *  setDays: (v: (number|null)) => void,
+   *  sender: 'customer'|'staff'|'ai'|'all',
+   *  setSender: (v: string) => void,
+   *  data: (SemanticAnalyticsResponse|null|undefined),
+   *  loading: boolean,
+   *  error: (string|null|undefined),
+   *  fetchAnalytics: (method?: string) => void
+   * }}
+   */
   const { days, setDays, sender, setSender, data, loading, error, fetchAnalytics } = useSentimentAnalytics()
 
+  /** @type {Distribution} */
   const distribution = data?.distribution || { positive: 0, neutral: 0, negative: 0 }
+
+  /** Total messages derived from label distribution. */
   const totalMessages = (distribution.positive || 0) + (distribution.neutral || 0) + (distribution.negative || 0)
 
+  /**
+   * Daily sentiment points for the trend line.
+   * @type {SentimentOverTimePoint[]}
+   */
   const overTime = Array.isArray(data?.sentiment_over_time) ? data.sentiment_over_time : []
+
+  /**
+   * Average sentiment over the selected window.
+   * Computed as the mean of daily averages (unweighted by daily message volume).
+   */
   const avgSentiment =
     overTime.length > 0
       ? overTime.reduce((acc, r) => acc + (typeof r.avg_sentiment === 'number' ? r.avg_sentiment : 0), 0) /
         overTime.length
       : 0
 
+  /** Negative message ratio, as a percentage. */
   const negativeRate = totalMessages > 0 ? ((distribution.negative || 0) / totalMessages) * 100 : 0
+
+  /** Unique conversations analysed (provided by backend). */
   const conversationCount = data?.meta?.conversation_count ?? 0
+
+  /**
+   * Trend helper:
+   * - last7: average of last up to 7 daily averages
+   * - delta7: last7 - prev7 (requires >= 14 daily points)
+   */
   const trend = computeTrend(data?.sentiment_over_time)
 
   return (
@@ -83,16 +184,16 @@ function SemanticAnalytics() {
       )}
 
       <div className="semantic-meta">
-            <div className="semantic-meta-item">
-              <span className="semantic-meta-label">Model</span>
-              <span className="semantic-meta-value">{data?.meta?.model}</span>
-            </div>
+        <div className="semantic-meta-item">
+          <span className="semantic-meta-label">Model</span>
+          <span className="semantic-meta-value">{data?.meta?.model}</span>
+        </div>
 
-            <div className="semantic-meta-item">
-              <span className="semantic-meta-label">Calculated at</span>
-              <span className="semantic-meta-value">{data?.computed_at}</span>
-            </div>
-          </div>
+        <div className="semantic-meta-item">
+          <span className="semantic-meta-label">Calculated at</span>
+          <span className="semantic-meta-value">{data?.computed_at}</span>
+        </div>
+      </div>
 
       {!data && loading && <p style={{ marginTop: 12 }}>Loading…</p>}
 

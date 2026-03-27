@@ -1,40 +1,45 @@
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
-import { formatSentiment } from '../sentimentUtils'
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts'
+import { SENTIMENT_COLORS, toDistributionData } from '../sentimentUtils'
 import '../../../../styles/Analytics.css'
-import '../../../../styles/SemanticAnalytics.css'
 
-function SentimentByStatus({ rows }) {
-  const data = (rows || []).map((r) => ({
-    status: r.status,
-    avg_sentiment: typeof r.avg_sentiment === 'number' ? r.avg_sentiment : 0,
-    conversation_count: r.conversation_count ?? 0,
-  }))
+/**
+ * Pie chart: sentiment label distribution (positive/neutral/negative).
+ *
+ * Expects `distribution` in the shape of:
+ * { positive: number, neutral: number, negative: number }
+ *
+ * Notes:
+ * - Values default to 0 when missing.
+ * - Colors come from SENTIMENT_COLORS to keep a consistent palette.
+ *
+ * @param {{ distribution: {positive?: number, neutral?: number, negative?: number} | null | undefined }} props
+ * @returns {import('react').JSX.Element}
+ */
+function SentimentDistribution({ distribution }) {
+  /**
+   * Recharts-friendly data array.
+   * @type {{name: 'positive'|'neutral'|'negative', value: number}[]}
+   */
+  const data = toDistributionData(distribution)
 
   return (
     <div className="analytics-card">
-      <h2 className="analytics-card-title">Sentiment by conversation status</h2>
-      <div style={{ width: '100%', height: 260 }}>
+      <h2 className="analytics-card-title">Sentiment distribution</h2>
+      <div className="analytics-chart">
         <ResponsiveContainer>
-          <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="status" />
-            <YAxis domain={[-1, 1]} />
-            <Tooltip
-              formatter={(value, name) => {
-                if (name === 'avg_sentiment') return [formatSentiment(value), 'Avg sentiment']
-                if (name === 'conversation_count') return [value, 'Conversations']
-                return [value, name]
-              }}
-            />
-            <Bar dataKey="avg_sentiment" fill="#1976d2" />
-          </BarChart>
+          <PieChart>
+            <Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={2}>
+              {data.map((entry) => (
+                <Cell key={entry.name} fill={SENTIMENT_COLORS[entry.name] || '#8884d8'} />
+              ))}
+            </Pie>
+            <Tooltip />
+            <Legend />
+          </PieChart>
         </ResponsiveContainer>
       </div>
-      <p style={{ marginBottom: 0, color: '#555', fontSize: 12 }}>
-        Average is computed from per-conversation averages (not per-message).
-      </p>
     </div>
   )
 }
 
-export default SentimentByStatus
+export default SentimentDistribution
