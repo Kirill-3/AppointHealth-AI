@@ -1,5 +1,7 @@
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import { SENTIMENT_COLORS, formatSentiment } from '../sentimentUtils'
+import '../../../../styles/Analytics.css'
+import '../../../../styles/SemanticAnalytics.css'
 
 function MostPositiveConversations({ conversations }) {
   const data = (conversations || []).map((x) => ({
@@ -8,8 +10,8 @@ function MostPositiveConversations({ conversations }) {
   }))
 
   return (
-    <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
-      <h2 style={{ marginTop: 0, fontSize: 16 }}>Most positive conversations</h2>
+    <div className="analytics-card">
+      <h2 className="analytics-card-title">Most positive conversations</h2>
       <div style={{ width: '100%', height: 260 }}>
         <ResponsiveContainer>
           <BarChart data={data} layout="vertical" margin={{ left: 16, right: 16 }}>

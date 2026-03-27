@@ -1,13 +1,14 @@
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts'
 import { SENTIMENT_COLORS, toDistributionData } from '../sentimentUtils'
+import '../../../../styles/Analytics.css'
 
 function SentimentDistribution({ distribution }) {
   const data = toDistributionData(distribution)
 
   return (
-    <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
-      <h2 style={{ marginTop: 0, fontSize: 16 }}>Sentiment distribution</h2>
-      <div style={{ width: '100%', height: 260 }}>
+    <div className="analytics-card">
+      <h2 className="analytics-card-title">Sentiment distribution</h2>
+      <div className="analytics-chart">
         <ResponsiveContainer>
           <PieChart>
             <Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={2}>

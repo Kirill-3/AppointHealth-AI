@@ -5,14 +5,17 @@ import MostNegativeConversationsBar from './sentiment/charts/MostNegativeConvers
 import MostPositiveConversations from './sentiment/charts/MostPositiveConversations'
 import SentimentByStatus from './sentiment/charts/SentimentByStatus'
 
+import '../../styles/Analytics.css'
+import '../../styles/SemanticAnalytics.css'
+
 function SemanticAnalytics() {
   const { days, setDays, sender, setSender, data, loading, error, fetchAnalytics } = useSentimentAnalytics()
 
   return (
     <div>
-      <h1 style={{ marginTop: 0 }}>Semantic Analytics</h1>
+      <h1 className="analytics-title">Semantic Analytics</h1>
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="semantic-controls">
         <label>
           Days:{' '}
           <input
@@ -67,12 +70,10 @@ function SemanticAnalytics() {
             <SentimentDistributionPie distribution={data.distribution} />
             <SentimentOverTimeLine series={data.sentiment_over_time} />
 
-            {/* NEW */}
             <SentimentByStatus rows={data.sentiment_by_status} />
 
             <MostNegativeConversationsBar conversations={data.most_negative} />
 
-            {/* NEW */}
             <MostPositiveConversations conversations={data.most_positive} />
           </div>
 

@@ -1,0 +1,48 @@
+.analytics-page {
+  padding: 16px;
+}
+
+.analytics-title {
+  margin-top: 0;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.analytics-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.analytics-card-title {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.analytics-chart {
+  width: 100%;
+  height: 260px;
+}
+
+.analytics-muted {
+  margin-bottom: 0;
+  color: #555;
+  font-size: 12px;
+}
+
+.analytics-error {
+  color: crimson;
+  margin-top: 12px;
+}
+
+.analytics-raw {
+  background: #111;
+  color: #eee;
+  padding: 12px;
+  overflow: auto;
+}

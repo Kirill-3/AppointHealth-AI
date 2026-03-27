@@ -1,5 +1,7 @@
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import { formatSentiment } from '../sentimentUtils'
+import '../../../../styles/Analytics.css'
+import '../../../../styles/SemanticAnalytics.css'
 
 function SentimentOverTime({ series }) {
   const data = (series || []).map((x) => ({
@@ -8,9 +10,9 @@ function SentimentOverTime({ series }) {
   }))
 
   return (
-    <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
-      <h2 style={{ marginTop: 0, fontSize: 16 }}>Average sentiment over time</h2>
-      <div style={{ width: '100%', height: 260 }}>
+    <div className="analytics-card">
+      <h2 className="analytics-card-title">Average sentiment over time</h2>
+      <div className="analytics-chart">
         <ResponsiveContainer>
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" />
