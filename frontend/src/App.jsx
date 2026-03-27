@@ -6,8 +6,10 @@ import ClinicAISetup  from './pages/clinic-info/ClinicAiSetup';
 import ClinicStaff from "./pages/clinic-info/ClinicStaff";
 import ClinicCommunications from "./pages/clinic-info/ClinicCommunications";
 import AutomationEmail from './pages/clinic-info/AutomationEmail';
-import Conversations from './pages/Conversations'
-import ConversationDetail from './pages/ConversationDetail'
+import ConversationsLayout from './pages/conversations/ConversationsLayout'
+import ConversationsList from './pages/conversations/Conversations'
+import ConversationDetail from './pages/conversations/ConversationDetail'
+import Leads from './pages/conversations/Leads'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
 import AdminRegisterRoute from './components/AdminRegisterRoute'
@@ -57,7 +59,6 @@ function AppShell() {
           <Route path="/register" element={<AdminRegisterRoute />} />
           <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/account" element={<Account />} />
-          <Route path="/conversations/:conversationId" element={<ConversationDetail />} />
           <Route path="/clinic-info" element={<ClinicInfoLayout />}>
             <Route index element={<Navigate to="details" replace />} />
             <Route path="details" element={<ClinicDetails />} />
@@ -65,7 +66,12 @@ function AppShell() {
             <Route path="staff" element={<ClinicStaff />} />
             <Route path="communications" element={<ClinicCommunications />} />
           </Route>
-          <Route path="/conversations" element={<Conversations />} />
+          <Route path="/conversations" element={<ConversationsLayout />}>
+            <Route index element={<Navigate to="conversations-list" replace />} />
+            <Route path="conversations-list" element={<ConversationsList />} />
+            <Route path="conversations/:conversationId" element={<ConversationDetail />} />
+            <Route path="leads" element={<Leads />} />
+          </Route>
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
