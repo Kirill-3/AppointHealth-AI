@@ -2,6 +2,8 @@ import { useSentimentAnalytics } from './sentiment/useSentimentAnalytics'
 import SentimentDistributionPie from './sentiment/charts/SentimentDistribution'
 import SentimentOverTimeLine from './sentiment/charts/SentimentOverTime'
 import MostNegativeConversationsBar from './sentiment/charts/MostNegativeConversations'
+import MostPositiveConversations from './sentiment/charts/MostPositiveConversations'
+import SentimentByStatus from './sentiment/charts/SentimentByStatus'
 
 function SemanticAnalytics() {
   const { days, setDays, sender, setSender, data, loading, error, fetchAnalytics } = useSentimentAnalytics()
@@ -28,17 +30,12 @@ function SemanticAnalytics() {
             <option value="customer">Customer</option>
             <option value="staff">Staff</option>
             <option value="ai">AI</option>
-            <option value="system">System</option>
             <option value="all">All</option>
           </select>
         </label>
 
         <button type="button" onClick={() => fetchAnalytics('POST')} disabled={loading}>
           {loading ? 'Refreshing…' : 'Refresh'}
-        </button>
-
-        <button type="button" onClick={() => fetchAnalytics('GET')} disabled={loading}>
-          Reload
         </button>
       </div>
 
@@ -69,7 +66,14 @@ function SemanticAnalytics() {
           >
             <SentimentDistributionPie distribution={data.distribution} />
             <SentimentOverTimeLine series={data.sentiment_over_time} />
+
+            {/* NEW */}
+            <SentimentByStatus rows={data.sentiment_by_status} />
+
             <MostNegativeConversationsBar conversations={data.most_negative} />
+
+            {/* NEW */}
+            <MostPositiveConversations conversations={data.most_positive} />
           </div>
 
           <details style={{ marginTop: 16 }}>
