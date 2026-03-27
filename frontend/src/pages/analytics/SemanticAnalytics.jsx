@@ -11,6 +11,18 @@ import '../../styles/SemanticAnalytics.css'
 function SemanticAnalytics() {
   const { days, setDays, sender, setSender, data, loading, error, fetchAnalytics } = useSentimentAnalytics()
 
+  const distribution = data?.distribution || { positive: 0, neutral: 0, negative: 0 }
+  const totalMessages = (distribution.positive || 0) + (distribution.neutral || 0) + (distribution.negative || 0)
+  const overallAvg =
+    totalMessages > 0 ? ((distribution.positive || 0) - (distribution.negative || 0)) / totalMessages : 0
+  const negativeRate = totalMessages > 0 ? ((distribution.negative || 0) / totalMessages) * 100 : 0
+    const conversationCount = data?.meta?.conversation_count ?? 0
+
+
+  const convCount =
+    (Array.isArray(data?.most_negative) ? data.most_negative.length : 0) +
+    (Array.isArray(data?.most_positive) ? data.most_positive.length : 0)
+
   return (
     <div>
       <h1 className="analytics-title">Semantic Analytics</h1>
@@ -66,11 +78,7 @@ function SemanticAnalytics() {
         </p>
       )}
 
-      {!data && loading && <p style={{ marginTop: 12 }}>Loading…</p>}
-
-      {data && (
-        <div style={{ marginTop: 16 }}>
-          <div className="semantic-meta">
+      <div className="semantic-meta">
             <div className="semantic-meta-item">
               <span className="semantic-meta-label">Model</span>
               <span className="semantic-meta-value">{data?.meta?.model}</span>
@@ -79,6 +87,32 @@ function SemanticAnalytics() {
             <div className="semantic-meta-item">
               <span className="semantic-meta-label">Calculated at</span>
               <span className="semantic-meta-value">{data?.computed_at}</span>
+            </div>
+          </div>
+
+      {!data && loading && <p style={{ marginTop: 12 }}>Loading…</p>}
+
+      {data && (
+        <div style={{ marginTop: 16 }}>
+          <div className="semantic-kpis" role="group" aria-label="Semantic analytics KPIs">
+            <div className="semantic-kpi">
+              <div className="semantic-kpi-label">Messages analyzed</div>
+              <div className="semantic-kpi-value">{totalMessages}</div>
+            </div>
+
+            <div className="semantic-kpi">
+              <div className="semantic-kpi-label">Avg sentiment</div>
+              <div className="semantic-kpi-value">{overallAvg.toFixed(2)}</div>
+            </div>
+
+            <div className="semantic-kpi">
+              <div className="semantic-kpi-label">Negative rate</div>
+              <div className="semantic-kpi-value">{negativeRate.toFixed(0)}%</div>
+            </div>
+
+            <div className="semantic-kpi">
+              <div className="semantic-kpi-label">Conversations analysed</div>
+              <div className="semantic-kpi-value">{conversationCount}</div>
             </div>
           </div>
 

@@ -80,7 +80,7 @@ def _compute_sentiment_payload(request):
     msgs = list(qs[:max_messages])
 
     base_payload = {
-        "meta": {"days": days, "sender": sender, "max_messages": max_messages, "model": _SENTIMENT_MODEL},
+        "meta": {"days": days, "sender": sender, "max_messages": max_messages, "model": _SENTIMENT_MODEL, "conversation_count": 0},
         "computed_at": timezone.now().isoformat(),
         "distribution": {"positive": 0, "neutral": 0, "negative": 0},
         "sentiment_over_time": [],
@@ -145,6 +145,8 @@ def _compute_sentiment_payload(request):
         status_count[meta["status"]] += 1
         conv_rows.append({**meta, "avg_sentiment": avg, "message_count": conv_count[conv_id]})
 
+    conversation_count = len(conv_rows)
+
     sentiment_by_status = [
         {
             "status": st,
@@ -161,6 +163,10 @@ def _compute_sentiment_payload(request):
     return Response(
         {
             **base_payload,
+            "meta": {
+                **base_payload["meta"],
+                "conversation_count": conversation_count,
+            },
             "distribution": distribution,
             "sentiment_over_time": sentiment_over_time,
             "sentiment_by_status": sentiment_by_status,

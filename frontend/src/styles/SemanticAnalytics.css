@@ -192,7 +192,6 @@
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.06);
 }
 
-/* Optional: tiny spinner when refreshing */
 .semantic-btn .btn-spinner {
   width: 14px;
   height: 14px;
@@ -247,4 +246,32 @@
   color: #111;
   font-weight: 600;
   word-break: break-word;
+}
+
+semantic-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.semantic-kpi {
+  padding: 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.semantic-kpi-label {
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.semantic-kpi-value {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #111;
 }
