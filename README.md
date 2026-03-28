@@ -3,7 +3,9 @@
 
 1. To run the backend Django server for API calls, open a new terminal:
 - run `pip install django djangorestframework django-cors-headers`
-- run `pip install psycopg[binary]` 
+- run `pip install psycopg[binary]`
+- run `pip install psycopg2-binary`
+- run `pip install transformers torch`
 - run `cd backend` 
 - run `python manage.py runserver`
     
@@ -16,6 +18,9 @@
 - run `cd frontend`
 - run `npm install @latest`
 - run `npm install react-router`
+- run `npm install react-router-dom`
+- run `npm install recharts`
+- run `npm install react-datepicker`
 - run `npm run dev`
    
     a. Runs by default on _http://localhost:5173/_
@@ -41,7 +46,7 @@
 12. Run data.sql
 
 *Admin Login details*
-Email: Lunax.digital@email.com
+Email: lunax.digital@email.com
 Password: Lunaxdigi123
 
 *Clinic Login details*
