@@ -21,6 +21,7 @@
 - run `npm install react-router-dom`
 - run `npm install recharts`
 - run `npm install react-datepicker`
+- run `npm install vitest`
 - run `npm run dev`
    
     a. Runs by default on _http://localhost:5173/_
