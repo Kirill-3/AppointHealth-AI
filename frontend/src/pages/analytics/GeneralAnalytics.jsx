@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import patientsIcon from '../../assets/patients-icon.png'
 import calendarIcon from '../../assets/Calendar-icon.png'
+import revenueIcon from '../../assets/revenue-icon.png'
 import '../../styles/Analytics.css'
 
 function GeneralAnalytics() {
@@ -46,7 +47,7 @@ function GeneralAnalytics() {
       <p className="analytics-description">
         Track your clinic's performance and insights.
       </p>
-      
+
       <div className="general-kpis">
         {/* Total Patients */}
         <div className="general-kpi-card">
@@ -61,6 +62,13 @@ function GeneralAnalytics() {
           <div className="general-kpi-value">{stats.total_appointments}</div>
           <div className="general-kpi-label">Appointments Booked</div>
           <div className="general-kpi-desc">Total appointments booked at your clinic</div>
+        </div>
+        {/* Revenue */}
+        <div className="general-kpi-card">
+          <img className="general-kpi-icon-img" src={revenueIcon} alt="Revenue" />
+          <div className="general-kpi-value">£{stats.total_revenue.toFixed(2)}</div>
+          <div className="general-kpi-label">Revenue</div>
+          <div className="general-kpi-desc">Total revenue from booked appointments</div>
         </div>
       </div>
     </div>
