@@ -59,10 +59,19 @@ def general_stats(request):
                 (clinic_id, clinic_id),
             )
             total_patients = cur.fetchone()[0]
+
+            # Total appointments booked at this clinic
+            cur.execute(
+                "SELECT COUNT(*) FROM appointments WHERE clinic_id = %s",
+                (clinic_id,),
+            )
+            total_appointments = cur.fetchone()[0]
+
         conn.close()
 
         return JsonResponse({
             "total_patients": total_patients,
+            "total_appointments": total_appointments,
         })
 
     except Exception as e:
