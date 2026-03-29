@@ -1,0 +1,285 @@
+.semantic-page {
+  padding-top: 8px;
+}
+
+.semantic-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.semantic-title {
+  margin: 0;
+  color: #111;
+}
+
+.semantic-subtitle {
+  margin: 0;
+  color: #666;
+  font-size: 12px;
+}
+
+.semantic-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+
+  padding: 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #f7f7f7;
+}
+
+.semantic-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #444;
+  min-width: 140px;
+}
+
+.semantic-controls input,
+.semantic-controls select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #d8d8d8;
+  background: #fff;
+  color: #111;
+  outline: none;
+}
+
+.semantic-controls input:focus,
+.semantic-controls select:focus {
+  border-color: #bdbdbd;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+.semantic-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.semantic-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.semantic-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.semantic-btn.secondary {
+  background: #fff;
+  color: #111;
+  border-color: #cfcfcf;
+}
+
+.semantic-meta {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  color: #444;
+  font-size: 13px;
+}
+
+.semantic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.semantic-error {
+  margin-top: 12px;
+  border: 1px solid #ffd2d2;
+  background: #fff5f5;
+  color: #8a1f1f;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.semantic-loading {
+  margin-top: 12px;
+  color: #666;
+}
+
+.semantic-raw pre {
+  background: #111;
+  color: #eee;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid #2a2a2a;
+}
+
+.semantic-grid .analytics-card {
+  background: #fff;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.semantic-grid .analytics-card-title {
+  color: #111;
+}
+
+.semantic-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #111;
+  background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.semantic-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
+  background: linear-gradient(180deg, #222 0%, #111 100%);
+}
+
+.semantic-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.14);
+}
+
+.semantic-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.18), 0 10px 22px rgba(0, 0, 0, 0.16);
+}
+
+.semantic-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.semantic-btn.secondary {
+  background: #fff;
+  color: #111;
+  border-color: #cfcfcf;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.semantic-btn.secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #bdbdbd;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+
+.semantic-btn.secondary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.06);
+}
+
+.semantic-btn .btn-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: -2px;
+  animation: semantic-spin 0.8s linear infinite;
+}
+
+@keyframes semantic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.semantic-meta {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+
+  padding: 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+@media (min-width: 720px) {
+  .semantic-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.semantic-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.semantic-meta-label {
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.semantic-meta-value {
+  font-size: 13px;
+  color: #111;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+semantic-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.semantic-kpi {
+  padding: 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.semantic-kpi-label {
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.semantic-kpi-value {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #111;
+}
+
+.semantic-trend-pos {
+  color: #1b5e20;
+}
+
+.semantic-trend-neg {
+  color: #8a1f1f;
+}
