@@ -80,12 +80,38 @@ def general_stats(request):
             )
             total_revenue = float(cur.fetchone()[0])
 
+            # Conversion rate: conversations that led to an appointment
+            cur.execute(
+                "SELECT COUNT(*) FROM conversations WHERE clinic_id = %s",
+                (clinic_id,),
+            )
+            total_conversations = cur.fetchone()[0]
+
+            cur.execute(
+                """
+                SELECT COUNT(DISTINCT c.conversation_id)
+                FROM conversations c
+                JOIN appointments a ON a.conversation_id = c.conversation_id
+                WHERE c.clinic_id = %s
+                """,
+                (clinic_id,),
+            )
+            converted_conversations = cur.fetchone()[0]
+
+            conversion_rate = (
+                round((converted_conversations / total_conversations) * 100, 1)
+                if total_conversations > 0 else 0
+            )
+
         conn.close()
 
         return JsonResponse({
             "total_patients": total_patients,
             "total_appointments": total_appointments,
             "total_revenue": total_revenue,
+            "conversion_rate": conversion_rate,
+            "converted_conversations": converted_conversations,
+            "total_conversations": total_conversations,
         })
 
     except Exception as e:

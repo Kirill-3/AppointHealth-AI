@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import patientsIcon from '../../assets/patients-icon.png'
 import calendarIcon from '../../assets/Calendar-icon.png'
 import revenueIcon from '../../assets/revenue-icon.png'
+import conversionIcon from '../../assets/conversion-icon.png'
 import '../../styles/Analytics.css'
 
 function GeneralAnalytics() {
@@ -69,6 +70,15 @@ function GeneralAnalytics() {
           <div className="general-kpi-value">£{stats.total_revenue.toFixed(2)}</div>
           <div className="general-kpi-label">Revenue</div>
           <div className="general-kpi-desc">Total revenue from booked appointments</div>
+        </div>
+        {/* Conversion Rate */}
+        <div className="general-kpi-card">
+          <img className="general-kpi-icon-img" src={conversionIcon} alt="Conversion Rate" />
+          <div className="general-kpi-value">{stats.conversion_rate}%</div>
+          <div className="general-kpi-label">Conversion Rate</div>
+          <div className="general-kpi-desc">
+            {stats.converted_conversations} of {stats.total_conversations} conversations led to a booking
+          </div>
         </div>
       </div>
     </div>
