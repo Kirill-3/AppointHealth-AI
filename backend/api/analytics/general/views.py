@@ -1,0 +1,69 @@
+"""
+Views for general clinic analytics.
+
+Returns KPIs on the clinic's performance and insights.
+"""
+import psycopg2
+from django.conf import settings
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
+from django.views.decorators.csrf import csrf_exempt
+
+
+def _get_db():
+    db = settings.DATABASES["default"]
+    return psycopg2.connect(
+        dbname=db["NAME"],
+        user=db["USER"],
+        password=db.get("PASSWORD", ""),
+        host=db.get("HOST", "localhost"),
+        port=db.get("PORT", "5432"),
+    )
+
+
+def _require_clinic(request):
+    """Extract clinic_id from session; return (clinic_id, error_response)."""
+    staff_id = request.session.get("staff_id")
+    if not staff_id:
+        return None, JsonResponse(
+            {"error": "Authentication required."}, status=401
+        )
+    clinic_id = request.session.get("clinic_id")
+    if not clinic_id:
+        return None, JsonResponse(
+            {"error": "No clinic associated with this account."}, status=403
+        )
+    return clinic_id, None
+
+
+@csrf_exempt
+@require_GET
+def general_stats(request):
+    """Return overview stats for the logged-in user's clinic."""
+    clinic_id, err = _require_clinic(request)
+    if err:
+        return err
+
+    try:
+        conn = _get_db()
+        with conn.cursor() as cur:
+            # Total unique patients linked via conversations or appointments
+            cur.execute(
+                """
+                SELECT COUNT(DISTINCT customer_id) FROM (
+                    SELECT customer_id FROM conversations WHERE clinic_id = %s
+                    UNION
+                    SELECT customer_id FROM appointments WHERE clinic_id = %s
+                ) AS clinic_patients
+                """,
+                (clinic_id, clinic_id),
+            )
+            total_patients = cur.fetchone()[0]
+        conn.close()
+
+        return JsonResponse({
+            "total_patients": total_patients,
+        })
+
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)

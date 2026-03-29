@@ -1,11 +1,59 @@
+import { useState, useEffect } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import patientsIcon from '../../assets/patients-icon.png'
+import '../../styles/Analytics.css'
+
 function GeneralAnalytics() {
+  const { user } = useAuth()
+  const [stats, setStats] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    if (!user?.clinicId) {
+      setLoading(false)
+      return
+    }
+
+    fetch('http://localhost:8000/api/analytics/general/stats/', {
+      credentials: 'include',
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load analytics')
+        return res.json()
+      })
+      .then((data) => {
+        setStats(data)
+        setLoading(false)
+      })
+      .catch((err) => {
+        console.error(err)
+        setError(err.message)
+        setLoading(false)
+      })
+  }, [user])
+
+  if (loading) return <p>Loading analytics...</p>
+
+  if (error) return <p className="analytics-error">{error}</p>
+
+  if (!stats) return <p className="analytics-description">No analytics data available.</p>
+
   return (
     <div>
-      <h1 style={{ marginTop: 0 }}>General Analytics</h1>
-      <h2 style={{ marginTop: 0, fontSize: 16 }}>General analytics</h2>
-      <p style={{ marginBottom: 0, color: '#555' }}>
-        K1 add your general analytics here - lead conversions, response time, revenue gain.
+      <h1 className="analytics-title">General Analytics</h1>
+      <p className="analytics-description">
+        Track your clinic's performance and insights.
       </p>
+
+      <div className="general-kpis">
+        <div className="general-kpi-card">
+          <img className="general-kpi-icon-img" src={patientsIcon} alt="Total Patients" />
+          <div className="general-kpi-value">{stats.total_patients}</div>
+          <div className="general-kpi-label">Total Patients</div>
+          <div className="general-kpi-desc">Unique patients linked to your clinic</div>
+        </div>
+      </div>
     </div>
   )
 }
