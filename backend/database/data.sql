@@ -115,21 +115,51 @@ INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outloo
 
 
 INSERT INTO customers (customer_id, customer_name, phone_number, customer_email, contact_platform_id, lead_converted, do_not_contact, last_contacted, chased_up) VALUES
-    ('f0000000-0000-0000-0000-000000000001', 'James Smith',   '07700900001', 'james.smith@email.com',
-        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '1 day',  FALSE),
-    ('f0000000-0000-0000-0000-000000000002', 'Emily Brown',   '07700900002', 'emily.brown@email.com',
-        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '3 days', TRUE),
-    ('f0000000-0000-0000-0000-000000000003', 'Tom Davies',    '07700900003', 'tom.davies@email.com',
-        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '5 days', FALSE),
-    ('f0000000-0000-0000-0000-000000000004', 'Sophie Taylor', '07700900004', 'sophie.taylor@email.com',
-        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '2 days', FALSE);
+    ('f0000000-0000-0000-0000-000000000001', 'James Smith',     '07700900001', 'james.smith@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '1 day',   FALSE),
+    ('f0000000-0000-0000-0000-000000000002', 'Emily Brown',     '07700900002', 'emily.brown@email.com',
+        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '3 days',  TRUE),
+    ('f0000000-0000-0000-0000-000000000003', 'Tom Davies',      '07700900003', 'tom.davies@email.com',
+        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '5 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000004', 'Sophie Taylor',   '07700900004', 'sophie.taylor@email.com',
+        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '2 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000005', 'David Hughes',    '07700900005', 'david.hughes@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '6 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000006', 'Megan Lewis',     '07700900006', 'megan.lewis@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '7 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000007', 'Ryan Griffiths',  '07700900007', 'ryan.griffiths@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '1 day',   FALSE),
+    ('f0000000-0000-0000-0000-000000000008', 'Hannah Rees',     '07700900008', 'hannah.rees@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '8 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000009', 'Liam Patel',      '07700900009', 'liam.patel@email.com',
+        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '4 days',  TRUE),
+    ('f0000000-0000-0000-0000-000000000010', 'Chloe Jenkins',   '07700900010', 'chloe.jenkins@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '10 days', FALSE),
+    ('f0000000-0000-0000-0000-000000000011', 'Oliver Price',    '07700900011', 'oliver.price@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '9 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000012', 'Lucy Morgan',     '07700900012', 'lucy.morgan@email.com',
+        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '2 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000013', 'Ethan Williams',  '07700900013', 'ethan.williams@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '12 days', FALSE),
+    ('f0000000-0000-0000-0000-000000000014', 'Isla Roberts',    '07700900014', 'isla.roberts@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '3 days',  FALSE),
+    ('f0000000-0000-0000-0000-000000000015', 'Jack Edwards',    '07700900015', 'jack.edwards@email.com',
+        'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '6 days',  TRUE),
+    ('f0000000-0000-0000-0000-000000000016', 'Amelia Thomas',   '07700900016', 'amelia.thomas@email.com',
+        'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '1 day',   FALSE);
 
 
 INSERT INTO leads (lead_id, customer_id, qualifying_detail) VALUES
     ('a1000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000002',
         'Interested in initial consultation, mentioned chronic back pain. Budget flexible.'),
     ('a1000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003',
-        'Asked about follow up treatment pricing. Previously treated elsewhere.');
+        'Asked about follow up treatment pricing. Previously treated elsewhere.'),
+    ('a1000000-0000-0000-0000-000000000003', 'f0000000-0000-0000-0000-000000000009',
+        'Enquired about physiotherapy for knee injury. Wants evening appointments.'),
+    ('a1000000-0000-0000-0000-000000000004', 'f0000000-0000-0000-0000-000000000012',
+        'Interested in massage therapy. Asked about Saturday availability.'),
+    ('a1000000-0000-0000-0000-000000000005', 'f0000000-0000-0000-0000-000000000015',
+        'Recurring neck pain, looking for chiropractic adjustment options.');
 
 
 INSERT INTO conversations (conversation_id, customer_id, lead_id, contact_platform_id, clinic_id, follow_up_message_sent, start_datetime, end_datetime, last_message_datetime, status) VALUES
@@ -156,19 +186,177 @@ INSERT INTO conversations (conversation_id, customer_id, lead_id, contact_platfo
         'f0000000-0000-0000-0000-000000000004', NULL,
         'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000003',
         FALSE, NOW() - INTERVAL '3 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days', 'closed'
+    ),
+    (   -- David: Cardiff, booked directly, closed
+        'b1000000-0000-0000-0000-000000000005',
+        'f0000000-0000-0000-0000-000000000005', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '6 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days', 'closed'
+    ),
+    (   -- Megan: Cardiff, booked, closed
+        'b1000000-0000-0000-0000-000000000006',
+        'f0000000-0000-0000-0000-000000000006', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '7 days', NOW() - INTERVAL '6 days', NOW() - INTERVAL '6 days', 'closed'
+    ),
+    (   -- Ryan: Cardiff, booked, closed
+        'b1000000-0000-0000-0000-000000000007',
+        'f0000000-0000-0000-0000-000000000007', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '1 day', NULL, NOW() - INTERVAL '1 day', 'closed'
+    ),
+    (   -- Hannah: Cardiff, booked, closed
+        'b1000000-0000-0000-0000-000000000008',
+        'f0000000-0000-0000-0000-000000000008', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '8 days', NOW() - INTERVAL '7 days', NOW() - INTERVAL '7 days', 'closed'
+    ),
+    (   -- Liam: Cardiff, lead, still active
+        'b1000000-0000-0000-0000-000000000009',
+        'f0000000-0000-0000-0000-000000000009', 'a1000000-0000-0000-0000-000000000003',
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        TRUE, NOW() - INTERVAL '4 days', NULL, NOW() - INTERVAL '3 days', 'active'
+    ),
+    (   -- Chloe: Cardiff, booked, closed
+        'b1000000-0000-0000-0000-000000000010',
+        'f0000000-0000-0000-0000-000000000010', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '10 days', NOW() - INTERVAL '9 days', NOW() - INTERVAL '9 days', 'closed'
+    ),
+    (   -- Oliver: Swansea, booked, closed
+        'b1000000-0000-0000-0000-000000000011',
+        'f0000000-0000-0000-0000-000000000011', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002',
+        FALSE, NOW() - INTERVAL '9 days', NOW() - INTERVAL '8 days', NOW() - INTERVAL '8 days', 'closed'
+    ),
+    (   -- Lucy: Cardiff, lead, active
+        'b1000000-0000-0000-0000-000000000012',
+        'f0000000-0000-0000-0000-000000000012', 'a1000000-0000-0000-0000-000000000004',
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '2 days', NULL, NOW() - INTERVAL '1 day', 'active'
+    ),
+    (   -- Ethan: Cardiff, booked, closed
+        'b1000000-0000-0000-0000-000000000013',
+        'f0000000-0000-0000-0000-000000000013', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '12 days', NOW() - INTERVAL '11 days', NOW() - INTERVAL '11 days', 'closed'
+    ),
+    (   -- Isla: Newport, booked, closed
+        'b1000000-0000-0000-0000-000000000014',
+        'f0000000-0000-0000-0000-000000000014', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000003',
+        FALSE, NOW() - INTERVAL '3 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days', 'closed'
+    ),
+    (   -- Jack: Cardiff, lead, active
+        'b1000000-0000-0000-0000-000000000015',
+        'f0000000-0000-0000-0000-000000000015', 'a1000000-0000-0000-0000-000000000005',
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        TRUE, NOW() - INTERVAL '6 days', NULL, NOW() - INTERVAL '5 days', 'active'
+    ),
+    (   -- Amelia: Cardiff, booked, closed
+        'b1000000-0000-0000-0000-000000000016',
+        'f0000000-0000-0000-0000-000000000016', NULL,
+        'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        FALSE, NOW() - INTERVAL '1 day', NULL, NOW() - INTERVAL '1 day', 'closed'
     );
 
 
 INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id, appointment_datetime, reminder_sent, appointment_status, notes, conversation_id) VALUES
-    (
-        'f0000000-0000-0000-0000-000000000001', -- James Smith
-        'c0000000-0000-0000-0000-000000000001', -- Cardiff Central Clinic
-        'd0000000-0000-0000-0000-000000000001', -- Initial Consultation
-        'e0000000-0000-0000-0000-000000000003', -- Dr. James Morgan
+    (   -- James: Cardiff, Wednesday (future)
+        'f0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000003',
         NOW() + INTERVAL '4 days',
         FALSE, 'going ahead',
         'Patient mentioned lower back pain. First visit to clinic.',
-        'b1000000-0000-0000-0000-000000000001'  -- James conversation
+        'b1000000-0000-0000-0000-000000000001'
+    ),
+    (   -- David: Cardiff, Monday (past, completed)
+        'f0000000-0000-0000-0000-000000000005', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001',
+        (DATE_TRUNC('week', NOW()) + INTERVAL '0 days' + INTERVAL '10 hours'),
+        TRUE, 'completed',
+        'Full assessment completed. Recommended follow up in 2 weeks.',
+        'b1000000-0000-0000-0000-000000000005'
+    ),
+    (   -- Megan: Cardiff, Tuesday (past, completed)
+        'f0000000-0000-0000-0000-000000000006', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000003',
+        (DATE_TRUNC('week', NOW()) + INTERVAL '1 day' + INTERVAL '14 hours'),
+        TRUE, 'completed',
+        'Follow up treatment. Patient reports improvement.',
+        'b1000000-0000-0000-0000-000000000006'
+    ),
+    (   -- Ryan: Cardiff, Tuesday (past, completed)
+        'f0000000-0000-0000-0000-000000000007', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001',
+        (DATE_TRUNC('week', NOW()) + INTERVAL '1 day' + INTERVAL '11 hours'),
+        TRUE, 'completed',
+        'New patient. Shoulder pain from sports injury.',
+        'b1000000-0000-0000-0000-000000000007'
+    ),
+    (   -- Hannah: Cardiff, Wednesday (past, completed)
+        'f0000000-0000-0000-0000-000000000008', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000003',
+        (DATE_TRUNC('week', NOW()) - INTERVAL '4 days' + INTERVAL '9 hours'),
+        TRUE, 'completed',
+        'Initial consultation. Chronic headaches, referred for follow up.',
+        'b1000000-0000-0000-0000-000000000008'
+    ),
+    (   -- Chloe: Cardiff, Thursday (past, completed)
+        'f0000000-0000-0000-0000-000000000010', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000001',
+        (DATE_TRUNC('week', NOW()) - INTERVAL '3 days' + INTERVAL '15 hours'),
+        TRUE, 'completed',
+        'Follow up. Responding well to treatment plan.',
+        'b1000000-0000-0000-0000-000000000010'
+    ),
+    (   -- Ethan: Cardiff, Friday (past, completed)
+        'f0000000-0000-0000-0000-000000000013', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000003',
+        (DATE_TRUNC('week', NOW()) - INTERVAL '2 days' + INTERVAL '10 hours'),
+        TRUE, 'completed',
+        'Initial consultation for hip pain. Long-standing issue.',
+        'b1000000-0000-0000-0000-000000000013'
+    ),
+    (   -- Amelia: Cardiff, Friday (future, going ahead)
+        'f0000000-0000-0000-0000-000000000016', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001',
+        (DATE_TRUNC('week', NOW()) + INTERVAL '4 days' + INTERVAL '11 hours'),
+        FALSE, 'going ahead',
+        'New patient referral. Lower back and sciatica.',
+        'b1000000-0000-0000-0000-000000000016'
+    ),
+    (   -- David: Cardiff, Saturday follow up (past, completed)
+        'f0000000-0000-0000-0000-000000000005', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000003',
+        (DATE_TRUNC('week', NOW()) - INTERVAL '1 day' + INTERVAL '10 hours'),
+        TRUE, 'completed',
+        'Follow up from Monday consultation. Good progress.',
+        NULL
+    ),
+    (   -- Emily: Cardiff, cancelled
+        'f0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001',
+        (DATE_TRUNC('week', NOW()) + INTERVAL '2 days' + INTERVAL '14 hours'),
+        FALSE, 'cancelled',
+        'Patient cancelled due to scheduling conflict.',
+        'b1000000-0000-0000-0000-000000000002'
+    ),
+    (   -- Oliver: Swansea, Thursday (past, completed)
+        'f0000000-0000-0000-0000-000000000011', 'c0000000-0000-0000-0000-000000000002',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000004',
+        (DATE_TRUNC('week', NOW()) - INTERVAL '3 days' + INTERVAL '11 hours'),
+        TRUE, 'completed',
+        'Initial assessment. Referred from GP for chronic back pain.',
+        'b1000000-0000-0000-0000-000000000011'
+    ),
+    (   -- Isla: Newport, Wednesday (past, completed)
+        'f0000000-0000-0000-0000-000000000014', 'c0000000-0000-0000-0000-000000000003',
+        'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000007',
+        (DATE_TRUNC('week', NOW()) - INTERVAL '4 days' + INTERVAL '13 hours'),
+        TRUE, 'completed',
+        'First visit. Knee pain after running.',
+        'b1000000-0000-0000-0000-000000000014'
     );
 
 
@@ -197,7 +385,98 @@ INSERT INTO messages (conversation_id, message_timestamp, message_text, sender) 
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '1 minute',  'Hi Sophie! We offer an initial consultation (40 mins, £120) and follow up treatment (20 mins, £60).',  'ai'),
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '4 minutes', 'Where are you located?',                                                                                'customer'),
     ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '5 minutes', 'We are at 8 Castle Road, Newport, NP20 4BX. Easy to reach by bus or car!',                             'ai'),
-    ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '8 minutes', 'Great thanks for the info',                                                                             'customer');
+    ('b1000000-0000-0000-0000-000000000004', NOW() - INTERVAL '3 days' + INTERVAL '8 minutes', 'Great thanks for the info',                                                                             'customer'),
+
+    -- David (Cardiff)
+    ('b1000000-0000-0000-0000-000000000005', NOW() - INTERVAL '6 days',                        'Hi there, I have been having really bad back pain for weeks now',                                        'customer'),
+    ('b1000000-0000-0000-0000-000000000005', NOW() - INTERVAL '6 days' + INTERVAL '1 minute',  'Hi David! Sorry to hear that. We can help. Would you like to book an initial consultation?',             'ai'),
+    ('b1000000-0000-0000-0000-000000000005', NOW() - INTERVAL '6 days' + INTERVAL '3 minutes', 'Yes please, what availability do you have?',                                                              'customer'),
+    ('b1000000-0000-0000-0000-000000000005', NOW() - INTERVAL '6 days' + INTERVAL '4 minutes', 'Dr. Helen Davies has a slot on Monday at 10am. Shall I book you in?',                                    'ai'),
+    ('b1000000-0000-0000-0000-000000000005', NOW() - INTERVAL '6 days' + INTERVAL '6 minutes', 'That works perfectly, thank you',                                                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000005', NOW() - INTERVAL '6 days' + INTERVAL '7 minutes', 'You are booked in for Monday at 10am with Dr. Helen Davies. See you then!',                              'ai'),
+
+    -- Megan (Cardiff)
+    ('b1000000-0000-0000-0000-000000000006', NOW() - INTERVAL '7 days',                        'Hello, I had treatment at another clinic and want to continue here',                                     'customer'),
+    ('b1000000-0000-0000-0000-000000000006', NOW() - INTERVAL '7 days' + INTERVAL '2 minutes', 'Hi Megan! We can arrange a follow up treatment for you. It is 20 minutes and costs £60.',               'ai'),
+    ('b1000000-0000-0000-0000-000000000006', NOW() - INTERVAL '7 days' + INTERVAL '4 minutes', 'That sounds great. Do you have anything on Tuesday afternoon?',                                           'customer'),
+    ('b1000000-0000-0000-0000-000000000006', NOW() - INTERVAL '7 days' + INTERVAL '5 minutes', 'Yes! Dr. James Morgan has a slot at 2pm on Tuesday. Shall I confirm?',                                   'ai'),
+    ('b1000000-0000-0000-0000-000000000006', NOW() - INTERVAL '7 days' + INTERVAL '7 minutes', 'Yes please',                                                                                              'customer'),
+    ('b1000000-0000-0000-0000-000000000006', NOW() - INTERVAL '7 days' + INTERVAL '8 minutes', 'All confirmed! Tuesday at 2pm with Dr. James Morgan.',                                                    'ai'),
+
+    -- Ryan (Cardiff)
+    ('b1000000-0000-0000-0000-000000000007', NOW() - INTERVAL '1 day',                         'Hi, I injured my shoulder playing rugby and need to see someone',                                        'customer'),
+    ('b1000000-0000-0000-0000-000000000007', NOW() - INTERVAL '1 day' + INTERVAL '1 minute',   'Hi Ryan! An initial consultation would be best. It is 40 minutes at £120. Would you like to book?',    'ai'),
+    ('b1000000-0000-0000-0000-000000000007', NOW() - INTERVAL '1 day' + INTERVAL '3 minutes',  'Yes, as soon as possible please',                                                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000007', NOW() - INTERVAL '1 day' + INTERVAL '4 minutes',  'We have a slot on Tuesday at 11am with Dr. Helen Davies. Does that work?',                               'ai'),
+    ('b1000000-0000-0000-0000-000000000007', NOW() - INTERVAL '1 day' + INTERVAL '5 minutes',  'Perfect, book me in',                                                                                     'customer'),
+    ('b1000000-0000-0000-0000-000000000007', NOW() - INTERVAL '1 day' + INTERVAL '6 minutes',  'Done! Tuesday at 11am. Hope you feel better soon!',                                                       'ai'),
+
+    -- Hannah (Cardiff)
+    ('b1000000-0000-0000-0000-000000000008', NOW() - INTERVAL '8 days',                        'I keep getting headaches and my GP suggested chiropractic care',                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000008', NOW() - INTERVAL '8 days' + INTERVAL '2 minutes', 'Hi Hannah! We can definitely help with that. Would you like an initial consultation?',                   'ai'),
+    ('b1000000-0000-0000-0000-000000000008', NOW() - INTERVAL '8 days' + INTERVAL '5 minutes', 'Yes please, what times are free?',                                                                        'customer'),
+    ('b1000000-0000-0000-0000-000000000008', NOW() - INTERVAL '8 days' + INTERVAL '6 minutes', 'Dr. James Morgan is free Wednesday at 9am. Shall I book?',                                               'ai'),
+    ('b1000000-0000-0000-0000-000000000008', NOW() - INTERVAL '8 days' + INTERVAL '8 minutes', 'Yes that is fine',                                                                                        'customer'),
+    ('b1000000-0000-0000-0000-000000000008', NOW() - INTERVAL '8 days' + INTERVAL '9 minutes', 'Booked! Wednesday 9am with Dr. James Morgan.',                                                            'ai'),
+
+    -- Liam (Cardiff, active, no booking yet)
+    ('b1000000-0000-0000-0000-000000000009', NOW() - INTERVAL '4 days',                        'Hi, I have a knee injury and was wondering about physiotherapy',                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000009', NOW() - INTERVAL '4 days' + INTERVAL '2 minutes', 'Hi Liam! We offer physiotherapy sessions. An initial consultation is 40 minutes at £120.',               'ai'),
+    ('b1000000-0000-0000-0000-000000000009', NOW() - INTERVAL '4 days' + INTERVAL '5 minutes', 'Do you have any evening appointments available?',                                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000009', NOW() - INTERVAL '4 days' + INTERVAL '6 minutes', 'Our last appointments are at 4pm on weekdays. Would that work?',                                         'ai'),
+    ('b1000000-0000-0000-0000-000000000009', NOW() - INTERVAL '4 days' + INTERVAL '9 minutes', 'Let me check my schedule and get back to you',                                                            'customer'),
+    ('b1000000-0000-0000-0000-000000000009', NOW() - INTERVAL '3 days',                        'Hi Liam, just checking in — would you like to book that consultation?',                                  'ai'),
+
+    -- Chloe (Cardiff)
+    ('b1000000-0000-0000-0000-000000000010', NOW() - INTERVAL '10 days',                       'Hi, I need a follow up appointment. I was seen a few weeks ago',                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000010', NOW() - INTERVAL '10 days' + INTERVAL '1 minute', 'Hi Chloe! A follow up is 20 minutes at £60. When would suit you?',                                      'ai'),
+    ('b1000000-0000-0000-0000-000000000010', NOW() - INTERVAL '10 days' + INTERVAL '3 minutes','Thursday afternoon ideally',                                                                               'customer'),
+    ('b1000000-0000-0000-0000-000000000010', NOW() - INTERVAL '10 days' + INTERVAL '4 minutes','Dr. Helen Davies has 3pm on Thursday. Shall I confirm?',                                                  'ai'),
+    ('b1000000-0000-0000-0000-000000000010', NOW() - INTERVAL '10 days' + INTERVAL '5 minutes','Yes please!',                                                                                              'customer'),
+    ('b1000000-0000-0000-0000-000000000010', NOW() - INTERVAL '10 days' + INTERVAL '6 minutes','Confirmed! Thursday at 3pm.',                                                                              'ai'),
+
+    -- Oliver (Swansea)
+    ('b1000000-0000-0000-0000-000000000011', NOW() - INTERVAL '9 days',                        'Hello, my GP referred me for back pain treatment',                                                       'customer'),
+    ('b1000000-0000-0000-0000-000000000011', NOW() - INTERVAL '9 days' + INTERVAL '2 minutes', 'Hi Oliver! We can help. An initial consultation is £120 for 40 minutes. Shall we book you in?',         'ai'),
+    ('b1000000-0000-0000-0000-000000000011', NOW() - INTERVAL '9 days' + INTERVAL '4 minutes', 'Yes, Thursday morning if possible',                                                                       'customer'),
+    ('b1000000-0000-0000-0000-000000000011', NOW() - INTERVAL '9 days' + INTERVAL '5 minutes', 'Dr. Sian Evans has 11am on Thursday. I will book that for you!',                                          'ai'),
+
+    -- Lucy (Cardiff, active, no booking)
+    ('b1000000-0000-0000-0000-000000000012', NOW() - INTERVAL '2 days',                        'Hi, do you offer massage therapy on Saturdays?',                                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000012', NOW() - INTERVAL '2 days' + INTERVAL '2 minutes', 'Hi Lucy! Yes, we are open Saturdays 10am-2pm. Would you like to book?',                                  'ai'),
+    ('b1000000-0000-0000-0000-000000000012', NOW() - INTERVAL '2 days' + INTERVAL '5 minutes', 'Maybe, what does it cost?',                                                                               'customer'),
+    ('b1000000-0000-0000-0000-000000000012', NOW() - INTERVAL '2 days' + INTERVAL '6 minutes', 'An initial consultation is £120 for 40 minutes. We also do follow ups at £60 for 20 minutes.',           'ai'),
+    ('b1000000-0000-0000-0000-000000000012', NOW() - INTERVAL '1 day',                         'I will think about it, thanks',                                                                           'customer'),
+
+    -- Ethan (Cardiff)
+    ('b1000000-0000-0000-0000-000000000013', NOW() - INTERVAL '12 days',                       'Hi, I have had hip pain for months. Can you help?',                                                      'customer'),
+    ('b1000000-0000-0000-0000-000000000013', NOW() - INTERVAL '12 days' + INTERVAL '1 minute', 'Hi Ethan! Absolutely. An initial consultation will help us assess. It is 40 mins at £120.',              'ai'),
+    ('b1000000-0000-0000-0000-000000000013', NOW() - INTERVAL '12 days' + INTERVAL '3 minutes','Okay, what is available on Friday?',                                                                       'customer'),
+    ('b1000000-0000-0000-0000-000000000013', NOW() - INTERVAL '12 days' + INTERVAL '4 minutes','Dr. James Morgan has 10am on Friday. Shall I book?',                                                      'ai'),
+    ('b1000000-0000-0000-0000-000000000013', NOW() - INTERVAL '12 days' + INTERVAL '6 minutes','Yes, go ahead',                                                                                            'customer'),
+    ('b1000000-0000-0000-0000-000000000013', NOW() - INTERVAL '12 days' + INTERVAL '7 minutes','You are all set! Friday 10am with Dr. James Morgan.',                                                     'ai'),
+
+    -- Isla (Newport)
+    ('b1000000-0000-0000-0000-000000000014', NOW() - INTERVAL '3 days',                        'I need to see someone about my knee, I have been running a lot',                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000014', NOW() - INTERVAL '3 days' + INTERVAL '1 minute',  'Hi Isla! We can help with that. An initial consultation is £120. When suits you?',                       'ai'),
+    ('b1000000-0000-0000-0000-000000000014', NOW() - INTERVAL '3 days' + INTERVAL '4 minutes', 'Wednesday afternoon?',                                                                                     'customer'),
+    ('b1000000-0000-0000-0000-000000000014', NOW() - INTERVAL '3 days' + INTERVAL '5 minutes', 'Dr. Cerys Jones has 1pm on Wednesday. Booked!',                                                           'ai'),
+
+    -- Jack (Cardiff, active, no booking)
+    ('b1000000-0000-0000-0000-000000000015', NOW() - INTERVAL '6 days',                        'Hi, I get recurring neck pain, is chiropractic adjustment right for me?',                                'customer'),
+    ('b1000000-0000-0000-0000-000000000015', NOW() - INTERVAL '6 days' + INTERVAL '3 minutes', 'Hi Jack! Chiropractic adjustments can really help with neck pain. I would recommend starting with an initial consultation so we can assess properly.', 'ai'),
+    ('b1000000-0000-0000-0000-000000000015', NOW() - INTERVAL '6 days' + INTERVAL '6 minutes', 'How much is it?',                                                                                         'customer'),
+    ('b1000000-0000-0000-0000-000000000015', NOW() - INTERVAL '6 days' + INTERVAL '7 minutes', 'An initial consultation is £120 for 40 minutes.',                                                        'ai'),
+    ('b1000000-0000-0000-0000-000000000015', NOW() - INTERVAL '6 days' + INTERVAL '10 minutes','Hmm that is a bit steep. Let me think',                                                                    'customer'),
+    ('b1000000-0000-0000-0000-000000000015', NOW() - INTERVAL '5 days',                        'Hi Jack, just following up. We have availability this week if you would like to book.',                   'ai'),
+
+    -- Amelia (Cardiff)
+    ('b1000000-0000-0000-0000-000000000016', NOW() - INTERVAL '1 day',                         'Hello, I was referred by my doctor for sciatica. Can I book an appointment?',                            'customer'),
+    ('b1000000-0000-0000-0000-000000000016', NOW() - INTERVAL '1 day' + INTERVAL '1 minute',   'Hi Amelia! Of course. An initial consultation is 40 minutes at £120. When would suit you?',             'ai'),
+    ('b1000000-0000-0000-0000-000000000016', NOW() - INTERVAL '1 day' + INTERVAL '3 minutes',  'Friday morning would be ideal',                                                                           'customer'),
+    ('b1000000-0000-0000-0000-000000000016', NOW() - INTERVAL '1 day' + INTERVAL '4 minutes',  'Dr. Helen Davies has 11am on Friday. Shall I confirm?',                                                   'ai'),
+    ('b1000000-0000-0000-0000-000000000016', NOW() - INTERVAL '1 day' + INTERVAL '5 minutes',  'Yes please, thank you!',                                                                                  'customer'),
+    ('b1000000-0000-0000-0000-000000000016', NOW() - INTERVAL '1 day' + INTERVAL '6 minutes',  'Confirmed! Friday at 11am with Dr. Helen Davies. See you then!',                                         'ai');
 
 INSERT INTO automation_emails (
     clinic_id,
