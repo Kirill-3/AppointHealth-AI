@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area, } from 'recharts'
 import patientsIcon from '../../assets/patients-icon.png'
 import calendarIcon from '../../assets/Calendar-icon.png'
 import revenueIcon from '../../assets/revenue-icon.png'
@@ -95,6 +95,37 @@ function GeneralAnalytics() {
               <Tooltip />
               <Bar dataKey="count" name="Appointments" fill="#3b82f6" radius={[4, 4, 0, 0]} />
             </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Message Activity by Time of Day */}
+      <div className="analytics-card" style={{ marginTop: 24 }}>
+        <h2 className="analytics-card-title">Message Activity by Time of Day</h2>
+        <div className="analytics-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={stats.messages_by_hour}>
+              <defs>
+                <linearGradient id="msgGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="hour" interval={1} fontSize={11} />
+              <YAxis allowDecimals={false} />
+              <Tooltip />
+              <Area
+                type="monotone"
+                dataKey="count"
+                name="Messages"
+                stroke="#3b82f6"
+                strokeWidth={2}
+                fill="url(#msgGradient)"
+                dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: '#fff' }}
+                activeDot={{ r: 6, fill: '#2563eb' }}
+              />
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       </div>

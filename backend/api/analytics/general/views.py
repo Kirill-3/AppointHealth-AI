@@ -117,6 +117,21 @@ def general_stats(request):
             )
             dow_rows = cur.fetchall()
 
+            # Messages grouped by hour of day for this clinic's conversations
+            cur.execute(
+                """
+                SELECT EXTRACT(HOUR FROM m.message_timestamp)::int AS hour,
+                       COUNT(*)
+                FROM messages m
+                JOIN conversations c ON m.conversation_id = c.conversation_id
+                WHERE c.clinic_id = %s
+                GROUP BY hour
+                ORDER BY hour
+                """,
+                (clinic_id,),
+            )
+            hour_rows = cur.fetchall()
+
         conn.close()
 
         # Map (0=Sun, 1=Mon … 6=Sat) 
@@ -127,6 +142,16 @@ def general_stats(request):
             for i in [1, 2, 3, 4, 5, 6, 0]  # Mon–Sun ordering
         ]
 
+        # Build 24-hour message activity (0–23), labelled as 12-hour format
+        hour_map = {row[0]: row[1] for row in hour_rows}
+        messages_by_hour = [
+            {
+                "hour": f"{h % 12 or 12}{'am' if h < 12 else 'pm'}",
+                "count": hour_map.get(h, 0),
+            }
+            for h in range(24)
+        ]
+
         return JsonResponse({
             "total_patients": total_patients,
             "total_appointments": total_appointments,
@@ -135,6 +160,7 @@ def general_stats(request):
             "converted_conversations": converted_conversations,
             "total_conversations": total_conversations,
             "appointments_by_day": appointments_by_day,
+            "messages_by_hour": messages_by_hour,
         })
 
     except Exception as e:
