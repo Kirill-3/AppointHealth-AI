@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router'
-import './Conversations.css'
+import '../Styles/Conversations.css'
 import { sortConversations } from '../utils/conversationSort'
 
 import {

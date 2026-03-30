@@ -27,4 +27,5 @@ urlpatterns = [
     path('api/login/', login, name='login'),
     path('api/session/', session_check, name='session_check'),
     path('api/logout/', logout, name='logout'),
+    path('api/leads/', include('leads.urls')),
 ]

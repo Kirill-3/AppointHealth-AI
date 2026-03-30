@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'api',
     'clinic_info',
+    'leads',
 ]
 
 MIDDLEWARE = [
