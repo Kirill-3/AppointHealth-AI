@@ -4,11 +4,12 @@ from rest_framework.response import Response
 from rest_framework import status
 from ..serializers import PatientDetailsSerializer
 
-from ..models import Conversation, Message, ConversationEvent
+from ..models import Conversation, Message, ConversationEvent, Lead
 from ..serializers import (
     ConversationSerializer,
     MessageSerializer,
     ConversationEventSerializer,
+    PatientUpdateSerializer,
 )
 from .queries import require_clinic_staff
 
@@ -52,6 +53,64 @@ def get_conversation_messages(request, conversation_id):
         status=status.HTTP_200_OK,
     )
 
+@api_view(['PATCH'])
+def update_patient_details(request, conversation_id):
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return err
+
+    try:
+        conversation = (
+            Conversation.objects
+            .select_related('customer')
+            .get(conversation_id=conversation_id, clinic_id=clinic_id)
+        )
+    except Conversation.DoesNotExist:
+        return Response({'error': 'Conversation not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    serializer = PatientUpdateSerializer(data=request.data, partial=True)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+
+    customer = conversation.customer
+
+    if 'name' in data:
+        customer.customer_name = data['name'] or customer.customer_name
+    if 'phone_number' in data:
+        customer.phone_number = data['phone_number'] or None
+    if 'customer_email' in data:
+        customer.customer_email = data['customer_email'] or None
+    if 'address' in data:
+        customer.address = data['address'] or None
+    if 'priority' in data:
+        customer.priority = data['priority'] or None
+
+    customer.save()
+
+    if 'symptoms' in data:
+        if conversation.lead:
+            conversation.lead.qualifying_detail = data['symptoms'] or None
+            conversation.lead.save()
+        elif data['symptoms']:
+            lead = Lead.objects.create(
+                customer=customer,
+                qualifying_detail=data['symptoms'],
+            )
+            conversation.lead = lead
+            conversation.save(update_fields=['lead'])
+
+    refreshed = (
+        Conversation.objects
+        .select_related('customer', 'lead')
+        .get(conversation_id=conversation_id, clinic_id=clinic_id)
+    )
+
+    return Response(
+        {
+            'patient': PatientDetailsSerializer(refreshed).data,
+        },
+        status=status.HTTP_200_OK,
+    )
 
 @api_view(['PATCH'])
 def update_conversation(request, conversation_id):

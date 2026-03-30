@@ -1,7 +1,5 @@
 from rest_framework import serializers
-from .models import Conversation
-from .models import Message
-from .models import ConversationEvent
+from .models import Conversation, Message, ConversationEvent
 
 
 class ConversationSerializer(serializers.ModelSerializer):
@@ -26,6 +24,33 @@ class PatientDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Conversation
         fields = ['name', 'phone_number', 'customer_email', 'address', 'priority', 'symptoms']
+
+class PatientUpdateSerializer(serializers.Serializer):
+    name = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    phone_number = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    customer_email = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    address = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    priority = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    symptoms = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_customer_email(self, value):
+        return value.strip()
+
+    def validate_phone_number(self, value):
+        return value.strip()
+
+    def validate_name(self, value):
+        return value.strip()
+
+    def validate_address(self, value):
+        return value.strip()
+
+    def validate_priority(self, value):
+        return value.strip()
+
+    def validate_symptoms(self, value):
+        return value.strip()
+
 class ConversationEventSerializer(serializers.ModelSerializer):
     conversation_id = serializers.UUIDField(source='conversation.conversation_id', read_only=True)
 

@@ -19,7 +19,8 @@
 }
 
 .conversation-layout {
-  display: flex;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
   gap: 2rem;
   align-items: flex-start;
   box-sizing: border-box;
@@ -27,7 +28,7 @@
 
 .conversation-main {
   flex: 1;
-  min-width: 0;
+  min-width: 360px;
 }
 
 .conversation-header {

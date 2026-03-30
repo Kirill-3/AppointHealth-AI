@@ -8,6 +8,7 @@ import {
   fetchConversationDetail,
   patchConversation,
   sendConversationMessage,
+  patchPatientDetails,
 } from '../api/conversationDetailApi'
 import {
   buildConversationTimeline,
@@ -25,6 +26,7 @@ function ConversationDetail() {
   const [patient, setPatient] = useState(null)
   const [messages, setMessages] = useState([])
   const [events, setEvents] = useState([])
+  const [savingPatient, setSavingPatient] = useState(false)
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -153,6 +155,27 @@ function ConversationDetail() {
     )
   }
 
+  const savePatientDetails = async (payload) => {
+  setSavingPatient(true)
+  setError(null)
+
+  try {
+    const data = await patchPatientDetails(conversationId, payload)
+    if (data.patient) {
+      setPatient(data.patient)
+    }
+  } catch (e) {
+    if (e.status === 401) {
+      await logout()
+      return
+    }
+    console.error('Error updating patient details:', e)
+    setError(e.message || 'Failed to update patient details')
+  } finally {
+    setSavingPatient(false)
+  }
+}
+
   if (!conversation) {
     return (
       <div className="conversation-detail-page">
@@ -237,7 +260,11 @@ function ConversationDetail() {
           />
         </div>
 
-        <PatientDetails patient={patient} />
+        <PatientDetails
+          patient={patient}
+          onSave={savePatientDetails}
+          saving={savingPatient}
+        />
       </div>
     </div>
   )
