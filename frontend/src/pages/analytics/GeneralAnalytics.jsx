@@ -7,11 +7,19 @@ import revenueIcon from '../../assets/revenue-icon.png'
 import conversionIcon from '../../assets/conversion-icon.png'
 import '../../styles/Analytics.css'
 
+const TIME_FILTERS = [
+  { label: '7 Days', value: '7' },
+  { label: '30 Days', value: '30' },
+  { label: '1 Year', value: '365' },
+  { label: 'All Time', value: 'all' },
+]
+
 function GeneralAnalytics() {
   const { user } = useAuth()
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [timeRange, setTimeRange] = useState('all')
 
   useEffect(() => {
     if (!user?.clinicId) {
@@ -19,7 +27,8 @@ function GeneralAnalytics() {
       return
     }
 
-    fetch('http://localhost:8000/api/analytics/general/stats/', {
+    setLoading(true)
+    fetch(`http://localhost:8000/api/analytics/general/stats/?days=${timeRange}`, {
       credentials: 'include',
     })
       .then((res) => {
@@ -35,7 +44,7 @@ function GeneralAnalytics() {
         setError(err.message)
         setLoading(false)
       })
-  }, [user])
+  }, [user, timeRange])
 
   if (loading) return <p>Loading analytics...</p>
 
@@ -49,6 +58,18 @@ function GeneralAnalytics() {
       <p className="analytics-description">
         Track your clinic's performance and insights.
       </p>
+
+      <div className="analytics-time-filters">
+        {TIME_FILTERS.map((f) => (
+          <button
+            key={f.value}
+            className={`analytics-time-btn ${timeRange === f.value ? 'active' : ''}`}
+            onClick={() => setTimeRange(f.value)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
 
       <div className="general-kpis">
         {/* Total Patients */}
