@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import patientsIcon from '../../assets/patients-icon.png'
 import calendarIcon from '../../assets/Calendar-icon.png'
 import revenueIcon from '../../assets/revenue-icon.png'
@@ -79,6 +80,22 @@ function GeneralAnalytics() {
           <div className="general-kpi-desc">
             {stats.converted_conversations} of {stats.total_conversations} conversations led to a booking
           </div>
+        </div>
+      </div>
+
+      {/* Appointments by Day of Week */}
+      <div className="analytics-card" style={{ marginTop: 24 }}>
+        <h2 className="analytics-card-title">Appointments by Day of Week</h2>
+        <div className="analytics-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={stats.appointments_by_day}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="day" />
+              <YAxis allowDecimals={false} />
+              <Tooltip />
+              <Bar dataKey="count" name="Appointments" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
     </div>
