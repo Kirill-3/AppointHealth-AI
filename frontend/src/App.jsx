@@ -16,7 +16,6 @@ import SemanticAnalytics from './pages/analytics/SemanticAnalytics'
 import Settings from './pages/Settings'
 import AdminRegisterRoute from './components/AdminRegisterRoute'
 import Login from './pages/Login'
-import Account from './pages/Account'
 import Sidebar from './components/Sidebar'
 import InterestForm from './pages/InterestForm'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
@@ -60,7 +59,7 @@ function AppShell() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/register" element={<AdminRegisterRoute />} />
           <Route path="/login" element={<Navigate to="/" replace />} />
-          <Route path="/account" element={<Account />} />
+
           <Route path="/clinic-info" element={<ClinicInfoLayout />}>
             <Route index element={<Navigate to="details" replace />} />
             <Route path="details" element={<ClinicDetails />} />

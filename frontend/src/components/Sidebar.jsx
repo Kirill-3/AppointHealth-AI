@@ -19,13 +19,9 @@ function Sidebar() {
   // Rendered only when authenticated (see App.jsx); user is always set here
   return ( 
     <nav className="sidebar">
-      <NavLink
-        to="/account"
-        className={({ isActive }) => `sidebar-button sidebar-user-link ${isActive ? 'active' : ''}`}
-      >
-        {user.name} 
-      {/* Admin only route */}
-      </NavLink>
+      <div className="sidebar-button sidebar-user-link">
+        {user.name}
+      </div>
       {user.roleName === 'admin' && (
         <NavLink
           to="/register"
