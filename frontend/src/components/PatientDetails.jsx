@@ -117,7 +117,7 @@ function PatientDetails({ patient, onSave, saving }) {
       <h2>Patient Details</h2>
 
       {renderField('Name', 'name', true)}
-      {renderField('Symptoms', 'symptoms')}
+      {renderField('Details', 'symptoms')}
       {renderField('Address', 'address')}
       {renderField('Priority', 'priority')}
       {renderField('Phone', 'phone_number')}
