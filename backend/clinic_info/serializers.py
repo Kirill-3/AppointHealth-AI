@@ -15,6 +15,7 @@ Serializers:
 """
 from rest_framework import serializers
 from .models import Clinic, ClinicDetail, AutomationEmail, Staff, Role
+import uuid
 
 class ClinicSerializer(serializers.ModelSerializer):
     class Meta:
@@ -80,7 +81,6 @@ class StaffUpdateSerializer(serializers.ModelSerializer):
         read_only_fields = ["staff_id"]
 
     def update(self, instance, validated_data):
-        # Update role if role_id provided
         role_id = validated_data.pop("role_id", None)
         if role_id:
             try:
@@ -89,9 +89,50 @@ class StaffUpdateSerializer(serializers.ModelSerializer):
             except Role.DoesNotExist:
                 raise serializers.ValidationError({"role_id": "Invalid role_id"})
 
-        # Update other fields
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
         instance.save()
         return instance
+
+class StaffCreateSerializer(serializers.ModelSerializer):
+    role_id = serializers.UUIDField(write_only=True, required=False)
+    clinic_id = serializers.UUIDField(write_only=True, required=True)
+    outlook_calendar_link = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True
+    )
+
+    class Meta:
+        model = Staff
+        fields = [
+            "staff_name",
+            "staff_email",
+            "outlook_calendar_link",
+            "role_id",
+            "clinic_id",
+        ]
+
+    def create(self, validated_data):
+        role_id = validated_data.pop("role_id", None)
+        clinic_id = validated_data.pop("clinic_id")
+
+        role = None
+        if role_id:
+            try:
+                role = Role.objects.get(role_id=role_id)
+            except Role.DoesNotExist:
+                raise serializers.ValidationError({"role_id": "Invalid role_id"})
+
+        try:
+            clinic = Clinic.objects.get(clinic_id=clinic_id)
+        except Clinic.DoesNotExist:
+            raise serializers.ValidationError({"clinic_id": "Invalid clinic_id"})
+
+        staff = Staff.objects.create(
+            staff_id=uuid.uuid4(),
+            role=role,
+            clinic=clinic,
+            **validated_data
+        )
+
+        return staff

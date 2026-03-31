@@ -7,6 +7,7 @@ function ClinicDetails() {
   const { user } = useAuth();
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
+  const weekOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
   const [editingSection, setEditingSection] = useState({
     keyInfo: false,
@@ -225,25 +226,25 @@ function ClinicDetails() {
           </button>
         </div>
         <table>
-          <tbody>
-            {Object.entries(hours || {}).map(([day, time]) => (
-              <tr key={day}>
-                <td>{day}</td>
-                <td>
-                  {editingSection.hours ? (
-                    <input
-                      value={time}
-                      onChange={(e) =>
-                        setHours((prev) => ({ ...prev, [day]: e.target.value }))
-                      }
-                    />
-                  ) : (
-                    time
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
+            <tbody>
+          {weekOrder.map((day) => (
+            <tr key={day}>
+              <td>{day}</td>
+              <td>
+                {editingSection.hours ? (
+                  <input
+                    value={hours[day] || ""}
+                    onChange={(e) =>
+                      setHours((prev) => ({ ...prev, [day]: e.target.value }))
+                    }
+                  />
+                ) : (
+                  hours[day] || "-"
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
         </table>
       </div>
 

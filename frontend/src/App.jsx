@@ -10,7 +10,9 @@ import ConversationsLayout from './pages/conversations/ConversationsLayout'
 import ConversationsList from './pages/conversations/Conversations'
 import ConversationDetail from './pages/conversations/ConversationDetail'
 import Leads from './pages/conversations/Leads'
-import Analytics from './pages/Analytics'
+import AnalyticsLayout from './pages/analytics/AnalyticsLayout'
+import GeneralAnalytics from './pages/analytics/GeneralAnalytics'
+import SemanticAnalytics from './pages/analytics/SemanticAnalytics'
 import Settings from './pages/Settings'
 import AdminRegisterRoute from './components/AdminRegisterRoute'
 import Login from './pages/Login'
@@ -72,7 +74,12 @@ function AppShell() {
             <Route path="conversations/:conversationId" element={<ConversationDetail />} />
             <Route path="leads" element={<Leads />} />
           </Route>
-          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/analytics" element={<AnalyticsLayout />}>
+            <Route index element={<Navigate to="general" replace />} />
+            <Route path="general" element={<GeneralAnalytics />} />
+            <Route path="semantic" element={<SemanticAnalytics />} />
+          </Route>
+
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </main>

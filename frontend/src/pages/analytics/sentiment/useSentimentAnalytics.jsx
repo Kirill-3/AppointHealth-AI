@@ -1,0 +1,148 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { API_BASE } from './sentimentUtils'
+
+/**
+ * @typedef {Object} SemanticAnalyticsMeta
+ * @property {number} days
+ * @property {('customer'|'staff'|'ai'|'all')} sender
+ * @property {number} max_messages
+ * @property {string} model
+ * @property {number} conversation_count
+ */
+
+/**
+ * @typedef {Object} Distribution
+ * @property {number} positive
+ * @property {number} neutral
+ * @property {number} negative
+ */
+
+/**
+ * @typedef {Object} SentimentOverTimePoint
+ * @property {string} day ISO date string (YYYY-MM-DD)
+ * @property {number} avg_sentiment
+ */
+
+/**
+ * @typedef {Object} SentimentByStatusRow
+ * @property {string} status
+ * @property {number} avg_sentiment
+ * @property {number} conversation_count
+ */
+
+/**
+ * @typedef {Object} ConversationSummary
+ * @property {string} conversation_id
+ * @property {string} [customer_name]
+ * @property {string} [status]
+ * @property {string} [last_message_datetime]
+ * @property {number} avg_sentiment
+ * @property {number} message_count
+ */
+
+/**
+ * @typedef {Object} SemanticAnalyticsResponse
+ * @property {SemanticAnalyticsMeta} meta
+ * @property {string} computed_at
+ * @property {Distribution} distribution
+ * @property {SentimentOverTimePoint[]} sentiment_over_time
+ * @property {SentimentByStatusRow[]} sentiment_by_status
+ * @property {ConversationSummary[]} most_negative
+ * @property {ConversationSummary[]} most_positive
+ */
+
+/**
+ * Hook for loading semantic/sentiment analytics.
+ *
+ * Manages:
+ * - filter state: `days`, `sender`
+ * - request state: `data`, `loading`, `error`
+ * - refresh: `fetchAnalytics(method)` (GET or POST)
+ *
+ * Note: `credentials: 'include'` is used so cookie-based auth works.
+ *
+ * @returns {{
+ *  days: (number|null),
+ *  setDays: (v: (number|null)) => void,
+ *  sender: ('customer'|'staff'|'ai'|'all'),
+ *  setSender: (v: string) => void,
+ *  data: (SemanticAnalyticsResponse|null),
+ *  loading: boolean,
+ *  error: (string|null),
+ *  fetchAnalytics: (method?: 'GET'|'POST') => Promise<void>
+ * }}
+ */
+export function useSentimentAnalytics() {
+  /**
+   * Day window to query. Nullable so the UI numeric input can be cleared while editing.
+   * If null, the query will fall back to 14.
+   */
+  const [days, setDays] = useState(14)
+
+  /** Which sender's messages to include in the analysis. */
+  const [sender, setSender] = useState('customer')
+
+  /** @type {[SemanticAnalyticsResponse|null, Function]} */
+  const [data, setData] = useState(null)
+
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+
+  const query = useMemo(() => {
+    const params = new URLSearchParams({
+      days: String(days ?? 14),
+      sender,
+    })
+    return params.toString()
+  }, [days, sender])
+
+  const fetchAnalytics = useCallback(
+    /**
+     * Fetch sentiment analytics data.
+     *
+     * - GET: reads cached/current analytics
+     * - POST: forces refresh/recompute (backend dependent)
+     *
+     * @param {'GET'|'POST'} [method='GET']
+     * @returns {Promise<void>}
+     */
+    async (method = 'GET') => {
+      setLoading(true)
+      setError(null)
+
+      try {
+        const url =
+          method === 'POST'
+            ? `${API_BASE}/api/analytics/sentiment/refresh/?${query}`
+            : `${API_BASE}/api/analytics/sentiment/?${query}`
+
+        const res = await fetch(url, { method, credentials: 'include' })
+        const body = await res.json().catch(() => ({}))
+
+        if (!res.ok) throw new Error(body?.error || 'Failed to load sentiment analytics')
+
+        setData(body)
+      } catch (e) {
+        setError(e?.message || 'Failed to load sentiment analytics')
+      } finally {
+        setLoading(false)
+      }
+    },
+    [query]
+  )
+
+  useEffect(() => {
+    fetchAnalytics('GET')
+  }, [fetchAnalytics])
+
+  return {
+    days,
+    setDays,
+    sender,
+    setSender,
+    data,
+    loading,
+    error,
+    fetchAnalytics,
+  }
+}
