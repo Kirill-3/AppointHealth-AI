@@ -1,20 +1,20 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
-import { useAuth } from '../context/AuthContext'
-import '../Styles/ConversationDetail.css'
+import { useAuth } from '../../context/AuthContext'
+import '../../Styles/ConversationDetail.css'
 
 import {
   fetchConversationDetail,
   patchConversation,
   sendConversationMessage,
-} from '../api/conversationDetailApi'
+} from '../../api/conversationDetailApi'
 import {
   buildConversationTimeline,
   getLastMessageIso,
-} from '../utils/conversationTimeline'
+} from '../../utils/conversationTimeline'
 
-import ConversationTimeline from '../components/ConversationTimeline'
-import MessageComposer from '../components/MessageComposer'
+import ConversationTimeline from '../../components/ConversationTimeline'
+import MessageComposer from '../../components/MessageComposer'
 
 function ConversationDetail() {
   const { conversationId } = useParams()
