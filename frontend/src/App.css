@@ -14,7 +14,7 @@
   z-index: 2;
   flex-shrink: 0;
   width: 220px;
-  background: #ecebeb;
+  background: #ffffff;
   color: #333;
   display: flex;
   flex-direction: column;
@@ -24,6 +24,9 @@
 }
 
 .sidebar-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   background: transparent;
   color: #333;
   border: none;
@@ -32,6 +35,13 @@
   cursor: pointer;
   font-size: 1rem;
   text-decoration: none;
+}
+
+.sidebar-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .sidebar-button:hover {

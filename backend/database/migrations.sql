@@ -1,4 +1,4 @@
--- Active: 1774277946023@@127.0.0.1@5432
+-- Active: 1774192388515@@127.0.0.1@5432@appointment_booker
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public;
 
