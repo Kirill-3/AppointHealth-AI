@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
+import PatientDetails from '../../components/PatientDetails'
 import { useAuth } from '../../context/AuthContext'
 import '../../Styles/ConversationDetail.css'
 
@@ -19,9 +20,12 @@ import MessageComposer from '../../components/MessageComposer'
 function ConversationDetail() {
   const { conversationId } = useParams()
   const { logout } = useAuth()
+
   const [conversation, setConversation] = useState(null)
+  const [patient, setPatient] = useState(null)
   const [messages, setMessages] = useState([])
   const [events, setEvents] = useState([])
+  const [savingPatient, setSavingPatient] = useState(false)
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -37,20 +41,22 @@ function ConversationDetail() {
     ;(async () => {
       setLoading(true)
       setError(null)
+
       try {
         const data = await fetchConversationDetail(conversationId)
         if (cancelled) return
         setConversation(data.conversation)
+        setPatient(data.patient || null)
         setMessages(data.messages || [])
         setEvents(data.events || [])
       } catch (e) {
         if (cancelled) return
-        if (e.status === 401) {
+        if (e?.status === 401) {
           await logout()
           return
         }
-        console.error('Error fetching messages:', e)
-        setError(e.message || 'Unable to load this conversation.')
+        console.error('Error fetching conversation detail:', e)
+        setError(e?.message || 'Unable to load this conversation.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -82,15 +88,15 @@ function ConversationDetail() {
         follow_up_message_sent: nextFollowUpSent,
       })
 
-      if (updated.conversation) setConversation(updated.conversation)
-      if (updated.event) setEvents((prev) => [...prev, updated.event])
+      if (updated?.conversation) setConversation(updated.conversation)
+      if (updated?.event) setEvents((prev) => [...prev, updated.event])
     } catch (e) {
-      if (e.status === 401) {
+      if (e?.status === 401) {
         await logout()
         return
       }
       console.error('Error updating conversation:', e)
-      setError(e.message || 'Failed to update conversation')
+      setError(e?.message || 'Failed to update conversation')
     } finally {
       setUpdatingStatus(false)
     }
@@ -109,18 +115,18 @@ function ConversationDetail() {
         sender: 'staff',
       })
 
-      if (data.conversation) setConversation(data.conversation)
-      if (data.event) setEvents((prev) => [...prev, data.event])
-      if (data.message) setMessages((prev) => [...prev, data.message])
+      if (data?.conversation) setConversation(data.conversation)
+      if (data?.event) setEvents((prev) => [...prev, data.event])
+      if (data?.message) setMessages((prev) => [...prev, data.message])
 
       setDraft('')
     } catch (e) {
-      if (e.status === 401) {
+      if (e?.status === 401) {
         await logout()
         return
       }
       console.error('Error sending message:', e)
-      setError(e.message || 'Failed to send message')
+      setError(e?.message || 'Failed to send message')
     } finally {
       setSending(false)
     }
@@ -148,6 +154,27 @@ function ConversationDetail() {
     )
   }
 
+  const savePatientDetails = async (payload) => {
+  setSavingPatient(true)
+  setError(null)
+
+  try {
+    const data = await patchPatientDetails(conversationId, payload)
+    if (data.patient) {
+      setPatient(data.patient)
+    }
+  } catch (e) {
+    if (e.status === 401) {
+      await logout()
+      return
+    }
+    console.error('Error updating patient details:', e)
+    setError(e.message || 'Failed to update patient details')
+  } finally {
+    setSavingPatient(false)
+  }
+}
+
   if (!conversation) {
     return (
       <div className="conversation-detail-page">
@@ -163,60 +190,81 @@ function ConversationDetail() {
 
   const lastMessageIso = getLastMessageIso(conversation, messages)
 
+  console.log('messages state:', messages)
+
   return (
     <div className="conversation-detail-page">
       <Link to="/conversations" className="back-link">
         ← Back to Conversations
       </Link>
 
-      <div className="conversation-header">
-        <h1>{conversation.customer_name}</h1>
+      <div className="conversation-layout">
+        <div className="coversation-main">
+          <div className="conversation-header">
+            <h1>{conversation.customer_name}</h1>
 
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <span className={`status-badge ${conversation.status}`}>{conversation.status}</span>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <span className={`status-badge ${conversation.status}`}>
+                {conversation.status}
+              </span>
 
-          <button type="button" onClick={toggleConversationStatus} disabled={updatingStatus}>
-            {updatingStatus
-              ? 'Updating...'
-              : conversation.status === 'active'
-                ? 'Close conversation'
-                : 'Reopen conversation'}
-          </button>
+              <button
+                type="button"
+                onClick={toggleConversationStatus}
+                disabled={updatingStatus}
+              >
+                {updatingStatus
+                  ? 'Updating...'
+                  : conversation.status === 'active'
+                    ? 'Close conversation'
+                    : 'Reopen conversation'}
+              </button>
+            </div>
+          </div>
+
+          <div className="conversation-meta">
+            <span>
+              <strong>Started:</strong>{' '}
+              {new Date(conversation.start_datetime).toLocaleString()}
+            </span>
+
+            {lastMessageIso && (
+              <span>
+                <strong>Last message:</strong>{' '}
+                {new Date(lastMessageIso).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+              </span>
+            )}
+
+            {conversation.end_datetime && (
+              <span>
+                <strong>Ended:</strong>{' '}
+                {new Date(conversation.end_datetime).toLocaleString()}
+              </span>
+            )}
+
+            <span>
+              <strong>Follow-up sent:</strong>{' '}
+              {conversation.follow_up_message_sent ? 'Yes' : 'No'}
+            </span>
+          </div>
+
+          <ConversationTimeline timeline={timeline} />
+
+          <MessageComposer
+            draft={draft}
+            setDraft={setDraft}
+            sending={sending}
+            onSend={sendMessage}
+            onKeyDown={onComposerKeyDown}
+          />
         </div>
+
+        <PatientDetails
+          patient={patient}
+          onSave={savePatientDetails}
+          saving={savingPatient}
+        />
       </div>
-
-      <div className="conversation-meta">
-        <span>
-          <strong>Started:</strong> {new Date(conversation.start_datetime).toLocaleString()}
-        </span>
-
-        {lastMessageIso && (
-          <span>
-            <strong>Last message:</strong>{' '}
-            {new Date(lastMessageIso).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
-          </span>
-        )}
-
-        {conversation.end_datetime && (
-          <span>
-            <strong>Ended:</strong> {new Date(conversation.end_datetime).toLocaleString()}
-          </span>
-        )}
-
-        <span>
-          <strong>Follow-up sent:</strong> {conversation.follow_up_message_sent ? 'Yes' : 'No'}
-        </span>
-      </div>
-
-      <ConversationTimeline timeline={timeline} />
-
-      <MessageComposer
-        draft={draft}
-        setDraft={setDraft}
-        sending={sending}
-        onSend={sendMessage}
-        onKeyDown={onComposerKeyDown}
-      />
     </div>
   )
 }

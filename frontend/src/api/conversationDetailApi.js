@@ -7,7 +7,9 @@ async function toJsonOrThrow(res, fallbackMessage) {
     err.status = 401
     throw err
   }
-  if (res.ok) return res.json()
+  if (res.ok) {
+    return res.json();
+  }
   const text = await res.text().catch(() => '')
   throw new Error(text || fallbackMessage || `Request failed (${res.status})`)
 }
@@ -37,4 +39,14 @@ export async function sendConversationMessage(conversationId, payload) {
     credentials: 'include',
   })
   return toJsonOrThrow(res, 'Failed to send message')
+}
+
+export async function patchPatientDetails(conversationId, payload) {
+  const res = await fetch(`${API_BASE}/conversations/${conversationId}/patient/`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    credentials: 'include',
+  })
+  return toJsonOrThrow(res, 'Failed to update patient details')
 }
