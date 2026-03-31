@@ -6,16 +6,26 @@ class Customer(models.Model):
     customer_name = models.CharField(max_length=255)
     phone_number = models.CharField(max_length=20, null=True, blank=True, unique=True)
     customer_email = models.CharField(max_length=255, null=True, blank=True, unique=True)
-
+    address = models.CharField(max_length=255, null=True, blank=True)
+    priority = models.CharField(max_length=20, null=True, blank=True)
 
     class Meta:
         db_table = 'customers'
         managed = False
 
+class Lead(models.Model):
+    lead_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, db_column='customer_id')
+    qualifying_detail = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'leads'
+        managed = False
+
 class Conversation(models.Model):
     conversation_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
-    lead_id = models.UUIDField(null=True, blank=True)
+    lead = models.ForeignKey(Lead, on_delete=models.CASCADE, db_column='lead_id', null=True, blank=True,)
     contact_platform_id = models.UUIDField(null=True, blank=True)
     clinic_id = models.UUIDField(null=True, blank=True)
     follow_up_message_sent = models.BooleanField(default=False)

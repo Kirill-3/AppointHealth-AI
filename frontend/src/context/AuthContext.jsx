@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    /*
     fetch('http://localhost:8000/api/session/', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -21,7 +22,8 @@ export function AuthProvider({ children }) {
         }
       })
       .catch(() => {})
-      .finally(() => setLoading(false))
+      .finally(() => setLoading(false)) */
+      setLoading(false)
   }, [])
 
   const login = (userData) => {

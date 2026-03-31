@@ -114,14 +114,14 @@ INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outloo
         NULL, '$2b$12$ZGRca8ctp7Rk7w2LlLScT.3P5kGJ6v.04u.IoMZxGCgAveay.t1PK');
 
 
-INSERT INTO customers (customer_id, customer_name, phone_number, customer_email, contact_platform_id, lead_converted, do_not_contact, last_contacted, chased_up) VALUES
-    ('f0000000-0000-0000-0000-000000000001', 'James Smith',   '07700900001', 'james.smith@email.com',
+INSERT INTO customers (customer_id, customer_name, phone_number, customer_email, address, priority, contact_platform_id, lead_converted, do_not_contact, last_contacted, chased_up) VALUES
+    ('f0000000-0000-0000-0000-000000000001', 'James Smith',   '07700900001', 'james.smith@email.com', '14 Willow Close, Cardiff, CF14 2AB', NULL,
         'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '1 day',  FALSE),
-    ('f0000000-0000-0000-0000-000000000002', 'Emily Brown',   '07700900002', 'emily.brown@email.com',
+    ('f0000000-0000-0000-0000-000000000002', 'Emily Brown',   '07700900002', 'emily.brown@email.com', '22 Green Lane, Cardiff, CF10 8TR', 'Urgent!',
         'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '3 days', TRUE),
-    ('f0000000-0000-0000-0000-000000000003', 'Tom Davies',    '07700900003', 'tom.davies@email.com',
+    ('f0000000-0000-0000-0000-000000000003', 'Tom Davies',    '07700900003', 'tom.davies@email.com', '65 Cross Road, Cardiff, CF34 1PT', NULL,
         'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '5 days', FALSE),
-    ('f0000000-0000-0000-0000-000000000004', 'Sophie Taylor', '07700900004', 'sophie.taylor@email.com',
+    ('f0000000-0000-0000-0000-000000000004', 'Sophie Taylor', '07700900004', 'sophie.taylor@email.com', '73 Big Avenue, Cardiff, CF5 6YH', NULL,
         'b0000000-0000-0000-0000-000000000001', FALSE, FALSE, NOW() - INTERVAL '2 days', FALSE);
 
 

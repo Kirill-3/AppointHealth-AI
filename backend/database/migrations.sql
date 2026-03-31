@@ -1,3 +1,4 @@
+-- Active: 1774277946023@@127.0.0.1@5432
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public;
 
@@ -50,7 +51,6 @@ CREATE TABLE staff (
 );
 
 
-
 CREATE TABLE contact_platforms (
     contact_platform_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     platform_name VARCHAR(255) UNIQUE NOT NULL,
@@ -63,6 +63,8 @@ CREATE TABLE customers (
     customer_name VARCHAR(255) NOT NULL,
     phone_number VARCHAR(20) UNIQUE,
     customer_email VARCHAR(255) UNIQUE,
+    address VARCHAR(255),
+    priority VARCHAR(20)
     CONSTRAINT customer_has_contact CHECK ( -- Check it has email or phone number
         (phone_number IS NOT NULL) OR (customer_email IS NOT NULL)
     ),
@@ -171,3 +173,4 @@ CREATE TRIGGER trigger_update_last_message
 AFTER INSERT ON messages
 FOR EACH ROW
 EXECUTE FUNCTION update_last_message_datetime();
+
