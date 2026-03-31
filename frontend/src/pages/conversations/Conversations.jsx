@@ -1,13 +1,13 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router'
-import '../Styles/Conversations.css'
-import { sortConversations } from '../utils/conversationSort'
+import '../../styles/Conversations.css'
+import { sortConversations } from '../../utils/conversationSort'
 
 import {
   fetchConversationStars,
   setConversationStar,
-} from '../api/conversationsApi'
+} from '../../api/conversationsApi'
 
 const API_BASE = 'http://localhost:8000'
 
@@ -226,12 +226,12 @@ function Conversations() {
             <li
               key={conv.conversation_id}
               className="conversation-card"
-              onClick={() => navigate(`/conversations/${conv.conversation_id}`)}
+              onClick={() => navigate(`/conversations/conversations/${conv.conversation_id}`)}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
-                  navigate(`/conversations/${conv.conversation_id}`)
+                  navigate(`/conversations/conversations/${conv.conversation_id}`)
                 }
               }}
             >
