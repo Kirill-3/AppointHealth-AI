@@ -17,17 +17,18 @@ const TIME_FILTERS = [
 function GeneralAnalytics() {
   const { user } = useAuth()
   const [stats, setStats] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [initialLoad, setInitialLoad] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(null)
   const [timeRange, setTimeRange] = useState('all')
 
   useEffect(() => {
     if (!user?.clinicId) {
-      setLoading(false)
+      setInitialLoad(false)
       return
     }
 
-    setLoading(true)
+    setRefreshing(true)
     fetch(`http://localhost:8000/api/analytics/general/stats/?days=${timeRange}`, {
       credentials: 'include',
     })
@@ -37,24 +38,27 @@ function GeneralAnalytics() {
       })
       .then((data) => {
         setStats(data)
-        setLoading(false)
+        setInitialLoad(false)
+        setRefreshing(false)
       })
       .catch((err) => {
         console.error(err)
         setError(err.message)
-        setLoading(false)
+        setInitialLoad(false)
+        setRefreshing(false)
       })
   }, [user, timeRange])
 
-  if (loading) return <p>Loading analytics...</p>
+  if (initialLoad) return <p>Loading analytics...</p>
 
-  if (error) return <p className="analytics-error">{error}</p>
+  if (error && !stats) return <p className="analytics-error">{error}</p>
 
   if (!stats) return <p className="analytics-description">No analytics data available.</p>
 
   return (
     <div>
       <h1 className="analytics-title">Analytics</h1>
+      {error && <p className="analytics-error">{error}</p>}
       <p className="analytics-description">
         Track your clinic's performance and insights.
       </p>
@@ -71,6 +75,10 @@ function GeneralAnalytics() {
         ))}
       </div>
 
+      <div
+        className="analytics-content"
+        style={{ opacity: refreshing ? 0.5 : 1, transition: 'opacity 0.2s ease', pointerEvents: refreshing ? 'none' : 'auto' }}
+      >
       <div className="general-kpis">
         {/* Total Patients */}
         <div className="general-kpi-card">
@@ -149,6 +157,7 @@ function GeneralAnalytics() {
             </AreaChart>
           </ResponsiveContainer>
         </div>
+      </div>
       </div>
     </div>
   )
