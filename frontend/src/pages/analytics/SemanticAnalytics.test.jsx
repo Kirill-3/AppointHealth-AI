@@ -29,7 +29,7 @@ vi.mock('./sentiment/charts/MostPositiveConversations', () => ({
   ),
 }))
 
-import { useSentimentAnalytics } from './sentiment/useSentimentAnalytics'
+import { useSentimentAnalytics } from '../../hooks/useSentimentAnalytics'
 
 function mockHookReturn(overrides = {}) {
   return {

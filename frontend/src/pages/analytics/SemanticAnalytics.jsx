@@ -1,10 +1,10 @@
-import { useSentimentAnalytics } from './sentiment/useSentimentAnalytics'
+import { useSentimentAnalytics } from '../../hooks/useSentimentAnalytics'
 import SentimentDistributionPie from './sentiment/charts/SentimentDistribution'
 import SentimentOverTimeLine from './sentiment/charts/SentimentOverTime'
 import MostNegativeConversationsBar from './sentiment/charts/MostNegativeConversations'
 import MostPositiveConversations from './sentiment/charts/MostPositiveConversations'
 import SentimentByStatus from './sentiment/charts/SentimentByStatus'
-import { computeTrend } from './sentiment/trendUtils'
+import { computeTrend } from '../../utils/trendUtils'
 
 import '../../styles/Analytics.css'
 import '../../styles/SemanticAnalytics.css'
