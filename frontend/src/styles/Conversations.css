@@ -59,13 +59,16 @@ isPreviewCollapsed .conversations-detail {
     grid-template-columns: 1fr;
   }
 
+
   .conversations-splitter {
     display: none;
   }
 
   .conversations-detail {
     display: none;
-  }.conversations-shell.
+  }
+}.conversations-shell.isPreviewCollapsed {
+  grid-template-columns: 1fr 10px 0px;
 }
 
 .conversations-sidebar {
