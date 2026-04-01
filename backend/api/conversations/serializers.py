@@ -4,6 +4,7 @@ from .models import Conversation, Message, ConversationEvent
 
 class ConversationSerializer(serializers.ModelSerializer):
     customer_name = serializers.CharField(source='customer.customer_name', read_only=True)
+    last_message_snippet = serializers.CharField(read_only=True, allow_blank=True, required=False) 
     class Meta:
         model = Conversation
         fields = '__all__'
