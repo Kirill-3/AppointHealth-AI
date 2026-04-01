@@ -39,12 +39,13 @@ def _require_clinic(request):
 @csrf_exempt
 @require_GET
 def general_stats(request):
-    """Return overview stats for the logged-in user's clinic."""
     clinic_id, err = _require_clinic(request)
     if err:
         return err
 
     days_param = request.GET.get("days", "all")
+    offset_param = request.GET.get("offset_days", "0")
+
     if days_param == "all":
         date_filter = None
     else:
@@ -56,19 +57,38 @@ def general_stats(request):
             return JsonResponse({"error": "Invalid days parameter."}, status=400)
 
     try:
+        offset_days = int(offset_param)
+        if offset_days < 0:
+            return JsonResponse({"error": "offset_days must be >= 0."}, status=400)
+    except ValueError:
+        return JsonResponse({"error": "Invalid offset_days parameter."}, status=400)
+
+    try:
         conn = _get_db()
         with conn.cursor() as cur:
-            # Build date filters and params
             if date_filter:
-                appt_date = "AND a.appointment_datetime >= NOW() - make_interval(days => %s)"
-                conv_date = "AND start_datetime >= NOW() - make_interval(days => %s)"
-                msg_date = "AND m.message_timestamp >= NOW() - make_interval(days => %s)"
+                # Window: [now - (offset+days), now - offset)
+                appt_date = """
+                  AND a.appointment_datetime >= NOW() - make_interval(days => %s)
+                  AND a.appointment_datetime <  NOW() - make_interval(days => %s)
+                """
+                conv_date = """
+                  AND start_datetime >= NOW() - make_interval(days => %s)
+                  AND start_datetime <  NOW() - make_interval(days => %s)
+                """
+                msg_date = """
+                  AND m.message_timestamp >= NOW() - make_interval(days => %s)
+                  AND m.message_timestamp <  NOW() - make_interval(days => %s)
+                """
+
+                start_days = offset_days + date_filter
+                end_days = offset_days
             else:
                 appt_date = ""
                 conv_date = ""
                 msg_date = ""
 
-            # Total unique patients linked via conversations or appointments
+            # Total patients (distinct customers who've either conversed or booked)
             cur.execute(
                 """
                 SELECT COUNT(DISTINCT customer_id) FROM (
@@ -82,18 +102,20 @@ def general_stats(request):
                     conv=conv_date,
                     appt=appt_date,
                 ),
-                (clinic_id, date_filter, clinic_id, date_filter) if date_filter else (clinic_id, clinic_id),
+                (clinic_id, start_days, end_days, clinic_id, start_days, end_days)
+                if date_filter
+                else (clinic_id, clinic_id),
             )
             total_patients = cur.fetchone()[0]
 
-            # Total appointments booked
+            # Total appointments
             cur.execute(
                 ("SELECT COUNT(*) FROM appointments a WHERE a.clinic_id = %s " + appt_date),
-                (clinic_id, date_filter) if date_filter else (clinic_id,),
+                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
             )
             total_appointments = cur.fetchone()[0]
 
-            # Total revenue from non-cancelled appointments
+            # Total revenue
             cur.execute(
                 """
                 SELECT COALESCE(SUM(at.appointment_price), 0)
@@ -103,25 +125,31 @@ def general_stats(request):
                   AND a.appointment_status != 'cancelled'
                   {appt}
                 """.format(appt=appt_date),
-                (clinic_id, date_filter) if date_filter else (clinic_id,),
+                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
             )
             total_revenue = float(cur.fetchone()[0])
 
-            # Conversion rate: conversations that led to an appointment
+            # Total conversations (for the selected window)
             cur.execute(
                 ("SELECT COUNT(*) FROM conversations WHERE clinic_id = %s " + conv_date),
-                (clinic_id, date_filter) if date_filter else (clinic_id,),
+                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
             )
             total_conversations = cur.fetchone()[0]
 
+            # Converted conversations (distinct conversations that led to an appointment)
             cur.execute(
                 """
                 SELECT COUNT(DISTINCT c.conversation_id)
                 FROM conversations c
                 JOIN appointments a ON a.conversation_id = c.conversation_id
                 WHERE c.clinic_id = %s {conv}
-                """.format(conv=("AND c.start_datetime >= NOW() - make_interval(days => %s)" if date_filter else "")),
-                (clinic_id, date_filter) if date_filter else (clinic_id,),
+                """.format(conv=(
+                    """
+                    AND c.start_datetime >= NOW() - make_interval(days => %s)
+                    AND c.start_datetime <  NOW() - make_interval(days => %s)
+                    """ if date_filter else ""
+                )),
+                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
             )
             converted_conversations = cur.fetchone()[0]
 
@@ -140,7 +168,7 @@ def general_stats(request):
                 GROUP BY dow
                 ORDER BY dow
                 """.format(appt=appt_date),
-                (clinic_id, date_filter) if date_filter else (clinic_id,),
+                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
             )
             dow_rows = cur.fetchall()
 
@@ -155,13 +183,13 @@ def general_stats(request):
                 GROUP BY hour
                 ORDER BY hour
                 """.format(msg=msg_date),
-                (clinic_id, date_filter) if date_filter else (clinic_id,),
+                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
             )
             hour_rows = cur.fetchall()
 
         conn.close()
 
-        # Map (0=Sun, 1=Mon … 6=Sat) 
+        # Map (0=Sun, 1=Mon … 6=Sat)
         day_names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
         dow_map = {row[0]: row[1] for row in dow_rows}
         appointments_by_day = [
@@ -183,12 +211,11 @@ def general_stats(request):
             "total_patients": total_patients,
             "total_appointments": total_appointments,
             "total_revenue": total_revenue,
-            "conversion_rate": conversion_rate,
-            "converted_conversations": converted_conversations,
             "total_conversations": total_conversations,
+            "converted_conversations": converted_conversations,
+            "conversion_rate": conversion_rate,
             "appointments_by_day": appointments_by_day,
             "messages_by_hour": messages_by_hour,
         })
-
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)

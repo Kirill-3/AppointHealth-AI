@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const API_BASE = 'http://localhost:8000'
 
-export function useGeneralAnalytics({ days = 'all', enabled = true } = {}) {
+export function useGeneralAnalytics({ days = 'all', offsetDays = 0, enabled = true } = {}) {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(Boolean(enabled))
   const [error, setError] = useState(null)
@@ -14,7 +14,11 @@ export function useGeneralAnalytics({ days = 'all', enabled = true } = {}) {
     setLoading(true)
     setError(null)
 
-    fetch(`${API_BASE}/api/analytics/general/stats/?days=${days}`, {
+    const qs = new URLSearchParams()
+    qs.set('days', String(days))
+    if (offsetDays) qs.set('offset_days', String(offsetDays))
+
+    fetch(`${API_BASE}/api/analytics/general/stats/?${qs.toString()}`, {
       credentials: 'include',
       signal: controller.signal,
     })
@@ -28,13 +32,12 @@ export function useGeneralAnalytics({ days = 'all', enabled = true } = {}) {
       })
       .catch((err) => {
         if (err.name === 'AbortError') return
-        console.error(err)
         setError(err.message)
         setLoading(false)
       })
 
     return () => controller.abort()
-  }, [days, enabled])
+  }, [days, offsetDays, enabled])
 
   return { stats, loading, error }
 }

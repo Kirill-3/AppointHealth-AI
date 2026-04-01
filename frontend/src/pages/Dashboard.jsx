@@ -6,6 +6,7 @@ import ActiveConversationsPanel from '../components/ActiveConversationsPanel'
 import { useGeneralAnalytics } from '../hooks/useGeneralAnalytics'
 import { useLeadsList } from '../hooks/useLeadsList'
 import LeadsPanel from '../components/LeadsPanel'
+import KpiDelta from '../components/KpiDelta'
 
 import '../styles/Dashboard.css'
 
@@ -29,7 +30,13 @@ function Dashboard() {
     stats: todaysStats,
     loading: todaysLoading,
     error: todaysError,
-  } = useGeneralAnalytics({ days: 1, enabled: true })
+  } = useGeneralAnalytics({ days: 1, offsetDays: 0, enabled: true })
+
+  const {
+    stats: prevStats,
+    loading: prevLoading,
+    error: prevError,
+  } = useGeneralAnalytics({ days: 1, offsetDays: 1, enabled: true })
 
   const {
     leads,
@@ -37,7 +44,18 @@ function Dashboard() {
     error: leadsError,
   } = useLeadsList({ logout, enabled: true })
 
-  const topLeads = leads.slice(0, MAX_LEADS_PREVIEW)
+  const topLeads = (leads || []).slice(0, MAX_LEADS_PREVIEW)
+
+  const compareLoading = todaysLoading || prevLoading
+  const compareError = todaysError || prevError
+
+  function pctChange(current, previous) {
+    const c = Number(current)
+    const p = Number(previous)
+    if (!Number.isFinite(c) || !Number.isFinite(p)) return null
+    if (p === 0) return c === 0 ? 0 : null
+    return ((c - p) / p) * 100
+  }
 
   if (loading) return <p className="dashboard-muted">Loading...</p>
 
@@ -68,22 +86,32 @@ function Dashboard() {
           </button>
         </div>
 
-        {todaysLoading ? (
+        {compareLoading ? (
           <p className="dashboard-muted">Loading today’s analytics…</p>
-        ) : todaysError ? (
-          <p className="dashboard-error" role="alert">{todaysError}</p>
+        ) : compareError ? (
+          <p className="dashboard-error" role="alert">{compareError}</p>
         ) : !todaysStats ? (
           <p className="dashboard-muted">No analytics available.</p>
         ) : (
           <dl className="dashboard-kpis">
             <div className="dashboard-kpi-card">
               <dt className="dashboard-kpi-label">New conversations</dt>
-              <dd className="dashboard-kpi-value">{todaysStats.total_conversations}</dd>
+              <dd className="dashboard-kpi-value">
+                {todaysStats.total_conversations}
+              </dd>
+              <div className="dashboard-kpi-delta">
+                <KpiDelta value={pctChange(todaysStats.total_conversations, prevStats?.total_conversations)} />
+              </div>
             </div>
 
             <div className="dashboard-kpi-card">
               <dt className="dashboard-kpi-label">Appointments booked</dt>
-              <dd className="dashboard-kpi-value">{todaysStats.total_appointments}</dd>
+              <dd className="dashboard-kpi-value">
+                {todaysStats.total_appointments}
+              </dd>
+              <div className="dashboard-kpi-delta">
+                <KpiDelta value={pctChange(todaysStats.total_appointments, prevStats?.total_appointments)} />
+              </div>
             </div>
 
             <div className="dashboard-kpi-card">
@@ -91,11 +119,22 @@ function Dashboard() {
               <dd className="dashboard-kpi-value">
                 £{Number(todaysStats.total_revenue || 0).toFixed(2)}
               </dd>
+              <div className="dashboard-kpi-delta">
+                <KpiDelta value={pctChange(todaysStats.total_revenue, prevStats?.total_revenue)} />
+              </div>
             </div>
 
             <div className="dashboard-kpi-card">
               <dt className="dashboard-kpi-label">Conversion rate</dt>
-              <dd className="dashboard-kpi-value">{todaysStats.conversion_rate}%</dd>
+              <dd className="dashboard-kpi-value">
+                {todaysStats.conversion_rate}%
+              </dd>
+              <div className="dashboard-kpi-delta">
+                <KpiDelta
+                  value={pctChange(todaysStats.conversion_rate, prevStats?.conversion_rate)}
+                  suffix="pp"
+                />
+              </div>
               <dd className="dashboard-kpi-subvalue">
                 {todaysStats.converted_conversations} of {todaysStats.total_conversations} converted
               </dd>
