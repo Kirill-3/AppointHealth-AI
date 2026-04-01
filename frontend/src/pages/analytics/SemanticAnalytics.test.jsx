@@ -3,7 +3,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import SemanticAnalytics from './SemanticAnalytics'
 
-vi.mock('./sentiment/useSentimentAnalytics', () => ({
+vi.mock('../../hooks/useSentimentAnalytics', () => ({
   useSentimentAnalytics: vi.fn(),
 }))
 
