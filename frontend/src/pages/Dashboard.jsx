@@ -7,6 +7,8 @@ import { useGeneralAnalytics } from '../hooks/useGeneralAnalytics'
 import { useLeadsList } from '../hooks/useLeadsList'
 import LeadsPanel from '../components/LeadsPanel'
 
+import '../styles/Dashboard.css'
+
 const MAX_LEADS_PREVIEW = 5
 const MAX_ACTIVE_PREVIEW = 5
 
@@ -37,55 +39,64 @@ function Dashboard() {
 
   const topLeads = leads.slice(0, MAX_LEADS_PREVIEW)
 
-  if (loading) return <p>Loading...</p>
+  if (loading) return <p className="dashboard-muted">Loading...</p>
 
   if (error) {
     return (
-      <div>
+      <div className="dashboard-page">
         <h1>Dashboard</h1>
-        <p role="alert">{error}</p>
+        <p className="dashboard-error" role="alert">{error}</p>
       </div>
     )
   }
 
   return (
-    <div>
+    <div className="dashboard-page">
       <h1>Dashboard</h1>
 
       <section aria-labelledby="todays-summary-heading">
-        <h2 id="todays-summary-heading">Today’s summary (last 24 hours)</h2>
+        <div className="dashboard-section-header">
+          <h2 id="todays-summary-heading" className="dashboard-section-title">
+            Today’s summary (last 24 hours)
+          </h2>
+          <button
+            type="button"
+            className="dashboard-btn"
+            onClick={() => navigate('/analytics/general')}
+          >
+            View analytics
+          </button>
+        </div>
 
         {todaysLoading ? (
-          <p>Loading today’s analytics…</p>
+          <p className="dashboard-muted">Loading today’s analytics…</p>
         ) : todaysError ? (
-          <p role="alert">{todaysError}</p>
+          <p className="dashboard-error" role="alert">{todaysError}</p>
         ) : !todaysStats ? (
-          <p>No analytics available.</p>
+          <p className="dashboard-muted">No analytics available.</p>
         ) : (
-          <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-            <div style={{ border: '1px solid #000', borderRadius: 4, padding: 12 }}>
-              <dt style={{ fontWeight: 700 }}>New conversations</dt>
-              <dd style={{ margin: 0, fontSize: '1.25rem' }}>{todaysStats.total_conversations}</dd>
+          <dl className="dashboard-kpis">
+            <div className="dashboard-kpi-card">
+              <dt className="dashboard-kpi-label">New conversations</dt>
+              <dd className="dashboard-kpi-value">{todaysStats.total_conversations}</dd>
             </div>
 
-            <div style={{ border: '1px solid #000', borderRadius: 4, padding: 12 }}>
-              <dt style={{ fontWeight: 700 }}>Appointments booked</dt>
-              <dd style={{ margin: 0, fontSize: '1.25rem' }}>{todaysStats.total_appointments}</dd>
+            <div className="dashboard-kpi-card">
+              <dt className="dashboard-kpi-label">Appointments booked</dt>
+              <dd className="dashboard-kpi-value">{todaysStats.total_appointments}</dd>
             </div>
 
-            <div style={{ border: '1px solid #000', borderRadius: 4, padding: 12 }}>
-              <dt style={{ fontWeight: 700 }}>Revenue</dt>
-              <dd style={{ margin: 0, fontSize: '1.25rem' }}>
+            <div className="dashboard-kpi-card">
+              <dt className="dashboard-kpi-label">Revenue</dt>
+              <dd className="dashboard-kpi-value">
                 £{Number(todaysStats.total_revenue || 0).toFixed(2)}
               </dd>
             </div>
 
-            <div style={{ border: '1px solid #000', borderRadius: 4, padding: 12 }}>
-              <dt style={{ fontWeight: 700 }}>Conversion rate</dt>
-              <dd style={{ margin: 0, fontSize: '1.25rem' }}>
-                {todaysStats.conversion_rate}%
-              </dd>
-              <dd style={{ margin: 0, opacity: 0.8 }}>
+            <div className="dashboard-kpi-card">
+              <dt className="dashboard-kpi-label">Conversion rate</dt>
+              <dd className="dashboard-kpi-value">{todaysStats.conversion_rate}%</dd>
+              <dd className="dashboard-kpi-subvalue">
                 {todaysStats.converted_conversations} of {todaysStats.total_conversations} converted
               </dd>
             </div>
@@ -93,7 +104,7 @@ function Dashboard() {
         )}
       </section>
 
-      <hr />
+      <hr className="dashboard-divider" />
 
       <ActiveConversationsPanel
         totalCount={activeConversations.length}
@@ -104,13 +115,15 @@ function Dashboard() {
         onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
       />
 
-      <hr />
+      <hr className="dashboard-divider" />
 
       <section aria-labelledby="leads-summary-heading">
+        <h2 id="leads-summary-heading" className="dashboard-section-title"></h2>
+
         {leadsLoading ? (
-          <p>Loading leads…</p>
+          <p className="dashboard-muted">Loading leads…</p>
         ) : leadsError ? (
-          <p role="alert">{leadsError}</p>
+          <p className="dashboard-error" role="alert">{leadsError}</p>
         ) : (
           <LeadsPanel
             totalCount={leads.length}
@@ -119,12 +132,8 @@ function Dashboard() {
           />
         )}
       </section>
-      <hr />
 
-      <section aria-labelledby="future-stats-heading">
-        <h2 id="future-stats-heading">More stats</h2>
-        <p>Add additional dashboard widgets here later (e.g., follow-up rate, avg response time).</p>
-      </section>
+      <hr className="dashboard-divider" />
     </div>
   )
 }

@@ -1,3 +1,6 @@
+import '../styles/Conversations.css'
+import '../styles/Dashboard.css'
+
 function formatWhen(dt) {
   if (!dt) return 'Not set'
   const d = new Date(dt)
@@ -17,32 +20,35 @@ export default function LeadsPanel({ totalCount, items, onViewAll }) {
 
   return (
     <section aria-labelledby="leads-heading">
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-        <h2 id="leads-heading">Leads</h2>
-        <button type="button" onClick={onViewAll}>
+      <div className="dashboard-section-header">
+        <h2 id="leads-heading" className="dashboard-section-title">Leads</h2>
+        <button type="button" className="dashboard-btn" onClick={onViewAll}>
           View all
         </button>
       </div>
 
-      <p style={{ marginTop: 0 }}>
+      <p className="dashboard-muted" style={{ marginTop: 0 }}>
         Showing <strong>{shownCount}</strong> of <strong>{totalCount}</strong> new lead
         {totalCount === 1 ? '' : 's'}
       </p>
 
       {shownCount === 0 ? (
-        <p>No new leads right now.</p>
+        <p className="dashboard-muted">No new leads right now.</p>
       ) : (
         <>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+          <ul className="conversations-list conversations-list--leads">
             {items.map((lead) => (
-              <li
-                key={lead.lead_id}
-                style={{ border: '1px solid #000', borderRadius: 4, padding: 12 }}
-              >
-                <div style={{ fontWeight: 700 }}>{lead.customer_name || 'Unnamed'}</div>
-                <div style={{ opacity: 0.85 }}>{lead.qualifying_detail || 'No details'}</div>
-                <div style={{ marginTop: 6, fontSize: 14, opacity: 0.85 }}>
-                  Preferred contact: {formatWhen(lead.preferred_contact_datetime)}
+              <li key={lead.lead_id} className="conversation-card conversation-card--leads-row">
+                <div className="conversation-field conversation-field--lead-col-name">
+                  {lead.customer_name || 'Unnamed'}
+                </div>
+
+                <div className="conversation-field conversation-field--lead-col">
+                  {lead.qualifying_detail || 'No details'}
+                </div>
+
+                <div className="conversation-field conversation-field--lead-col conversation-field--lead-col-right">
+                  {formatWhen(lead.preferred_contact_datetime)}
                 </div>
               </li>
             ))}
@@ -53,18 +59,10 @@ export default function LeadsPanel({ totalCount, items, onViewAll }) {
               <button
                 type="button"
                 onClick={onViewAll}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: 0,
-                  textDecoration: 'underline',
-                  cursor: 'pointer',
-                  color: 'inherit',
-                  font: 'inherit',
-                }}
+                className="dashboard-link-btn"
                 aria-label={`View ${hiddenCount} more lead${hiddenCount === 1 ? '' : 's'}`}
               >
-                + {hiddenCount} more
+                + {hiddenCount === 1 ? 'one more' : `${hiddenCount} more`}
               </button>
             </p>
           )}
