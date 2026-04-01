@@ -215,13 +215,14 @@ function Conversations() {
       </aside>
 
       <main className="conversations-detail" aria-label="Conversation preview">
-        {!selectedConversation ? (
-          <div className="detailEmpty">
-            <div className="detailEmptyTitle">No conversation selected</div>
-            <div className="detailEmptyText">Choose a conversation from the left to see details.</div>
-          </div>
-        ) : (
-          <div className="previewCard">
+  <div className="conversations-detailInner">
+    {!selectedConversation ? (
+      <div className="detailEmpty">
+        <div className="detailEmptyTitle">No conversation selected</div>
+        <div className="detailEmptyText">Choose a conversation from the left to see details.</div>
+      </div>
+    ) : (
+      <div className="previewCard">
             <header className="previewHeader">
               <div className="previewTitleRow">
                 <div className="previewTitle">{previewName}</div>
@@ -254,6 +255,7 @@ function Conversations() {
             </header>
           </div>
         )}
+        </div>
       </main>
     </div>
   )
