@@ -13,6 +13,20 @@ import '../styles/Dashboard.css'
 const MAX_LEADS_PREVIEW = 5
 const MAX_ACTIVE_PREVIEW = 6
 
+/**
+ * Dashboard page showing:
+ * - "Today's summary" KPIs (last 24 hours) with deltas vs previous 24 hours
+ * - A preview of active conversations (limited to MAX_ACTIVE_PREVIEW)
+ * - A preview of leads (limited to MAX_LEADS_PREVIEW)
+ *
+ * Data sources:
+ * - useGeneralAnalytics({ days: 1, offsetDays: 0 }) for today's window
+ * - useGeneralAnalytics({ days: 1, offsetDays: 1 }) for the previous window
+ * - useConversationsOverview() for active conversation preview and star toggling
+ * - useLeadsList() for leads preview
+ *
+ * @returns {import('react').JSX.Element}
+ */
 function Dashboard() {
   const navigate = useNavigate()
   const { logout } = useAuth()
@@ -49,6 +63,18 @@ function Dashboard() {
   const compareLoading = todaysLoading || prevLoading
   const compareError = todaysError || prevError
 
+  /**
+   * Calculates percentage change between two numeric values.
+   *
+   * Rules:
+   * - Returns `null` when values are not finite numbers.
+   * - Returns `0` when both current and previous are 0.
+   * - Returns `null` when previous is 0 and current is non-zero (avoids infinity).
+   *
+   * @param {number|string|null|undefined} current - Current period value.
+   * @param {number|string|null|undefined} previous - Previous period value.
+   * @returns {number|null} Percentage change (e.g. 12.5 for +12.5%), or null when not meaningful.
+   */
   function pctChange(current, previous) {
     const c = Number(current)
     const p = Number(previous)
@@ -100,7 +126,12 @@ function Dashboard() {
                 {todaysStats.total_conversations}
               </dd>
               <div className="dashboard-kpi-delta">
-                <KpiDelta value={pctChange(todaysStats.total_conversations, prevStats?.total_conversations)} />
+                <KpiDelta
+                  value={pctChange(
+                    todaysStats.total_conversations,
+                    prevStats?.total_conversations,
+                  )}
+                />
               </div>
             </div>
 
@@ -110,7 +141,12 @@ function Dashboard() {
                 {todaysStats.total_appointments}
               </dd>
               <div className="dashboard-kpi-delta">
-                <KpiDelta value={pctChange(todaysStats.total_appointments, prevStats?.total_appointments)} />
+                <KpiDelta
+                  value={pctChange(
+                    todaysStats.total_appointments,
+                    prevStats?.total_appointments,
+                  )}
+                />
               </div>
             </div>
 
@@ -120,7 +156,12 @@ function Dashboard() {
                 £{Number(todaysStats.total_revenue || 0).toFixed(2)}
               </dd>
               <div className="dashboard-kpi-delta">
-                <KpiDelta value={pctChange(todaysStats.total_revenue, prevStats?.total_revenue)} />
+                <KpiDelta
+                  value={pctChange(
+                    todaysStats.total_revenue,
+                    prevStats?.total_revenue,
+                  )}
+                />
               </div>
             </div>
 
@@ -131,7 +172,10 @@ function Dashboard() {
               </dd>
               <div className="dashboard-kpi-delta">
                 <KpiDelta
-                  value={pctChange(todaysStats.conversion_rate, prevStats?.conversion_rate)}
+                  value={pctChange(
+                    todaysStats.conversion_rate,
+                    prevStats?.conversion_rate,
+                  )}
                   suffix="pp"
                 />
               </div>

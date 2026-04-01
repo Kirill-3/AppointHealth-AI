@@ -1,6 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchLeads } from '../api/leadsApi'
 
+/**
+ * Fetches and returns the clinic's leads list.
+ *
+ * - Automatically loads on mount (when `enabled` is true).
+ * - Sorts leads by `preferred_contact_datetime` ascending (null/invalid dates last).
+ * - If the API returns 401, calls `logout()` (if provided).
+ *
+ * @param {Object} [params]
+ * @param {() => (void|Promise<void>)} [params.logout] Callback invoked on 401 responses.
+ * @param {boolean} [params.enabled=true] When false, the hook will not fetch.
+ * @returns {{leads: Array<any>, loading: boolean, error: (string|null)}} Hook state.
+ */
 export function useLeadsList({ logout, enabled = true } = {}) {
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(Boolean(enabled))

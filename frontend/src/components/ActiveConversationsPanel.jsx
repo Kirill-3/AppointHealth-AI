@@ -1,6 +1,37 @@
 import '../styles/Conversations.css'
 import '../styles/Dashboard.css'
 
+/**
+ * @typedef {Object} ActiveConversationItem
+ * @property {string|number} conversation_id Unique conversation identifier.
+ * @property {string|null|undefined} customer_name Customer display name.
+ * @property {string|null|undefined} last_message_datetime ISO datetime of last message (preferred for "last activity").
+ * @property {string|null|undefined} start_datetime ISO datetime for conversation start (fallback when last_message_datetime missing).
+ * @property {string|null|undefined} status Conversation status (e.g. "active").
+ */
+
+/**
+ * @typedef {Object} ActiveConversationsPanelProps
+ * @property {number} [activeCount] Total active conversations count (legacy/alternate prop).
+ * @property {number} [totalCount] Total active conversations count (preferred prop).
+ * @property {ActiveConversationItem[]} items Items to render (typically top-N).
+ * @property {Set<string>} [starredSet] Set of starred conversation ids (as strings).
+ * @property {(conversationId: string) => (void|Promise<void>)} [onToggleStar] Toggle star state for a conversation.
+ * @property {() => void} onViewAll Navigate to full conversations list.
+ * @property {(conversationId: string) => void} onOpenConversation Open a specific conversation.
+ */
+
+/**
+ * Dashboard panel that previews active conversations.
+ *
+ * UI rules:
+ * - Shows a 2-column compact grid (via CSS classes) on wider screens.
+ * - Each card shows star toggle, customer name, and last message time.
+ * - Clicking the card opens the conversation; clicking the star does not.
+ *
+ * @param {ActiveConversationsPanelProps} props
+ * @returns {import('react').JSX.Element}
+ */
 export default function ActiveConversationsPanel({
   activeCount,
   totalCount,

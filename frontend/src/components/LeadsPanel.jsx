@@ -1,6 +1,20 @@
 import '../styles/Conversations.css'
 import '../styles/Dashboard.css'
 
+/**
+ * @typedef {Object} LeadItem
+ * @property {string|number} lead_id Unique lead identifier.
+ * @property {string|null|undefined} customer_name Lead/customer display name.
+ * @property {string|null|undefined} qualifying_detail Short description/details captured for the lead.
+ * @property {string|null|undefined} preferred_contact_datetime ISO datetime for preferred contact time.
+ */
+
+/**
+ * Formats an ISO datetime for display in the leads list.
+ *
+ * @param {string|null|undefined} dt ISO datetime string.
+ * @returns {string} Formatted datetime, or "Not set" when missing/invalid.
+ */
 function formatWhen(dt) {
   if (!dt) return 'Not set'
   const d = new Date(dt)
@@ -14,6 +28,22 @@ function formatWhen(dt) {
   })
 }
 
+/**
+ * @typedef {Object} LeadsPanelProps
+ * @property {number} totalCount Total number of leads available.
+ * @property {LeadItem[]} items Lead items to render (typically top-N).
+ * @property {() => void} onViewAll Navigate to the full leads list.
+ */
+
+/**
+ * Dashboard panel that previews recent/new leads.
+ *
+ * - Renders compact lead rows (name, details, preferred contact time).
+ * - Shows a "View all" action and a "+ N more" link when results are truncated.
+ *
+ * @param {LeadsPanelProps} props
+ * @returns {import('react').JSX.Element}
+ */
 export default function LeadsPanel({ totalCount, items, onViewAll }) {
   const shownCount = items.length
   const hiddenCount = Math.max(0, (totalCount || 0) - shownCount)
