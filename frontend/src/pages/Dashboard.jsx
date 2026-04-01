@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
-import { fetchConversationStars } from '../api/conversationsApi'
+import { fetchConversationStars, setConversationStar } from '../api/conversationsApi'
 
 const API_BASE = 'http://localhost:8000'
 const ACTIVE_STATUS_VALUES = new Set(['active']) // adjust if your backend uses different values
@@ -16,6 +16,32 @@ function Dashboard() {
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  const toggleStar = async (conversationId) => {
+    const id = String(conversationId)
+    const next = !starredSet.has(id)
+
+    // optimistic update
+    setStarredSet((prev) => {
+      const copy = new Set(prev)
+      if (next) copy.add(id)
+      else copy.delete(id)
+      return copy
+    })
+
+    try {
+      await setConversationStar(id, next)
+    } catch (err) {
+      console.error('Error updating star:', err)
+      // revert on failure
+      setStarredSet((prev) => {
+        const copy = new Set(prev)
+        if (next) copy.delete(id)
+        else copy.add(id)
+        return copy
+      })
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -119,10 +145,7 @@ function Dashboard() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
           <h2 id="active-conversations-heading">Active conversations</h2>
 
-          <button
-            type="button"
-            onClick={() => navigate('/conversations')}
-          >
+          <button type="button" onClick={() => navigate('/conversations')}>
             View all
           </button>
         </div>
@@ -134,32 +157,57 @@ function Dashboard() {
         {topActive.length === 0 ? (
           <p>No active conversations right now.</p>
         ) : (
-          <ul>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {topActive.map((c) => {
-              const starred = starredSet.has(String(c.conversation_id))
+              const id = String(c.conversation_id)
+              const starred = starredSet.has(id)
               const when = c.last_message_datetime || c.start_datetime
 
               return (
-                <li key={c.conversation_id}>
+                <li key={id}>
                   <button
                     type="button"
-                    onClick={() =>
-                      navigate(`/conversations/conversations/${c.conversation_id}`)
-                    }
+                    onClick={() => navigate(`/conversations/conversations/${id}`)}
                     style={{
                       display: 'flex',
                       width: '100%',
                       justifyContent: 'space-between',
+                      alignItems: 'center',
                       gap: 12,
                       padding: 8,
                       textAlign: 'left',
                     }}
                   >
-                    <span>
-                      {starred ? '★ ' : ''}
-                      {c.customer_name || 'Unnamed customer'}
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <button
+                        type="button"
+                        aria-label={starred ? 'Unflag conversation' : 'Flag conversation'}
+                        aria-pressed={starred}
+                        title={starred ? 'Unflag' : 'Flag'}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          toggleStar(id)
+                        }}
+                        style={{
+                          border: '1px solid #000',
+                          background: '#fff',
+                          borderRadius: 4,
+                          width: 32,
+                          height: 32,
+                          cursor: 'pointer',
+                          fontSize: 16,
+                          lineHeight: '30px',
+                          textAlign: 'center',
+                        }}
+                      >
+                        {starred ? '★' : '☆'}
+                      </button>
+
+                      <span>{c.customer_name || 'Unnamed customer'}</span>
                     </span>
-                    <span style={{ opacity: 0.75 }}>
+
+                    <span style={{ opacity: 0.75, whiteSpace: 'nowrap' }}>
                       {when
                         ? new Date(when).toLocaleString([], {
                             year: 'numeric',
