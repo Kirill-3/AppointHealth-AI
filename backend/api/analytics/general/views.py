@@ -44,29 +44,31 @@ def general_stats(request):
     if err:
         return err
 
-    # Parse the optional time-range filter
     days_param = request.GET.get("days", "all")
     if days_param == "all":
         date_filter = None
     else:
         try:
             date_filter = int(days_param)
+            if date_filter <= 0:
+                return JsonResponse({"error": "Days parameter must be a positive integer or 'all'."}, status=400)
         except ValueError:
             return JsonResponse({"error": "Invalid days parameter."}, status=400)
 
     try:
         conn = _get_db()
         with conn.cursor() as cur:
-            # Total unique patients linked via conversations or appointments
+            # Build date filters and params
             if date_filter:
-                appt_date = "AND a.appointment_datetime >= NOW() - INTERVAL '1 day' * %s"
-                conv_date = "AND start_datetime >= NOW() - INTERVAL '1 day' * %s"
-                msg_date  = "AND m.message_timestamp >= NOW() - INTERVAL '1 day' * %s"
+                appt_date = "AND a.appointment_datetime >= NOW() - make_interval(days => %s)"
+                conv_date = "AND start_datetime >= NOW() - make_interval(days => %s)"
+                msg_date = "AND m.message_timestamp >= NOW() - make_interval(days => %s)"
             else:
                 appt_date = ""
                 conv_date = ""
-                msg_date  = ""
+                msg_date = ""
 
+            # Total unique patients linked via conversations or appointments
             cur.execute(
                 """
                 SELECT COUNT(DISTINCT customer_id) FROM (
@@ -77,8 +79,8 @@ def general_stats(request):
                     WHERE a.clinic_id = %s {appt}
                 ) AS clinic_patients
                 """.format(
-                    conv=conv_date if date_filter else "",
-                    appt=appt_date if date_filter else "",
+                    conv=conv_date,
+                    appt=appt_date,
                 ),
                 (clinic_id, date_filter, clinic_id, date_filter) if date_filter else (clinic_id, clinic_id),
             )
@@ -100,7 +102,7 @@ def general_stats(request):
                 WHERE a.clinic_id = %s
                   AND a.appointment_status != 'cancelled'
                   {appt}
-                """.format(appt=appt_date if date_filter else ""),
+                """.format(appt=appt_date),
                 (clinic_id, date_filter) if date_filter else (clinic_id,),
             )
             total_revenue = float(cur.fetchone()[0])
@@ -112,14 +114,13 @@ def general_stats(request):
             )
             total_conversations = cur.fetchone()[0]
 
-            conv_appt = "AND c.start_datetime >= NOW() - INTERVAL '1 day' * %s" if date_filter else ""
             cur.execute(
                 """
                 SELECT COUNT(DISTINCT c.conversation_id)
                 FROM conversations c
                 JOIN appointments a ON a.conversation_id = c.conversation_id
                 WHERE c.clinic_id = %s {conv}
-                """.format(conv=conv_appt),
+                """.format(conv=("AND c.start_datetime >= NOW() - make_interval(days => %s)" if date_filter else "")),
                 (clinic_id, date_filter) if date_filter else (clinic_id,),
             )
             converted_conversations = cur.fetchone()[0]
@@ -129,7 +130,7 @@ def general_stats(request):
                 if total_conversations > 0 else 0
             )
 
-            # Appointments grouped by day of week (dow) (0=Mon … 6=Sun in Python)
+            # Appointments grouped by day of week
             cur.execute(
                 """
                 SELECT EXTRACT(DOW FROM a.appointment_datetime)::int AS dow,
@@ -138,12 +139,12 @@ def general_stats(request):
                 WHERE a.clinic_id = %s {appt}
                 GROUP BY dow
                 ORDER BY dow
-                """.format(appt=appt_date if date_filter else ""),
+                """.format(appt=appt_date),
                 (clinic_id, date_filter) if date_filter else (clinic_id,),
             )
             dow_rows = cur.fetchall()
 
-            # Messages grouped by hour of day for this clinic's conversations
+            # Messages grouped by hour of day
             cur.execute(
                 """
                 SELECT EXTRACT(HOUR FROM m.message_timestamp)::int AS hour,
@@ -153,7 +154,7 @@ def general_stats(request):
                 WHERE c.clinic_id = %s {msg}
                 GROUP BY hour
                 ORDER BY hour
-                """.format(msg=msg_date if date_filter else ""),
+                """.format(msg=msg_date),
                 (clinic_id, date_filter) if date_filter else (clinic_id,),
             )
             hour_rows = cur.fetchall()
