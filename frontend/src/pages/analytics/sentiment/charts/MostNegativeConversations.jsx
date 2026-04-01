@@ -4,7 +4,7 @@ import '../../../../styles/Analytics.css'
 import '../../../../styles/SemanticAnalytics.css'
 
 /**
- * Bar chart: conversations with the highest average sentiment.
+ * Bar chart: conversations with the lowest average sentiment.
  *
  * Expects `conversations` in the shape of:
  * [{ conversation_id: string, customer_name?: string, avg_sentiment: number, ... }, ...]
@@ -17,7 +17,7 @@ import '../../../../styles/SemanticAnalytics.css'
  * @param {{ conversations: Array<{conversation_id?: string, customer_name?: string, avg_sentiment?: number}> | null | undefined }} props
  * @returns {import('react').JSX.Element}
  */
-function MostPositiveConversations({ conversations }) {
+function MostNegativeConversations({ conversations }) {
   /**
    * Normalized, safe chart data (always numeric avg_sentiment).
    * @type {{name: string, avg_sentiment: number}[]}
@@ -29,7 +29,7 @@ function MostPositiveConversations({ conversations }) {
 
   return (
     <div className="analytics-card">
-      <h2 className="analytics-card-title">Most positive conversations</h2>
+      <h2 className="analytics-card-title">Most negative conversations</h2>
 
       <div className="analytics-chart">
         <ResponsiveContainer>
@@ -46,7 +46,7 @@ function MostPositiveConversations({ conversations }) {
               labelFormatter={() => ''}
             />
 
-            <Bar dataKey="avg_sentiment" fill={SENTIMENT_COLORS.positive} />
+            <Bar dataKey="avg_sentiment" fill={SENTIMENT_COLORS.negative} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -54,4 +54,4 @@ function MostPositiveConversations({ conversations }) {
   )
 }
 
-export default MostPositiveConversations
+export default MostNegativeConversations
