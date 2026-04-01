@@ -40,15 +40,16 @@ export function useConversationsOverview({ logout, topN = 6 } = {}) {
     return arr
   }, [conversations, starredSet])
 
-  const topActive = useMemo(() => activeConversations.slice(0, topN), [activeConversations, topN])
+  const topActive = useMemo(() => {
+    return activeConversations.slice(0, topN)
+  }, [activeConversations, topN])
 
   return {
     loading,
     error,
-    conversations,
     starredSet,
     toggleStar,
-    activeConversations,
-    topActive,
+    activeConversations, 
+    topActive, 
   }
 }

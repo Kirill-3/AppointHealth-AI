@@ -4,6 +4,11 @@ import { useAuth } from '../context/AuthContext'
 import { useConversationsOverview } from '../hooks/useConversationsOverview'
 import ActiveConversationsPanel from '../components/ActiveConversationsPanel'
 import { useGeneralAnalytics } from '../hooks/useGeneralAnalytics'
+import { useLeadsList } from '../hooks/useLeadsList'
+import LeadsPanel from '../components/LeadsPanel'
+
+const MAX_LEADS_PREVIEW = 5
+const MAX_ACTIVE_PREVIEW = 5
 
 function Dashboard() {
   const navigate = useNavigate()
@@ -16,13 +21,21 @@ function Dashboard() {
     toggleStar,
     activeConversations,
     topActive,
-  } = useConversationsOverview({ logout, topN: 6 })
+  } = useConversationsOverview({ logout, topN: MAX_ACTIVE_PREVIEW })
 
   const {
     stats: todaysStats,
     loading: todaysLoading,
     error: todaysError,
   } = useGeneralAnalytics({ days: 1, enabled: true })
+
+  const {
+    leads,
+    loading: leadsLoading,
+    error: leadsError,
+  } = useLeadsList({ logout, enabled: true })
+
+  const topLeads = leads.slice(0, MAX_LEADS_PREVIEW)
 
   if (loading) return <p>Loading...</p>
 
@@ -83,7 +96,7 @@ function Dashboard() {
       <hr />
 
       <ActiveConversationsPanel
-        activeCount={activeConversations.length}
+        totalCount={activeConversations.length}
         items={topActive}
         starredSet={starredSet}
         onToggleStar={toggleStar}
@@ -91,6 +104,21 @@ function Dashboard() {
         onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
       />
 
+      <hr />
+
+      <section aria-labelledby="leads-summary-heading">
+        {leadsLoading ? (
+          <p>Loading leads…</p>
+        ) : leadsError ? (
+          <p role="alert">{leadsError}</p>
+        ) : (
+          <LeadsPanel
+            totalCount={leads.length}
+            items={topLeads}
+            onViewAll={() => navigate('/conversations/leads')}
+          />
+        )}
+      </section>
       <hr />
 
       <section aria-labelledby="future-stats-heading">

@@ -1,0 +1,51 @@
+import { useEffect, useMemo, useState } from 'react'
+import { fetchLeads } from '../api/leadsApi'
+
+export function useLeadsList({ logout, enabled = true } = {}) {
+  const [leads, setLeads] = useState([])
+  const [loading, setLoading] = useState(Boolean(enabled))
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    if (!enabled) return
+
+    let cancelled = false
+
+    async function load() {
+      setLoading(true)
+      setError(null)
+
+      try {
+        const data = await fetchLeads()
+        if (cancelled) return
+        setLeads(Array.isArray(data) ? data : [])
+      } catch (err) {
+        if (cancelled) return
+        if (err?.status === 401) {
+          await logout?.()
+          return
+        }
+        setError(err?.message || 'Unable to load leads.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [logout, enabled])
+
+  const sortedLeads = useMemo(() => {
+    const arr = [...leads]
+    arr.sort((a, b) => {
+      const aT = a.preferred_contact_datetime ? new Date(a.preferred_contact_datetime).getTime() : Infinity
+      const bT = b.preferred_contact_datetime ? new Date(b.preferred_contact_datetime).getTime() : Infinity
+      return aT - bT
+    })
+    return arr
+  }, [leads])
+
+  return { leads: sortedLeads, loading, error }
+}
