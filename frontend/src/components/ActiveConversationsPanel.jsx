@@ -52,7 +52,7 @@ export default function ActiveConversationsPanel({
         Showing <strong>{shownCount}</strong> of <strong>{count}</strong> active
       </p>
 
-      <ul className="conversations-list conversations-list--compact">
+      <ul className="conversations-list conversations-list--compact conversations-list--two-col">
         {items.map((conv) => {
           const id = conv.conversation_id
           const isStarred = starredSet?.has(String(id))

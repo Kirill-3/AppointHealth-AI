@@ -215,3 +215,19 @@
 .dashboard-delta--down {
   color: #991b1b;
 }
+
+.conversations-list--two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.conversations-list--two-col > .conversation-card {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .conversations-list--two-col {
+    grid-template-columns: 1fr;
+  }
+}

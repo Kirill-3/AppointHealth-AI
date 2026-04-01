@@ -11,7 +11,7 @@ import KpiDelta from '../components/KpiDelta'
 import '../styles/Dashboard.css'
 
 const MAX_LEADS_PREVIEW = 5
-const MAX_ACTIVE_PREVIEW = 5
+const MAX_ACTIVE_PREVIEW = 6
 
 function Dashboard() {
   const navigate = useNavigate()
