@@ -418,3 +418,39 @@ isPreviewCollapsed .conversations-detail {
   font-weight: 600;
   margin-right: 0.25rem;
 }
+
+.conversations-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 1.5rem 0;
+  color: #000;
+  border-bottom: 2px solid #000;
+  padding-bottom: 0.5rem;
+  width: 100%;
+}
+
+.sort-button {
+  border: 1px solid #000;
+  background: #000;
+  color: #fff;
+  border-radius: 10px; /* rounded rectangle */
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+}
+
+.sort-button:hover {
+  background: #fff;
+  color: #000;
+}
+
+.sort-button:active {
+  transform: translateY(1px);
+}
+
+.sort-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #000;
+}
