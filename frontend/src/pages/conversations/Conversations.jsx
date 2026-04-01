@@ -1,21 +1,18 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router'
 import '../../styles/Conversations.css'
 import { sortConversations } from '../../utils/conversationSort'
 
-import {
-  fetchConversationStars,
-  setConversationStar,
-} from '../../api/conversationsApi'
-
-const API_BASE = 'http://localhost:8000'
+import { useConversationsList } from '../../hooks/useConversationsList'
+import { useConversationStars } from '../../hooks/useConversationStars'
 
 function Conversations() {
   const { logout } = useAuth()
-  const [conversations, setConversations] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const navigate = useNavigate()
+
+  const { conversations, loading, error } = useConversationsList({ logout })
+  const { starredSet, isStarred, toggleStar } = useConversationStars()
 
   const [sortBy, setSortBy] = useState('name')
   const [nameSortDir, setNameSortDir] = useState('asc')
@@ -24,95 +21,6 @@ function Conversations() {
   const [followUpSortDir, setFollowUpSortDir] = useState('asc')
   const [statusSortDir, setStatusSortDir] = useState('asc')
   const [starsSortDir, setStarsSortDir] = useState('desc')
-
-  const [starredSet, setStarredSet] = useState(() => new Set())
-  const navigate = useNavigate()
-
-  const isStarred = (conversationId) => starredSet.has(String(conversationId))
-
-  const toggleStar = async (conversationId) => {
-    const id = String(conversationId)
-    const next = !starredSet.has(id)
-
-    setStarredSet((prev) => {
-      const copy = new Set(prev)
-      if (next) copy.add(id)
-      else copy.delete(id)
-      return copy
-    })
-
-    try {
-      await setConversationStar(id, next)
-    } catch (err) {
-      console.error('Error updating star:', err)
-      setStarredSet((prev) => {
-        const copy = new Set(prev)
-        if (next) copy.delete(id)
-        else copy.add(id)
-        return copy
-      })
-    }
-  }
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function load() {
-      setError(null)
-      try {
-        const res = await fetch(`${API_BASE}/api/conversations/`, {
-          credentials: 'include',
-        })
-
-        if (res.status === 401) {
-          await logout()
-          return
-        }
-
-        const data = await res.json().catch(() => ({}))
-
-        if (cancelled) return
-
-        if (!res.ok) {
-          setError(
-            typeof data.error === 'string'
-              ? data.error
-              : 'Unable to load conversations.',
-          )
-          setLoading(false)
-          return
-        }
-
-        const list = Array.isArray(data) ? data : []
-        setConversations(list)
-
-        try {
-          const starsData = await fetchConversationStars()
-          if (cancelled) return
-          const ids = Array.isArray(starsData?.starred_ids)
-            ? starsData.starred_ids
-            : []
-          setStarredSet(new Set(ids.map((x) => String(x))))
-        } catch (starsErr) {
-          console.error('Error fetching conversation stars:', starsErr)
-          if (!cancelled) setStarredSet(new Set())
-        }
-
-        if (!cancelled) setLoading(false)
-      } catch (err) {
-        if (!cancelled) {
-          console.error('Error fetching conversations:', err)
-          setError('Unable to connect to the server.')
-          setLoading(false)
-        }
-      }
-    }
-
-    load()
-    return () => {
-      cancelled = true
-    }
-  }, [logout])
 
   const sortedConversations = useMemo(() => {
     if (sortBy === 'stars') {
