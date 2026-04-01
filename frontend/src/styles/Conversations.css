@@ -378,3 +378,43 @@ isPreviewCollapsed .conversations-detail {
 .previewSnippetEmpty {
   color: #666;
 }
+
+.conversations-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.conversation-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 4px;
+  box-sizing: border-box;
+  transition: background 0.15s ease;
+  cursor: pointer;
+  gap: 1.5rem;
+}
+
+.conversation-card:hover {
+  background: #f0f0f0;
+}
+
+.conversation-field {
+  font-size: 0.85rem;
+  color: #000;
+  white-space: nowrap;
+  padding: 0 0.25rem;
+}
+
+.conversation-field strong {
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
