@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router'
 import '../../styles/Conversations.css'
@@ -6,6 +6,10 @@ import { sortConversations } from '../../utils/conversationSort'
 
 import { useConversationsList } from '../../hooks/useConversationsList'
 import { useConversationStars } from '../../hooks/useConversationStars'
+
+function clamp(n, min, max) {
+  return Math.max(min, Math.min(max, n))
+}
 
 function Conversations() {
   const { logout } = useAuth()
@@ -24,6 +28,24 @@ function Conversations() {
 
   const [selectedId, setSelectedId] = useState(null)
 
+  const containerRef = useRef(null)
+  const draggingRef = useRef(false)
+
+  const DEFAULT_LIST_WIDTH = 380
+  const MIN_LIST_WIDTH = 280
+  const MAX_LIST_WIDTH = 720
+
+  const [listWidth, setListWidth] = useState(() => {
+    const saved = Number(localStorage.getItem('conversations:listWidth'))
+    return Number.isFinite(saved) && saved > 0 ? saved : DEFAULT_LIST_WIDTH
+  })
+
+  useEffect(() => {
+    localStorage.setItem('conversations:listWidth', String(listWidth))
+  }, [listWidth])
+
+  const isPreviewCollapsed = listWidth >= MAX_LIST_WIDTH
+
   const sortedConversations = useMemo(() => {
     if (sortBy === 'stars') {
       const dir = starsSortDir === 'desc' ? 1 : -1
@@ -31,9 +53,7 @@ function Conversations() {
       arr.sort((a, b) => {
         const aStar = starredSet.has(String(a.conversation_id)) ? 1 : 0
         const bStar = starredSet.has(String(b.conversation_id)) ? 1 : 0
-
         if (aStar !== bStar) return (bStar - aStar) * dir
-
         const aName = (a.customer_name || '').toLowerCase()
         const bName = (b.customer_name || '').toLowerCase()
         return aName.localeCompare(bName)
@@ -95,6 +115,46 @@ function Conversations() {
     navigate(`/conversations/conversations/${selectedConversation.conversation_id}`)
   }
 
+  const startDrag = (clientX) => {
+    draggingRef.current = true
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize'
+  }
+
+  const endDrag = () => {
+    draggingRef.current = false
+    document.body.style.userSelect = ''
+    document.body.style.cursor = ''
+  }
+
+  useEffect(() => {
+    const onMove = (e) => {
+      if (!draggingRef.current) return
+      const el = containerRef.current
+      if (!el) return
+
+      const rect = el.getBoundingClientRect()
+      const x = e.touches ? e.touches[0].clientX : e.clientX
+      const desired = x - rect.left
+
+      setListWidth(clamp(Math.round(desired), MIN_LIST_WIDTH, MAX_LIST_WIDTH))
+    }
+
+    const onUp = () => endDrag()
+
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+    window.addEventListener('touchmove', onMove, { passive: false })
+    window.addEventListener('touchend', onUp)
+
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      window.removeEventListener('touchmove', onMove)
+      window.removeEventListener('touchend', onUp)
+    }
+  }, [])
+
   if (loading) return <p>Loading...</p>
 
   if (error) {
@@ -119,7 +179,13 @@ function Conversations() {
     : null
 
   return (
-    <div className="conversations-page conversations-shell">
+    <div
+      ref={containerRef}
+      className={`conversations-page conversations-shell ${
+        isPreviewCollapsed ? 'isPreviewCollapsed' : ''
+      }`}
+      style={{ gridTemplateColumns: `${listWidth}px 10px 1fr` }}
+    >
       <aside className="conversations-sidebar" aria-label="Conversation list">
         <header className="conversations-sidebarHeader">
           <h1 className="conversations-title">Conversations</h1>
@@ -214,47 +280,72 @@ function Conversations() {
         </ul>
       </aside>
 
-      <main className="conversations-detail" aria-label="Conversation preview">
-  <div className="conversations-detailInner">
-    {!selectedConversation ? (
-      <div className="detailEmpty">
-        <div className="detailEmptyTitle">No conversation selected</div>
-        <div className="detailEmptyText">Choose a conversation from the left to see details.</div>
-      </div>
-    ) : (
-      <div className="previewCard">
-            <header className="previewHeader">
-              <div className="previewTitleRow">
-                <div className="previewTitle">{previewName}</div>
-                <span className={`statusPill ${previewStatus}`}>{previewStatus}</span>
-              </div>
+      <div
+        className="conversations-splitter"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize preview panel"
+        tabIndex={0}
+        onMouseDown={(e) => startDrag(e.clientX)}
+        onTouchStart={(e) => {
+          startDrag(e.touches[0].clientX)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') setListWidth((w) => clamp(w - 24, MIN_LIST_WIDTH, MAX_LIST_WIDTH))
+          if (e.key === 'ArrowRight') setListWidth((w) => clamp(w + 24, MIN_LIST_WIDTH, MAX_LIST_WIDTH))
+          if (e.key === 'Home') setListWidth(MIN_LIST_WIDTH)
+          if (e.key === 'End') setListWidth(MAX_LIST_WIDTH)
+        }}
+        onDoubleClick={() => {
+          setListWidth((w) => (w >= MAX_LIST_WIDTH ? DEFAULT_LIST_WIDTH : MAX_LIST_WIDTH))
+        }}
+      />
 
-              <div className="previewMeta">
-                {previewLastMessageAt ? (
-                  <div>
-                    <strong>Last message:</strong> {previewLastMessageAt}
-                  </div>
-                ) : null}
-
-                {previewStartedAt ? (
-                  <div>
-                    <strong>Started:</strong> {previewStartedAt}
-                  </div>
-                ) : null}
-
-                <div className="previewSnippet" aria-label="Last message snippet">
-                  {previewSnippet ? previewSnippet : <span className="previewSnippetEmpty">No messages yet.</span>}
+      <main className="conversations-detail" aria-label="Conversation preview" aria-hidden={isPreviewCollapsed}>
+        <div className="conversations-detailInner">
+          {!selectedConversation ? (
+            <div className="detailEmpty">
+              <div className="detailEmptyTitle">No conversation selected</div>
+              <div className="detailEmptyText">Choose a conversation from the left to see details.</div>
+            </div>
+          ) : (
+            <div className="previewCard">
+              <header className="previewHeader">
+                <div className="previewTitleRow">
+                  <div className="previewTitle">{previewName}</div>
+                  <span className={`statusPill ${previewStatus}`}>{previewStatus}</span>
                 </div>
-              </div>
 
-              <div className="previewActions">
-                <button type="button" className="open-button" onClick={openSelected}>
-                  Open conversation
-                </button>
-              </div>
-            </header>
-          </div>
-        )}
+                <div className="previewMeta">
+                  {previewLastMessageAt ? (
+                    <div>
+                      <strong>Last message:</strong> {previewLastMessageAt}
+                    </div>
+                  ) : null}
+
+                  {previewStartedAt ? (
+                    <div>
+                      <strong>Started:</strong> {previewStartedAt}
+                    </div>
+                  ) : null}
+
+                  <div className="previewSnippet" aria-label="Last message snippet">
+                    {previewSnippet ? (
+                      previewSnippet
+                    ) : (
+                      <span className="previewSnippetEmpty">No messages yet.</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="previewActions">
+                  <button type="button" className="open-button" onClick={openSelected}>
+                    Open conversation
+                  </button>
+                </div>
+              </header>
+            </div>
+          )}
         </div>
       </main>
     </div>
