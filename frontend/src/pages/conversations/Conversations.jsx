@@ -32,7 +32,7 @@ function Conversations() {
   const draggingRef = useRef(false)
 
   const DEFAULT_LIST_WIDTH = 380
-  const MIN_LIST_WIDTH = 280
+  const MIN_LIST_WIDTH = 320
   const MAX_LIST_WIDTH = 720
 
   const [listWidth, setListWidth] = useState(() => {
