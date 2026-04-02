@@ -13,15 +13,24 @@ from ..serializers import (
 )
 from .queries import require_clinic_staff
 
+from django.db.models import OuterRef, Subquery
 
 @api_view(['GET'])
 def get_conversations(request):
     _, clinic_id, err = require_clinic_staff(request)
     if err:
         return err
+
+    last_message_text_sq = Subquery(
+        Message.objects.filter(conversation=OuterRef('pk'))
+        .order_by('-message_timestamp')
+        .values('message_text')[:1]
+    )
+
     conversations = (
         Conversation.objects.select_related('customer')
         .filter(clinic_id=clinic_id)
+        .annotate(last_message_snippet=last_message_text_sq)
         .order_by('-last_message_datetime')
     )
     serializer = ConversationSerializer(conversations, many=True)
