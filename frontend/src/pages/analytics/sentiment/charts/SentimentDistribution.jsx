@@ -1,5 +1,5 @@
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts'
-import { SENTIMENT_COLORS, toDistributionData } from '../sentimentUtils'
+import { SENTIMENT_COLORS, toDistributionData } from '../../../../utils/sentimentUtils'
 import '../../../../styles/Analytics.css'
 
 /**

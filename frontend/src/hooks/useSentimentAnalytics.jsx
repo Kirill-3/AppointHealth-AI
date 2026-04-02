@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { API_BASE } from './sentimentUtils'
+import { API_BASE } from '../utils/sentimentUtils'
 
 /**
  * @typedef {Object} SemanticAnalyticsMeta

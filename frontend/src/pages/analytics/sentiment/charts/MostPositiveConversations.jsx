@@ -1,5 +1,5 @@
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
-import { SENTIMENT_COLORS, formatSentiment } from '../sentimentUtils'
+import { SENTIMENT_COLORS, formatSentiment } from '../../../../utils/sentimentUtils'
 import '../../../../styles/Analytics.css'
 import '../../../../styles/SemanticAnalytics.css'
 
