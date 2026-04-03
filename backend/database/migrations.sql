@@ -1,4 +1,3 @@
--- Active: 1774192388515@@127.0.0.1@5432@appointment_booker
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public;
 
@@ -106,9 +105,9 @@ CREATE TABLE appointments (
     reminder_sent BOOLEAN DEFAULT FALSE,
     appointment_status appointment_status_types NOT NULL,
     notes TEXT,
-    conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE SET NULL
+    conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE SET NULL,
+    pushed_to_calendar BOOLEAN DEFAULT FALSE
 );
-
 CREATE TABLE messages (
     message_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE CASCADE,

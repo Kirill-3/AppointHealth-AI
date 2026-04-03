@@ -1,8 +1,9 @@
 import os
+import time
+import datetime
 from dotenv import load_dotenv
 import psycopg2
-import datetime
-from google_calendar import create_event
+from google_calendar import create_event 
 
 load_dotenv()
 
@@ -16,7 +17,6 @@ conn = psycopg2.connect(
 
 def fetch_appointments():
     cursor = conn.cursor()
-
     query = """
     SELECT 
         a.appointment_id,
@@ -36,9 +36,8 @@ def fetch_appointments():
     JOIN appointment_types at ON a.appointment_type_id = at.appointment_type_id
     LEFT JOIN staff s ON a.staff_id = s.staff_id
     LEFT JOIN clinic_details cd ON a.clinic_id = cd.clinic_id
-    WHERE a.appointment_status = 'going ahead'
+    WHERE a.appointment_status = 'going ahead' AND a.pushed_to_calendar = FALSE
     """
-
     cursor.execute(query)
     return cursor.fetchall()
 
@@ -61,7 +60,6 @@ def build_event(row):
 
     duration = appointment_length.total_seconds() / 60
     end_time = appointment_datetime + datetime.timedelta(minutes=duration)
-
     location = f"{street}, {city}, {postcode}, {country}"
 
     return {
@@ -80,21 +78,38 @@ Notes: {notes}
             "dateTime": end_time.isoformat(),
             "timeZone": "UTC"
         },
-        "attendees": (
-            [{"email": customer_email}] if customer_email else []
-        ),
+        "attendees": [{"email": customer_email}] if customer_email else []
     }
+
+
+def mark_as_pushed(appointment_id):
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE appointments SET pushed_to_calendar = TRUE WHERE appointment_id = %s",
+        (appointment_id,)
+    )
+    conn.commit()
 
 
 def push_all_appointments():
     rows = fetch_appointments()
-
-    print(f"Found {len(rows)} appointments")
+    print(f"[{datetime.datetime.now()}] Found {len(rows)} new appointment(s) to push.")
 
     for row in rows:
         event_data = build_event(row)
-        create_event(event_data)
+        try:
+            create_event(event_data)
+            mark_as_pushed(row[0])
+            print(f"[{datetime.datetime.now()}] Pushed appointment {row[0]} to Google Calendar")
+        except Exception as e:
+            print(f"[{datetime.datetime.now()}] Failed to push appointment {row[0]}: {e}")
 
 
 if __name__ == "__main__":
-    push_all_appointments()
+    print("Starting automatic appointment sync... Press Ctrl+C to stop.")
+    try:
+        while True:
+            push_all_appointments()
+            time.sleep(60) 
+    except KeyboardInterrupt:
+        print("Stopped appointment sync.")
