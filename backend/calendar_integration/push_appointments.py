@@ -3,7 +3,7 @@ import time
 import datetime
 from dotenv import load_dotenv
 import psycopg2
-from google_calendar import create_event 
+from .google_calendar import create_event 
 
 load_dotenv()
 
