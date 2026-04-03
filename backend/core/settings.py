@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'api',
     'clinic_info',
     'leads',
+    'calendar_integration',
 ]
 
 MIDDLEWARE = [
