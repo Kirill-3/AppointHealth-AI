@@ -64,54 +64,70 @@ INSERT INTO appointment_types (appointment_type_id, service_name, appointment_le
     ('d0000000-0000-0000-0000-000000000002', 'Follow Up Treatment',  '20 minutes',  60.00,  50.00);
 
 
-INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outlook_calendar_link, password_hash) VALUES
+INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, google_calendar_link, password_hash) VALUES
     -- Cardiff Central Clinic
     ('e0000000-0000-0000-0000-000000000001', 'Dr. Helen Davies',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003',
         'helen.davies@cardiffclinic.com',
-        NULL, '$2b$12$dummyhashforHelenDavies000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforHelenDavies000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000002', 'Rachel Thomas',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
         'rachel.thomas@cardiffclinic.com',
-        NULL, '$2b$12$fXWSadFnlPuqkoStLS7T.OEqjRVt66FWc0.eGdxWBDcxszVl7kPUK'), -- Cardiffclinic123
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$fXWSadFnlPuqkoStLS7T.OEqjRVt66FWc0.eGdxWBDcxszVl7kPUK'),
+
     ('e0000000-0000-0000-0000-000000000003', 'Dr. James Morgan',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003',
         'james.morgan@cardiffclinic.com',
-        'https://outlook.office365.com/owa/calendar/james.morgan@cardiffclinic.com/calendar.ics',
+        'https://calendar.google.com/calendar/u/0/r',
         '$2b$12$dummyhashforJamesMorgan000000000000000000000000000000000'),
+
     -- Swansea Bay Clinic
     ('e0000000-0000-0000-0000-000000000004', 'Dr. Sian Evans',
         'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003',
         'sian.evans@swanseaclinic.com',
-        NULL, '$2b$12$dummyhashforSianEvans0000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforSianEvans0000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000005', 'Mark Williams',
         'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001',
         'mark.williams@swanseaclinic.com',
-        NULL, '$2b$12$dummyhashforMarkWilliams00000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforMarkWilliams00000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000006', 'Dr. Owen Phillips',
         'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003',
         'owen.phillips@swanseaclinic.com',
-        'https://outlook.office365.com/owa/calendar/owen.phillips@swanseaclinic.com/calendar.ics',
+        'https://calendar.google.com/calendar/u/0/r',
         '$2b$12$dummyhashforOwenPhillips00000000000000000000000000000000'),
+
     -- Newport Health Clinic
     ('e0000000-0000-0000-0000-000000000007', 'Dr. Cerys Jones',
         'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003',
         'cerys.jones@newportclinic.com',
-        NULL, '$2b$12$dummyhashforCerysJones000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforCerysJones000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000008', 'Lisa Bennett',
         'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001',
         'lisa.bennett@newportclinic.com',
-        NULL, '$2b$12$dummyhashforLisaBennett000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforLisaBennett000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000009', 'Dr. Rhys Carter',
         'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003',
         'rhys.carter@newportclinic.com',
-        'https://outlook.office365.com/owa/calendar/rhys.carter@newportclinic.com/calendar.ics',
-        '$2b$12$dummyhashforRhysCarter000000000000000000000000000000000'),  
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforRhysCarter000000000000000000000000000000000'),
+
     -- Admin (Lunax Digital)
     ('e0000000-0000-0000-0000-000000000010', 'Lunax Digital',
         NULL, 'a0000000-0000-0000-0000-000000000002',
         'lunax.digital@email.com',
-        NULL, '$2b$12$ZGRca8ctp7Rk7w2LlLScT.3P5kGJ6v.04u.IoMZxGCgAveay.t1PK');
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$ZGRca8ctp7Rk7w2LlLScT.3P5kGJ6v.04u.IoMZxGCgAveay.t1PK');
 
 
 INSERT INTO customers (customer_id, customer_name, phone_number, customer_email, address, priority, contact_platform_id, lead_converted, do_not_contact, last_contacted, chased_up) VALUES
@@ -261,14 +277,18 @@ INSERT INTO conversations (conversation_id, customer_id, lead_id, contact_platfo
     );
 
 
-INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id, appointment_datetime, reminder_sent, appointment_status, notes, conversation_id) VALUES
+INSERT INTO appointments (
+    customer_id, clinic_id, appointment_type_id, staff_id, appointment_datetime, 
+    reminder_sent, appointment_status, notes, conversation_id, pushed_to_calendar
+) VALUES
     (   -- James: Cardiff, Wednesday (future)
         'f0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
         'd0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000003',
         NOW() + INTERVAL '4 days',
         FALSE, 'going ahead',
         'Patient mentioned lower back pain. First visit to clinic.',
-        'b1000000-0000-0000-0000-000000000001'
+        'b1000000-0000-0000-0000-000000000001',
+        FALSE
     ),
     (   -- David: Cardiff, Monday (past, completed)
         'f0000000-0000-0000-0000-000000000005', 'c0000000-0000-0000-0000-000000000001',
@@ -276,7 +296,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) + INTERVAL '0 days' + INTERVAL '10 hours'),
         TRUE, 'completed',
         'Full assessment completed. Recommended follow up in 2 weeks.',
-        'b1000000-0000-0000-0000-000000000005'
+        'b1000000-0000-0000-0000-000000000005',
+        FALSE
     ),
     (   -- Megan: Cardiff, Tuesday (past, completed)
         'f0000000-0000-0000-0000-000000000006', 'c0000000-0000-0000-0000-000000000001',
@@ -284,7 +305,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) + INTERVAL '1 day' + INTERVAL '14 hours'),
         TRUE, 'completed',
         'Follow up treatment. Patient reports improvement.',
-        'b1000000-0000-0000-0000-000000000006'
+        'b1000000-0000-0000-0000-000000000006',
+        FALSE
     ),
     (   -- Ryan: Cardiff, Tuesday (past, completed)
         'f0000000-0000-0000-0000-000000000007', 'c0000000-0000-0000-0000-000000000001',
@@ -292,7 +314,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) + INTERVAL '1 day' + INTERVAL '11 hours'),
         TRUE, 'completed',
         'New patient. Shoulder pain from sports injury.',
-        'b1000000-0000-0000-0000-000000000007'
+        'b1000000-0000-0000-0000-000000000007',
+        FALSE
     ),
     (   -- Hannah: Cardiff, Wednesday (past, completed)
         'f0000000-0000-0000-0000-000000000008', 'c0000000-0000-0000-0000-000000000001',
@@ -300,7 +323,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) - INTERVAL '4 days' + INTERVAL '9 hours'),
         TRUE, 'completed',
         'Initial consultation. Chronic headaches, referred for follow up.',
-        'b1000000-0000-0000-0000-000000000008'
+        'b1000000-0000-0000-0000-000000000008',
+        FALSE
     ),
     (   -- Chloe: Cardiff, Thursday (past, completed)
         'f0000000-0000-0000-0000-000000000010', 'c0000000-0000-0000-0000-000000000001',
@@ -308,7 +332,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) - INTERVAL '3 days' + INTERVAL '15 hours'),
         TRUE, 'completed',
         'Follow up. Responding well to treatment plan.',
-        'b1000000-0000-0000-0000-000000000010'
+        'b1000000-0000-0000-0000-000000000010',
+        FALSE
     ),
     (   -- Ethan: Cardiff, Friday (past, completed)
         'f0000000-0000-0000-0000-000000000013', 'c0000000-0000-0000-0000-000000000001',
@@ -316,7 +341,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) - INTERVAL '2 days' + INTERVAL '10 hours'),
         TRUE, 'completed',
         'Initial consultation for hip pain. Long-standing issue.',
-        'b1000000-0000-0000-0000-000000000013'
+        'b1000000-0000-0000-0000-000000000013',
+        FALSE
     ),
     (   -- Amelia: Cardiff, Friday (future, going ahead)
         'f0000000-0000-0000-0000-000000000016', 'c0000000-0000-0000-0000-000000000001',
@@ -324,7 +350,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) + INTERVAL '4 days' + INTERVAL '11 hours'),
         FALSE, 'going ahead',
         'New patient referral. Lower back and sciatica.',
-        'b1000000-0000-0000-0000-000000000016'
+        'b1000000-0000-0000-0000-000000000016',
+        FALSE
     ),
     (   -- David: Cardiff, Saturday follow up (past, completed)
         'f0000000-0000-0000-0000-000000000005', 'c0000000-0000-0000-0000-000000000001',
@@ -332,7 +359,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) - INTERVAL '1 day' + INTERVAL '10 hours'),
         TRUE, 'completed',
         'Follow up from Monday consultation. Good progress.',
-        NULL
+        NULL,
+        FALSE
     ),
     (   -- Emily: Cardiff, cancelled
         'f0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001',
@@ -340,7 +368,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) + INTERVAL '2 days' + INTERVAL '14 hours'),
         FALSE, 'cancelled',
         'Patient cancelled due to scheduling conflict.',
-        'b1000000-0000-0000-0000-000000000002'
+        'b1000000-0000-0000-0000-000000000002',
+        FALSE
     ),
     (   -- Oliver: Swansea, Thursday (past, completed)
         'f0000000-0000-0000-0000-000000000011', 'c0000000-0000-0000-0000-000000000002',
@@ -348,7 +377,8 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) - INTERVAL '3 days' + INTERVAL '11 hours'),
         TRUE, 'completed',
         'Initial assessment. Referred from GP for chronic back pain.',
-        'b1000000-0000-0000-0000-000000000011'
+        'b1000000-0000-0000-0000-000000000011',
+        FALSE
     ),
     (   -- Isla: Newport, Wednesday (past, completed)
         'f0000000-0000-0000-0000-000000000014', 'c0000000-0000-0000-0000-000000000003',
@@ -356,9 +386,9 @@ INSERT INTO appointments (customer_id, clinic_id, appointment_type_id, staff_id,
         (DATE_TRUNC('week', NOW()) - INTERVAL '4 days' + INTERVAL '13 hours'),
         TRUE, 'completed',
         'First visit. Knee pain after running.',
-        'b1000000-0000-0000-0000-000000000014'
+        'b1000000-0000-0000-0000-000000000014',
+        FALSE
     );
-
 
 INSERT INTO messages (conversation_id, message_timestamp, message_text, sender) VALUES
     -- James (Cardiff, 9am conversation)

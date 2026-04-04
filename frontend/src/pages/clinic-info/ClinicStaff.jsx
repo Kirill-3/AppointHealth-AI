@@ -242,11 +242,11 @@ function ClinicStaff() {
                 <td>
                   {isEditing ? (
                     <input
-                      value={editedStaff[member.staff_id]?.outlook_calendar_link ?? member.outlook_calendar_link ?? ""}
-                      onChange={(e) => handleChange(member.staff_id, "outlook_calendar_link", e.target.value)}
+                      value={editedStaff[member.staff_id]?.google_calendar_link ?? member.google_calendar_link ?? ""}
+                      onChange={(e) => handleChange(member.staff_id, "google_calendar_link", e.target.value)}
                     />
-                  ) : member.outlook_calendar_link ? (
-                    <a href={member.outlook_calendar_link} target="_blank" rel="noreferrer">
+                  ) : member.google_calendar_link ? (
+                    <a href={member.google_calendar_link} target="_blank" rel="noreferrer">
                       View
                     </a>
                   ) : (

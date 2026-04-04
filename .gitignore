@@ -5,6 +5,11 @@
 __pycache__
 db.sqlite3
 media
+*credentials.json
+*token.json
+
+# Environment variables
+.env
 
 # Logs
 logs

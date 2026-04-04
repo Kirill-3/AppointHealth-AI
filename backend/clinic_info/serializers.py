@@ -60,7 +60,7 @@ class StaffSerializer(serializers.ModelSerializer):
             "staff_name",
             "role_name",
             "staff_email",
-            "outlook_calendar_link",
+            "google_calendar_link",
         ]
 
 from rest_framework import serializers
@@ -75,7 +75,7 @@ class StaffUpdateSerializer(serializers.ModelSerializer):
             "staff_id",
             "staff_name",
             "staff_email",
-            "outlook_calendar_link",
+            "google_calendar_link",
             "role_id",
         ]
         read_only_fields = ["staff_id"]
@@ -98,7 +98,7 @@ class StaffUpdateSerializer(serializers.ModelSerializer):
 class StaffCreateSerializer(serializers.ModelSerializer):
     role_id = serializers.UUIDField(write_only=True, required=False)
     clinic_id = serializers.UUIDField(write_only=True, required=True)
-    outlook_calendar_link = serializers.CharField(
+    google_calendar_link = serializers.CharField(
         required=False, allow_blank=True, allow_null=True
     )
 
@@ -107,7 +107,7 @@ class StaffCreateSerializer(serializers.ModelSerializer):
         fields = [
             "staff_name",
             "staff_email",
-            "outlook_calendar_link",
+            "google_calendar_link",
             "role_id",
             "clinic_id",
         ]
