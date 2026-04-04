@@ -64,54 +64,70 @@ INSERT INTO appointment_types (appointment_type_id, service_name, appointment_le
     ('d0000000-0000-0000-0000-000000000002', 'Follow Up Treatment',  '20 minutes',  60.00,  50.00);
 
 
-INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, outlook_calendar_link, password_hash) VALUES
+INSERT INTO staff (staff_id, staff_name, clinic_id, role_id, staff_email, google_calendar_link, password_hash) VALUES
     -- Cardiff Central Clinic
     ('e0000000-0000-0000-0000-000000000001', 'Dr. Helen Davies',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003',
         'helen.davies@cardiffclinic.com',
-        NULL, '$2b$12$dummyhashforHelenDavies000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforHelenDavies000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000002', 'Rachel Thomas',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
         'rachel.thomas@cardiffclinic.com',
-        NULL, '$2b$12$fXWSadFnlPuqkoStLS7T.OEqjRVt66FWc0.eGdxWBDcxszVl7kPUK'), -- Cardiffclinic123
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$fXWSadFnlPuqkoStLS7T.OEqjRVt66FWc0.eGdxWBDcxszVl7kPUK'),
+
     ('e0000000-0000-0000-0000-000000000003', 'Dr. James Morgan',
         'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003',
         'james.morgan@cardiffclinic.com',
-        'https://outlook.office365.com/owa/calendar/james.morgan@cardiffclinic.com/calendar.ics',
+        'https://calendar.google.com/calendar/u/0/r',
         '$2b$12$dummyhashforJamesMorgan000000000000000000000000000000000'),
+
     -- Swansea Bay Clinic
     ('e0000000-0000-0000-0000-000000000004', 'Dr. Sian Evans',
         'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003',
         'sian.evans@swanseaclinic.com',
-        NULL, '$2b$12$dummyhashforSianEvans0000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforSianEvans0000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000005', 'Mark Williams',
         'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001',
         'mark.williams@swanseaclinic.com',
-        NULL, '$2b$12$dummyhashforMarkWilliams00000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforMarkWilliams00000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000006', 'Dr. Owen Phillips',
         'c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003',
         'owen.phillips@swanseaclinic.com',
-        'https://outlook.office365.com/owa/calendar/owen.phillips@swanseaclinic.com/calendar.ics',
+        'https://calendar.google.com/calendar/u/0/r',
         '$2b$12$dummyhashforOwenPhillips00000000000000000000000000000000'),
+
     -- Newport Health Clinic
     ('e0000000-0000-0000-0000-000000000007', 'Dr. Cerys Jones',
         'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003',
         'cerys.jones@newportclinic.com',
-        NULL, '$2b$12$dummyhashforCerysJones000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforCerysJones000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000008', 'Lisa Bennett',
         'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001',
         'lisa.bennett@newportclinic.com',
-        NULL, '$2b$12$dummyhashforLisaBennett000000000000000000000000000000000'),
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforLisaBennett000000000000000000000000000000000'),
+
     ('e0000000-0000-0000-0000-000000000009', 'Dr. Rhys Carter',
         'c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003',
         'rhys.carter@newportclinic.com',
-        'https://outlook.office365.com/owa/calendar/rhys.carter@newportclinic.com/calendar.ics',
-        '$2b$12$dummyhashforRhysCarter000000000000000000000000000000000'),  
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$dummyhashforRhysCarter000000000000000000000000000000000'),
+
     -- Admin (Lunax Digital)
     ('e0000000-0000-0000-0000-000000000010', 'Lunax Digital',
         NULL, 'a0000000-0000-0000-0000-000000000002',
         'lunax.digital@email.com',
-        NULL, '$2b$12$ZGRca8ctp7Rk7w2LlLScT.3P5kGJ6v.04u.IoMZxGCgAveay.t1PK');
+        'https://calendar.google.com/calendar/u/0/r',
+        '$2b$12$ZGRca8ctp7Rk7w2LlLScT.3P5kGJ6v.04u.IoMZxGCgAveay.t1PK');
 
 
 INSERT INTO customers (customer_id, customer_name, phone_number, customer_email, address, priority, contact_platform_id, lead_converted, do_not_contact, last_contacted, chased_up) VALUES

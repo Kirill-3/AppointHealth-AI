@@ -101,7 +101,7 @@ class Staff(models.Model):
     )
 
     staff_email = models.CharField(max_length=255, null=True)
-    outlook_calendar_link = models.CharField(max_length=255, null=True, blank=True)
+    google_calendar_link = models.CharField(max_length=255, null=True, blank=True)
     class Meta:
         db_table = "staff"
         managed = False

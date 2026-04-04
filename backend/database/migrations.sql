@@ -45,7 +45,7 @@ CREATE TABLE staff (
     clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE, -- If clinic goes so do staff, if working at new clinic they need to go through onboarding again
     role_id uuid REFERENCES roles(role_id) ON DELETE SET NULL,
     staff_email VARCHAR(255) UNIQUE,
-    outlook_calendar_link VARCHAR(255),
+    google_calendar_link VARCHAR(255),
     password_hash TEXT -- Not all staff will have login permission
 );
 
