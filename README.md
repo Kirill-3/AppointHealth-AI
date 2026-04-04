@@ -22,6 +22,7 @@
 - run `npm install recharts`
 - run `npm install react-datepicker`
 - run `npm install vitest`
+- run `npm install @testing-library/user-event`
 - run `npm run dev`
    
     a. Runs by default on _http://localhost:5173/_

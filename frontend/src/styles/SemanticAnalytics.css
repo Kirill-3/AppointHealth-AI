@@ -283,3 +283,13 @@ semantic-kpis {
 .semantic-trend-neg {
   color: #8a1f1f;
 }
+
+.analytics-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 1.5rem 0;
+  color: #000;
+  border-bottom: 2px solid #000;
+  padding-bottom: 0.5rem;
+  width: 100%;
+}

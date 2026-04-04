@@ -45,10 +45,9 @@ CREATE TABLE staff (
     clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE, -- If clinic goes so do staff, if working at new clinic they need to go through onboarding again
     role_id uuid REFERENCES roles(role_id) ON DELETE SET NULL,
     staff_email VARCHAR(255) UNIQUE,
-    outlook_calendar_link VARCHAR(255),
+    google_calendar_link VARCHAR(255),
     password_hash TEXT -- Not all staff will have login permission
 );
-
 
 
 CREATE TABLE contact_platforms (
@@ -63,6 +62,8 @@ CREATE TABLE customers (
     customer_name VARCHAR(255) NOT NULL,
     phone_number VARCHAR(20) UNIQUE,
     customer_email VARCHAR(255) UNIQUE,
+    address VARCHAR(255),
+    priority VARCHAR(20)
     CONSTRAINT customer_has_contact CHECK ( -- Check it has email or phone number
         (phone_number IS NOT NULL) OR (customer_email IS NOT NULL)
     ),
@@ -104,9 +105,9 @@ CREATE TABLE appointments (
     reminder_sent BOOLEAN DEFAULT FALSE,
     appointment_status appointment_status_types NOT NULL,
     notes TEXT,
-    conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE SET NULL
+    conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE SET NULL,
+    pushed_to_calendar BOOLEAN DEFAULT FALSE
 );
-
 CREATE TABLE messages (
     message_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     conversation_id uuid REFERENCES conversations(conversation_id) ON DELETE CASCADE,
@@ -171,3 +172,4 @@ CREATE TRIGGER trigger_update_last_message
 AFTER INSERT ON messages
 FOR EACH ROW
 EXECUTE FUNCTION update_last_message_datetime();
+

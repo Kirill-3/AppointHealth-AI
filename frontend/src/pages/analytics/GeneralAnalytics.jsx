@@ -1,11 +1,164 @@
+import { useState, useEffect } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area, } from 'recharts'
+import patientsIcon from '../../assets/patients-icon.png'
+import calendarIcon from '../../assets/Calendar-icon.png'
+import revenueIcon from '../../assets/revenue-icon.png'
+import conversionIcon from '../../assets/conversion-icon.png'
+import '../../styles/Analytics.css'
+
+const TIME_FILTERS = [
+  { label: '7 Days', value: '7' },
+  { label: '30 Days', value: '30' },
+  { label: '1 Year', value: '365' },
+  { label: 'All Time', value: 'all' },
+]
+
 function GeneralAnalytics() {
+  const { user } = useAuth()
+  const [stats, setStats] = useState(null)
+  const [initialLoad, setInitialLoad] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [error, setError] = useState(null)
+  const [timeRange, setTimeRange] = useState('all')
+
+  useEffect(() => {
+    if (!user?.clinicId) {
+      setInitialLoad(false)
+      return
+    }
+
+    setRefreshing(true)
+    fetch(`http://localhost:8000/api/analytics/general/stats/?days=${timeRange}`, {
+      credentials: 'include',
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load analytics')
+        return res.json()
+      })
+      .then((data) => {
+        setStats(data)
+        setInitialLoad(false)
+        setRefreshing(false)
+      })
+      .catch((err) => {
+        console.error(err)
+        setError(err.message)
+        setInitialLoad(false)
+        setRefreshing(false)
+      })
+  }, [user, timeRange])
+
+  if (initialLoad) return <p>Loading analytics...</p>
+
+  if (error && !stats) return <p className="analytics-error">{error}</p>
+
+  if (!stats) return <p className="analytics-description">No analytics data available.</p>
+
   return (
     <div>
-      <h1 style={{ marginTop: 0 }}>General Analytics</h1>
-      <h2 style={{ marginTop: 0, fontSize: 16 }}>General analytics</h2>
-      <p style={{ marginBottom: 0, color: '#555' }}>
-        K1 add your general analytics here - lead conversions, response time, revenue gain.
+      <h1 className="analytics-title">Analytics</h1>
+      {error && <p className="analytics-error">{error}</p>}
+      <p className="analytics-description">
+        Track your clinic's performance and insights.
       </p>
+
+      <div className="analytics-time-filters">
+        {TIME_FILTERS.map((f) => (
+          <button
+            key={f.value}
+            className={`analytics-time-btn ${timeRange === f.value ? 'active' : ''}`}
+            onClick={() => setTimeRange(f.value)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="analytics-content"
+        style={{ opacity: refreshing ? 0.5 : 1, transition: 'opacity 0.2s ease', pointerEvents: refreshing ? 'none' : 'auto' }}
+      >
+      <div className="general-kpis">
+        {/* Total Patients */}
+        <div className="general-kpi-card">
+          <img className="general-kpi-icon-img" src={patientsIcon} alt="Total Patients" />
+          <div className="general-kpi-value">{stats.total_patients}</div>
+          <div className="general-kpi-label">Total Patients</div>
+          <div className="general-kpi-desc">Unique patients linked to your clinic</div>
+        </div>
+        {/* Appointments Booked */}
+        <div className="general-kpi-card">
+          <img className="general-kpi-icon-img" src={calendarIcon} alt="Appointments Booked" />
+          <div className="general-kpi-value">{stats.total_appointments}</div>
+          <div className="general-kpi-label">Appointments Booked</div>
+          <div className="general-kpi-desc">Total appointments booked at your clinic</div>
+        </div>
+        {/* Revenue */}
+        <div className="general-kpi-card">
+          <img className="general-kpi-icon-img" src={revenueIcon} alt="Revenue" />
+          <div className="general-kpi-value">£{stats.total_revenue.toFixed(2)}</div>
+          <div className="general-kpi-label">Revenue</div>
+          <div className="general-kpi-desc">Total revenue from booked appointments</div>
+        </div>
+        {/* Conversion Rate */}
+        <div className="general-kpi-card">
+          <img className="general-kpi-icon-img" src={conversionIcon} alt="Conversion Rate" />
+          <div className="general-kpi-value">{stats.conversion_rate}%</div>
+          <div className="general-kpi-label">Conversion Rate</div>
+          <div className="general-kpi-desc">
+            {stats.converted_conversations} of {stats.total_conversations} conversations led to a booking
+          </div>
+        </div>
+      </div>
+
+      {/* Appointments by Day of Week */}
+      <div className="analytics-card" style={{ marginTop: 24 }}>
+        <h2 className="analytics-card-title">Appointments by Day of Week</h2>
+        <div className="analytics-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={stats.appointments_by_day}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="day" />
+              <YAxis allowDecimals={false} />
+              <Tooltip />
+              <Bar dataKey="count" name="Appointments" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Message Activity by Time of Day */}
+      <div className="analytics-card" style={{ marginTop: 24 }}>
+        <h2 className="analytics-card-title">Message Activity by Time of Day</h2>
+        <div className="analytics-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={stats.messages_by_hour}>
+              <defs>
+                <linearGradient id="msgGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="hour" interval={1} fontSize={11} />
+              <YAxis allowDecimals={false} />
+              <Tooltip />
+              <Area
+                type="monotone"
+                dataKey="count"
+                name="Messages"
+                stroke="#3b82f6"
+                strokeWidth={2}
+                fill="url(#msgGradient)"
+                dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: '#fff' }}
+                activeDot={{ r: 6, fill: '#2563eb' }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      </div>
     </div>
   )
 }

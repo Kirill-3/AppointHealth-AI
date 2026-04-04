@@ -21,7 +21,8 @@ from api.views import register, login, session_check, logout
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/conversations/', include('api.conversations.urls')),
-    path('api/analytics/', include('api.analytics.sentiment_analysis.urls')),  # <-- add this
+    path('api/analytics/', include('api.analytics.sentiment_analysis.urls')),
+    path('api/analytics/general/', include('api.analytics.general.urls')),
     path('api/register/', register, name='register'),
     path('api/clinic-info/', include('clinic_info.urls')),
     path('api/login/', login, name='login'),

@@ -1,5 +1,5 @@
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
-import { formatSentiment } from '../sentimentUtils'
+import { formatSentiment } from '../../../../utils/sentimentUtils'
 import '../../../../styles/Analytics.css'
 import '../../../../styles/SemanticAnalytics.css'
 
@@ -35,7 +35,13 @@ function SentimentOverTime({ series }) {
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="day" />
             <YAxis domain={[-1, 1]} />
-            <Tooltip formatter={(value) => formatSentiment(value)} labelFormatter={(label) => `Day: ${label}`} />
+            <Tooltip
+              formatter={(value, name) => {
+                if (name === 'avg_sentiment') return [formatSentiment(value), 'Avg sentiment']
+                return [value, name]
+              }}
+              labelFormatter={() => ''}
+            />
             <Line type="monotone" dataKey="avg_sentiment" stroke="#1976d2" strokeWidth={2} dot />
           </LineChart>
         </ResponsiveContainer>

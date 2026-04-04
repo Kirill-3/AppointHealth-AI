@@ -1,0 +1,122 @@
+.patient-details-card {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  align-self: flex-start;
+}
+
+.patient-details-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #111;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.patient-details-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.patient-details-card button {
+  appearance: none;
+  border: 2px solid #000;
+  background: #000;
+  color: #fff;
+  padding: 0.45rem 0.75rem;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.patient-details-card button:hover:not(:disabled) {
+  background: #fff;
+  color: #000;
+}
+
+.patient-details-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.patient-details-card .secondary-button {
+  background: #fff;
+  color: #000;
+}
+
+.patient-details-card .secondary-button:hover:not(:disabled) {
+  background: #000;
+  color: #fff;
+}
+
+.patient-input {
+  width: 100%;
+  border: 2px solid #000;
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+.patient-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.patient-detail-label {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.patient-detail-value {
+  font-size: 1.1rem;
+  color: #111827;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.patient-priority {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.priority-normal {
+  background: #131313;
+  color: #e5e7e1;
+
+}
+
+.patient-row-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.edit-button {
+  border: 2px solid #000;
+  background: #000;
+  color: #fff;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  background: #fff;
+  color: #000;
+}

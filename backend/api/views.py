@@ -253,3 +253,4 @@ def session_check(request):
 def logout(request):
     request.session.flush()
     return JsonResponse({'message': 'Logged out successfully.'})
+
