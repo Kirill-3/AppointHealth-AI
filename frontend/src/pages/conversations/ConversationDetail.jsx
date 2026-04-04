@@ -35,6 +35,8 @@ function ConversationDetail() {
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
 
+  const [senderRole, setSenderRole] = useState('staff')
+
   useEffect(() => {
     let cancelled = false
 
@@ -112,7 +114,7 @@ function ConversationDetail() {
     try {
       const data = await sendConversationMessage(conversationId, {
         message_text: text,
-        sender: 'staff',
+        sender: senderRole,
       })
 
       if (data?.conversation) setConversation(data.conversation)
@@ -253,6 +255,8 @@ function ConversationDetail() {
           <MessageComposer
             draft={draft}
             setDraft={setDraft}
+            senderRole={senderRole}
+            setSenderRole={setSenderRole}
             sending={sending}
             onSend={sendMessage}
             onKeyDown={onComposerKeyDown}
@@ -265,6 +269,12 @@ function ConversationDetail() {
           saving={savingPatient}
         />
       </div>
+
+      <PatientDetails
+        patient={patient}
+        onSave={savePatientDetails}
+        saving={savingPatient}
+      />
     </div>
   )
 }
