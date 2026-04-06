@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
 import PatientDetails from '../../components/PatientDetails'
 import { useAuth } from '../../context/AuthContext'
-import '../../Styles/ConversationDetail.css'
+import '../../styles/ConversationDetail.css'
 
 import {
   fetchConversationDetail,
@@ -201,7 +201,7 @@ function ConversationDetail() {
       </Link>
 
       <div className="conversation-layout">
-        <div className="coversation-main">
+        <div className="conversation-main">
           <div className="conversation-header">
             <h1>{conversation.customer_name}</h1>
 
@@ -249,18 +249,20 @@ function ConversationDetail() {
               {conversation.follow_up_message_sent ? 'Yes' : 'No'}
             </span>
           </div>
+          
+          <div className="chat-panel">
+            <ConversationTimeline timeline={timeline} />
 
-          <ConversationTimeline timeline={timeline} />
-
-          <MessageComposer
-            draft={draft}
-            setDraft={setDraft}
-            senderRole={senderRole}
-            setSenderRole={setSenderRole}
-            sending={sending}
-            onSend={sendMessage}
-            onKeyDown={onComposerKeyDown}
-          />
+            <MessageComposer
+              draft={draft}
+              setDraft={setDraft}
+              senderRole={senderRole}
+              setSenderRole={setSenderRole}
+              sending={sending}
+              onSend={sendMessage}
+              onKeyDown={onComposerKeyDown}
+            />
+          </div>
         </div>
 
         <PatientDetails
@@ -269,12 +271,6 @@ function ConversationDetail() {
           saving={savingPatient}
         />
       </div>
-
-      <PatientDetails
-        patient={patient}
-        onSave={savePatientDetails}
-        saving={savingPatient}
-      />
     </div>
   )
 }
