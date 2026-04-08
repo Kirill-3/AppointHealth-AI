@@ -224,6 +224,13 @@ isPreviewCollapsed .conversations-detail {
   border-color: #888;
 }
 
+.status-button-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
 .star-button {
   border: 1px solid #e5e5e5;
   background: #fff;

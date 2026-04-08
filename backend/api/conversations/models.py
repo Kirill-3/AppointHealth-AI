@@ -33,6 +33,7 @@ class Conversation(models.Model):
     end_datetime = models.DateTimeField(null=True, blank=True)
     last_message_datetime = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20)
+    ai_enabled = models.BooleanField(default=True)
 
     class Meta:
         db_table = 'conversations'

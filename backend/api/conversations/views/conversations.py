@@ -145,8 +145,12 @@ def update_conversation(request, conversation_id):
         )
 
     old_status = conversation.status
-    if new_status == old_status:
+    new_ai_enabled = payload.get('ai_enabled', conversation.ai_enabled)
+
+    if new_status == conversation.status and new_ai_enabled == conversation.ai_enabled:
         return Response({'conversation': ConversationSerializer(conversation).data}, status=status.HTTP_200_OK)
+
+    conversation.ai_enabled = new_ai_enabled
 
     now = timezone.now()
 
@@ -161,18 +165,20 @@ def update_conversation(request, conversation_id):
     conversation.last_message_datetime = now
     conversation.save()
 
-    ev = ConversationEvent.objects.create(
-        conversation=conversation,
-        event_timestamp=now,
-        event_type='opened' if new_status == 'active' else 'closed',
-        actor_type='staff',
-        actor_id=None,
-    )
+    ev = None
+    if new_status != old_status:
+        ev = ConversationEvent.objects.create(
+            conversation=conversation,
+            event_timestamp=now,
+            event_type='opened' if new_status == 'active' else 'closed',
+            actor_type='staff',
+            actor_id=None,
+        )
 
     return Response(
         {
             'conversation': ConversationSerializer(conversation).data,
-            'event': ConversationEventSerializer(ev).data,
+            'event': ConversationEventSerializer(ev).data if ev else None,
         },
         status=status.HTTP_200_OK,
     )

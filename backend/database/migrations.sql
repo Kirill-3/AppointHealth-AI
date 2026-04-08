@@ -92,7 +92,8 @@ CREATE TABLE conversations (
     start_datetime TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     end_datetime TIMESTAMPTZ,
     last_message_datetime TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP, -- NEED TO UPDATE WHEN MESSAGE SENT
-    status conversation_status DEFAULT 'active'
+    status conversation_status DEFAULT 'active',
+    ai_enabled BOOLEAN DEFAULT TRUE
 );
 
 CREATE TABLE appointments (
