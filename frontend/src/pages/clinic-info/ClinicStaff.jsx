@@ -18,18 +18,23 @@ function ClinicStaff() {
     { id: "a0000000-0000-0000-0000-000000000003", name: "doctor" },
   ];
 
-  const clinicId = "c0000000-0000-0000-0000-000000000001";
 
   // Fetch staff from API
   const fetchStaff = async () => {
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/clinic-info/staff/?clinic_id=${clinicId}`);
+      const res = await fetch("http://localhost:8000/api/clinic-info/staff/", {
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || "Failed to fetch staff");
+      }
+
       const data = await res.json();
       setStaff(data);
     } catch (err) {
       console.error(err);
-      setPopupMessage("Error fetching staff data.");
-      setShowPopup(true);
     } finally {
       setLoading(false);
     }
@@ -72,9 +77,10 @@ function ClinicStaff() {
           delete payload.role_name;
         }
 
-        await fetch("http://127.0.0.1:8000/api/clinic-info/staff/update/", {
+        await fetch("http://localhost:8000/api/clinic-info/staff/update/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({ staff_id: staffId, ...payload }),
         });
       }
@@ -93,13 +99,13 @@ function ClinicStaff() {
         const payload = {
           ...newStaff,
           role_id: roleObj?.id,
-          clinic_id: clinicId,
           outlook_calendar_link: newStaff.outlook_calendar_link || null,
         };
 
-        const response = await fetch("http://127.0.0.1:8000/api/clinic-info/staff/create/", {
+        const response = await fetch("http://localhost:8000/api/clinic-info/staff/create/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify(payload),
         });
 
@@ -139,9 +145,10 @@ function ClinicStaff() {
     if (!confirmDelete) return;
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/clinic-info/staff/delete/", {
+      const response = await fetch("http://localhost:8000/api/clinic-info/staff/delete/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ staff_id: confirmDelete }),
       });
 
@@ -190,6 +197,11 @@ function ClinicStaff() {
       </div>
 
       <div className="clinic-card">
+        {staff.length === 0 && !isEditing ? (
+          <p style={{ textAlign: "center", color: "#888", padding: "2rem 0" }}>
+            You don't have any staff added.
+          </p>
+        ) : (
         <table className="staff-table">
           <thead>
             <tr>
@@ -307,6 +319,7 @@ function ClinicStaff() {
             )}
           </tbody>
         </table>
+        )}
 
         {isEditing && (
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: "10px" }}>
