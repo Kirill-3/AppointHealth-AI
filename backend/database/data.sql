@@ -165,17 +165,17 @@ INSERT INTO customers (customer_id, customer_name, phone_number, customer_email,
         'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '1 day',   FALSE);
 
 
-INSERT INTO leads (lead_id, customer_id, qualifying_detail) VALUES
+INSERT INTO leads (lead_id, customer_id, qualifying_detail, clinic_id) VALUES
     ('a1000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000002',
-        'Interested in initial consultation, mentioned chronic back pain. Budget flexible.'),
+        'Interested in initial consultation, mentioned chronic back pain. Budget flexible.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003',
-        'Asked about follow up treatment pricing. Previously treated elsewhere.'),
+        'Asked about follow up treatment pricing. Previously treated elsewhere.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000003', 'f0000000-0000-0000-0000-000000000009',
-        'Enquired about physiotherapy for knee injury. Wants evening appointments.'),
+        'Enquired about physiotherapy for knee injury. Wants evening appointments.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000004', 'f0000000-0000-0000-0000-000000000012',
-        'Interested in massage therapy. Asked about Saturday availability.'),
+        'Interested in massage therapy. Asked about Saturday availability.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000005', 'f0000000-0000-0000-0000-000000000015',
-        'Recurring neck pain, looking for chiropractic adjustment options.');
+        'Recurring neck pain, looking for chiropractic adjustment options.', 'c0000000-0000-0000-0000-000000000001');
 
 
 INSERT INTO conversations (conversation_id, customer_id, lead_id, contact_platform_id, clinic_id, follow_up_message_sent, start_datetime, end_datetime, last_message_datetime, status) VALUES
