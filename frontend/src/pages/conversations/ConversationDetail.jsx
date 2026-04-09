@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router'
 import PatientDetails from '../../components/PatientDetails'
 import { useAuth } from '../../context/AuthContext'
-import '../../Styles/ConversationDetail.css'
+import '../../styles/ConversationDetail.css'
 
 import {
   fetchConversationDetail,
@@ -34,6 +34,8 @@ function ConversationDetail() {
 
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
+
+  const [senderRole, setSenderRole] = useState('staff')
 
   useEffect(() => {
     let cancelled = false
@@ -132,7 +134,7 @@ function ConversationDetail() {
     try {
       const data = await sendConversationMessage(conversationId, {
         message_text: text,
-        sender: 'staff',
+        sender: senderRole,
       })
 
       if (data?.conversation) setConversation(data.conversation)
@@ -219,7 +221,7 @@ function ConversationDetail() {
       </Link>
 
       <div className="conversation-layout">
-        <div className="coversation-main">
+        <div className="conversation-main">
           <div className="conversation-header">
             <h1>{conversation.customer_name}</h1>
 
@@ -267,16 +269,20 @@ function ConversationDetail() {
               {conversation.follow_up_message_sent ? 'Yes' : 'No'}
             </span>
           </div>
+          
+          <div className="chat-panel">
+            <ConversationTimeline timeline={timeline} />
 
-          <ConversationTimeline timeline={timeline} />
-
-          <MessageComposer
-            draft={draft}
-            setDraft={setDraft}
-            sending={sending}
-            onSend={sendMessage}
-            onKeyDown={onComposerKeyDown}
-          />
+            <MessageComposer
+              draft={draft}
+              setDraft={setDraft}
+              senderRole={senderRole}
+              setSenderRole={setSenderRole}
+              sending={sending}
+              onSend={sendMessage}
+              onKeyDown={onComposerKeyDown}
+            />
+          </div>
         </div>
 
         <PatientDetails
