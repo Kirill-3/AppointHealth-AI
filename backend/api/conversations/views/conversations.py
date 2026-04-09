@@ -27,6 +27,7 @@ def ai_reply_handler(conversation, original_text):
         if reply_text:
             Message.objects.create(
                 conversation=conversation,
+                message_timestamp=timezone.now(),
                 message_text=reply_text,
                 sender='ai'
             )

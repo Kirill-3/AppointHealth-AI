@@ -8,11 +8,11 @@ def get_ai_response(input_text):
     try:
         payload = {"text": input_text}
 
-        response = requests.post(f"{AI_SERVER_URL}/", json=payload, timeout=30)
+        response = requests.post(f"{AI_SERVER_URL}/generate", json=payload, timeout=30)
         
         response.raise_for_status()
         data = response.json()
-        return data.get("response") or data.get("text")
+        return data.get("response") or data.get("text") or data.get("generated_text") or "Sorry, I couldn't generate a response."
 
     except requests.exceptions.RequestException as e:
         logging.error(f"AI API Error: {e}")
