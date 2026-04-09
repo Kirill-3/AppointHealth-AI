@@ -52,7 +52,7 @@ useEffect(() => {
     <div className="leads-page">
       <h1>Leads</h1>
       {leads.length === 0 ? (
-        <p>No new leads at this time.</p>
+        <p>You don't have any leads.</p>
       ) : (
         <ul className="conversations-list">
           {leads.map((lead) => (
