@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from ..serializers import PatientDetailsSerializer
+import threading
 
 from ..models import Conversation, Message, ConversationEvent, Lead
 from ..serializers import (
@@ -14,6 +15,29 @@ from ..serializers import (
 from .queries import require_clinic_staff
 
 from django.db.models import OuterRef, Subquery
+from ai.service import get_ai_response
+
+def ai_reply_handler(conversation, original_text):
+    """
+    Calls AI and saves the reply to the database
+    - Background task run on a thread, to allow customer message to update in real time
+    """
+    try:
+        reply_text = get_ai_response(original_text)
+        if reply_text:
+            Message.objects.create(
+                conversation=conversation,
+                message_text=reply_text,
+                sender='ai'
+            )
+
+            conversation.last_message_datetime = timezone.now()
+            conversation.save()
+    except Exception as e:
+        print(f"AI response failed: {e}")
+
+
+
 
 @api_view(['GET'])
 def get_conversations(request):
@@ -224,6 +248,11 @@ def send_conversation_message(request, conversation_id):
         message_text=message_text,
         sender=sender,
     )
+
+    # If AI is enabled, and a customer sent the message, get an AI response
+    if conversation.ai_enabled and sender == 'customer':
+        # Background thread to call AI. Allows message to be updated instantly
+        threading.Thread(target=ai_reply_handler, args=(conversation, message_text)).start()
 
     conversation.last_message_datetime = msg.message_timestamp
     conversation.save()

@@ -67,6 +67,26 @@ function ConversationDetail() {
     }
   }, [conversationId, logout])
 
+  useEffect(() => {
+    // Wait for a conversation to load before polling
+    if (!conversationId || loading) return;
+
+      // Fetch fresh data every 3 seconds to update in real time
+      const interval = setInterval(async () => {
+        try {
+          const data = await fetchConversationDetail(conversationId);
+          setMessages(data.messages || []);
+          setConversation(data.conversation);
+          setEvents(data.events || []);
+        } catch (e) {
+          console.error('Polling error:', e);
+        }
+      }, 3000); // Poll every 3 seconds
+
+      // Clean up when leaving the page or switching conversations
+      return () => clearInterval(interval);
+    }, [conversationId, loading]);
+
   const timeline = useMemo(
     () => buildConversationTimeline(messages, events),
     [messages, events],
