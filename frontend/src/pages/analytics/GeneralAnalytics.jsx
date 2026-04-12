@@ -85,6 +85,7 @@ function GeneralAnalytics() {
 
       {/* Admin only KPIs */}
       {isAdmin && adminStats && (
+        <>
         <div className="general-kpis" style={{ marginTop: 20 }}>
           <div className="general-kpi-card">
             <img className="general-kpi-icon-img" src={clinicIcon} alt="Clinics Registered" />
@@ -111,6 +112,22 @@ function GeneralAnalytics() {
             <div className="general-kpi-desc">Total conversations across all clinics</div>
           </div>
         </div>
+
+        <div className="analytics-card" style={{ marginTop: 24 }}>
+          <h2 className="analytics-card-title">Appointments by Day of Week</h2>
+          <div className="analytics-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={adminStats.appointments_by_day}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="day" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Bar dataKey="count" name="Appointments" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        </>
       )}
 
       {/* Clinic only KPIs */}

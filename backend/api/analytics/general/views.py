@@ -265,13 +265,33 @@ def admin_stats(request):
     # Total conversations across all clinics
             cur.execute("SELECT COUNT(*) FROM conversations")
             total_conversations = cur.fetchone()[0]
+
+    # Appointments grouped by day of week across all clinics
+            cur.execute(
+                """
+                SELECT EXTRACT(DOW FROM a.appointment_datetime)::int AS dow,
+                       COUNT(*)
+                FROM appointments a
+                GROUP BY dow
+                ORDER BY dow
+                """
+            )
+            dow_rows = cur.fetchall()
         conn.close()
+
+        day_names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        dow_map = {row[0]: row[1] for row in dow_rows}
+        appointments_by_day = [
+            {"day": day_names[i], "count": dow_map.get(i, 0)}
+            for i in [1, 2, 3, 4, 5, 6, 0]  # used from above
+        ]
 
         return JsonResponse({
             "total_clinics": total_clinics,
             "total_appointments": total_appointments,
             "total_revenue": total_revenue,
             "total_conversations": total_conversations,
+            "appointments_by_day": appointments_by_day,
         })
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
