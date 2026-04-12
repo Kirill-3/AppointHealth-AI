@@ -261,12 +261,17 @@ def admin_stats(request):
                 """
             )
             total_revenue = float(cur.fetchone()[0])
+
+    # Total conversations across all clinics
+            cur.execute("SELECT COUNT(*) FROM conversations")
+            total_conversations = cur.fetchone()[0]
         conn.close()
 
         return JsonResponse({
             "total_clinics": total_clinics,
             "total_appointments": total_appointments,
             "total_revenue": total_revenue,
+            "total_conversations": total_conversations,
         })
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)

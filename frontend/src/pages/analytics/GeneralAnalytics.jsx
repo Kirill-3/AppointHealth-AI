@@ -6,6 +6,7 @@ import calendarIcon from '../../assets/Calendar-icon.png'
 import revenueIcon from '../../assets/revenue-icon.png'
 import conversionIcon from '../../assets/conversion-icon.png'
 import clinicIcon from '../../assets/clinic-icon.png'
+import conversationIcon from '../../assets/conversation-icon.jpg'
 import '../../styles/Analytics.css'
 
 const TIME_FILTERS = [
@@ -102,6 +103,12 @@ function GeneralAnalytics() {
             <div className="general-kpi-value">£{Number(adminStats.total_revenue).toFixed(2)}</div>
             <div className="general-kpi-label">Revenue</div>
             <div className="general-kpi-desc">Total revenue from booked appointments across all clinics</div>
+          </div>
+          <div className="general-kpi-card">
+            <img className="general-kpi-icon-img" src={conversationIcon} alt="Total Conversations" />
+            <div className="general-kpi-value">{adminStats.total_conversations}</div>
+            <div className="general-kpi-label">Conversations</div>
+            <div className="general-kpi-desc">Total conversations across all clinics</div>
           </div>
         </div>
       )}
