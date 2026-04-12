@@ -131,8 +131,10 @@ function SemanticAnalytics() {
 
   const [clinics, setClinics] = useState([])
   const [clinicsError, setClinicsError] = useState(null)
+  const isAdmin = data?.meta?.is_admin === true
+  const showClinicSelector = isAdmin && clinics.length > 1
 
-  useEffect(() => {
+    useEffect(() => {
     let ignore = false
 
     async function loadClinics() {
@@ -151,11 +153,6 @@ function SemanticAnalytics() {
       } catch (e) {
         if (!ignore) setClinicsError(e?.message || 'Failed to load clinics')
       }
-    {clinicsError && (
-        <p role="alert" style={{ color: 'crimson', marginTop: 12 }}>
-          {clinicsError}
-        </p>
-      )}
     }
 
     loadClinics()
@@ -201,24 +198,19 @@ function SemanticAnalytics() {
           </select>
         </label>
 
+        {showClinicSelector && (
           <label>
-          Clinic:{' '}
-          <select
-            value={clinicId}
-            onChange={(e) => setClinicId(e.target.value)}
-            disabled={clinics.length <= 1}
-          >
-            <option value="">
-              {clinics.length <= 1 ? 'Current clinic' : 'All clinics'}
-            </option>
-            {clinics.map((c) => (
-              <option key={c.clinic_id} value={c.clinic_id}>
-                {c.clinic_name}
-              </option>
-            ))}
-          </select>
-        </label>
-
+            Clinic:{' '}
+            <select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
+              <option value="">All clinics</option>
+              {clinics.map((c) => (
+                <option key={c.clinic_id} value={c.clinic_id}>
+                  {c.clinic_name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <button type="button" className="semantic-btn" onClick={() => fetchAnalytics('POST')} disabled={loading}>
           {loading ? (
             <>

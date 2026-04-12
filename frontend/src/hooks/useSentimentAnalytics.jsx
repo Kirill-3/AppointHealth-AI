@@ -83,6 +83,7 @@ export function useSentimentAnalytics() {
   const [sender, setSender] = useState('customer')
 
   const [clinicId, setClinicId] = useState('')
+  const [isAdmin, setIsAdmin] = useState(null) 
 
   /** @type {[SemanticAnalyticsResponse|null, Function]} */
   const [data, setData] = useState(null)
@@ -90,17 +91,16 @@ export function useSentimentAnalytics() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-    const query = useMemo(() => {
+      const query = useMemo(() => {
     const params = new URLSearchParams({
       days: String(days ?? 14),
       sender,
     })
 
-    if (clinicId) params.set('clinic_id', clinicId)
+    if (isAdmin === true && clinicId) params.set('clinic_id', clinicId)
 
     return params.toString()
-  }, [days, sender, clinicId])
-
+  }, [days, sender, clinicId, isAdmin])
   const fetchAnalytics = useCallback(
     /**
      * Fetch sentiment analytics data.
@@ -126,6 +126,11 @@ export function useSentimentAnalytics() {
 
         if (!res.ok) throw new Error(body?.error || 'Failed to load sentiment analytics')
 
+        const nextIsAdmin = body?.meta?.is_admin === true
+        setIsAdmin(nextIsAdmin)
+
+        if (isAdmin === null && nextIsAdmin === false && clinicId) setClinicId('')
+
         setData(body)
       } catch (e) {
         setError(e?.message || 'Failed to load sentiment analytics')
@@ -133,9 +138,9 @@ export function useSentimentAnalytics() {
         setLoading(false)
       }
     },
-    [query]
+    [query, clinicId, isAdmin]
   )
-
+  
   useEffect(() => {
     fetchAnalytics('GET')
   }, [fetchAnalytics])
