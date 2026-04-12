@@ -246,10 +246,15 @@ def admin_stats(request):
         with conn.cursor() as cur:
             cur.execute("SELECT COUNT(*) FROM clinics")
             total_clinics = cur.fetchone()[0]
+    
+    # Total appointments in the system across all clinics
+            cur.execute("SELECT COUNT(*) FROM appointments")
+            total_appointments = cur.fetchone()[0]
         conn.close()
 
         return JsonResponse({
             "total_clinics": total_clinics,
+            "total_appointments": total_appointments,
         })
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)

@@ -91,6 +91,12 @@ function GeneralAnalytics() {
             <div className="general-kpi-label">Clinics Registered</div>
             <div className="general-kpi-desc">Total number of clinics on the platform</div>
           </div>
+          <div className="general-kpi-card">
+            <img className="general-kpi-icon-img" src={calendarIcon} alt="Total Appointments" />
+            <div className="general-kpi-value">{adminStats.total_appointments}</div>
+            <div className="general-kpi-label">Appointments Booked</div>
+            <div className="general-kpi-desc">Total appointments across all clinics</div>
+          </div>
         </div>
       )}
 
