@@ -9,6 +9,8 @@ import { useGeneralAnalytics } from '../hooks/useGeneralAnalytics'
 import { useLeadsList } from '../hooks/useLeadsList'
 import LeadsPanel from '../components/LeadsPanel'
 import KpiDelta from '../components/KpiDelta'
+import { useGeneralLeaderboard } from '../hooks/useGeneralLeaderboard'
+import AdminLeaderboardTable from '../components/AdminLeaderboardTable'
 
 import '../styles/Dashboard.css'
 
@@ -33,6 +35,7 @@ function Dashboard() {
   const navigate = useNavigate()
 const { user, logout } = useAuth()
 const isAdmin = (user?.roleName || '').toLowerCase() === 'admin'
+  const [windowDays, setWindowDays] = useState(1)
 
   const [clinics, setClinics] = useState([])
   const [clinicId, setClinicId] = useState('') 
@@ -76,19 +79,21 @@ useEffect(() => {
     stats: todaysStats,
     loading: todaysLoading,
     error: todaysError,
-  } = useGeneralAnalytics({ days: 1, offsetDays: 0, clinicId, enabled: true })
+} = useGeneralAnalytics({ days: windowDays, offsetDays: 0, clinicId, enabled: true })
 
   const {
     stats: prevStats,
     loading: prevLoading,
     error: prevError,
-  } = useGeneralAnalytics({ days: 1, offsetDays: 1, clinicId, enabled: true })
-
+} = useGeneralAnalytics({ days: windowDays, offsetDays: windowDays, clinicId, enabled: true })
   const {
     leads,
     loading: leadsLoading,
     error: leadsError,
   } = useLeadsList({ logout, enabled: true })
+
+    const { rows: leaderboardRows, loading: leaderboardLoading, error: leaderboardError } =
+    useGeneralLeaderboard({ days: windowDays, offsetDays: 0, enabled: isAdmin })
 
   const topLeads = (leads || []).slice(0, MAX_LEADS_PREVIEW)
 
@@ -148,6 +153,18 @@ useEffect(() => {
               </select>
             </label>
           )}
+
+        {isAdmin && (
+  <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    Window:
+    <select value={windowDays} onChange={(e) => setWindowDays(Number(e.target.value))}>
+      <option value={1}>24 hours</option>
+      <option value={7}>7 days</option>
+      <option value={30}>30 days</option>
+    </select>
+  </label>
+  )} 
+
           <button
             type="button"
             className="dashboard-btn"
@@ -230,6 +247,21 @@ useEffect(() => {
             </div>
           </dl>
         )}
+
+        {isAdmin && (
+  <>
+    {leaderboardLoading ? (
+      <p className="dashboard-muted">Loading leaderboard…</p>
+    ) : leaderboardError ? (
+      <p className="dashboard-error" role="alert">{leaderboardError}</p>
+    ) : (
+      <AdminLeaderboardTable
+        rows={leaderboardRows}
+        onSelectClinic={(id) => navigate(`/analytics/general?clinic_id=${encodeURIComponent(id)}`)}
+      />
+    )}
+  </>
+)}
       </section>
 
       <hr className="dashboard-divider" />

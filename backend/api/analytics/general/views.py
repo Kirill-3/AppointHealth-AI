@@ -258,3 +258,99 @@ def general_stats(request):
         })
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
+    
+@csrf_exempt
+@require_GET
+def general_leaderboard(request):
+    staff_id = request.session.get("staff_id")
+    if not staff_id:
+        return JsonResponse({"error": "Authentication required."}, status=401)
+
+    role = (request.session.get("role_name") or "").strip().lower()
+    if role != "admin":
+        return JsonResponse({"error": "Only platform admins may access the leaderboard."}, status=403)
+
+    days_param = request.GET.get("days", "1")
+    offset_param = request.GET.get("offset_days", "0")
+
+    try:
+        days = int(days_param)
+        if days <= 0:
+            return JsonResponse({"error": "days must be a positive integer."}, status=400)
+    except ValueError:
+        return JsonResponse({"error": "Invalid days parameter."}, status=400)
+
+    try:
+        offset_days = int(offset_param)
+        if offset_days < 0:
+            return JsonResponse({"error": "offset_days must be >= 0."}, status=400)
+    except ValueError:
+        return JsonResponse({"error": "Invalid offset_days parameter."}, status=400)
+
+    start_days = offset_days + days
+    end_days = offset_days
+
+    try:
+        conn = _get_db()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT
+                      cl.clinic_id::text AS clinic_id,
+                      cl.clinic_name AS clinic_name,
+                      COALESCE(conv.total_conversations, 0)::int AS total_conversations,
+                      COALESCE(appt.total_appointments, 0)::int AS total_appointments,
+                      COALESCE(appt.total_revenue, 0)::float AS total_revenue
+                    FROM clinics cl
+                    LEFT JOIN (
+                      SELECT c.clinic_id, COUNT(*) AS total_conversations
+                      FROM conversations c
+                      WHERE c.start_datetime >= NOW() - make_interval(days => %s)
+                        AND c.start_datetime <  NOW() - make_interval(days => %s)
+                      GROUP BY c.clinic_id
+                    ) conv ON conv.clinic_id = cl.clinic_id
+                    LEFT JOIN (
+                      SELECT a.clinic_id,
+                             COUNT(*) AS total_appointments,
+                             COALESCE(SUM(at.appointment_price), 0) AS total_revenue
+                      FROM appointments a
+                      JOIN appointment_types at ON a.appointment_type_id = at.appointment_type_id
+                      WHERE a.appointment_status != 'cancelled'
+                        AND a.appointment_datetime >= NOW() - make_interval(days => %s)
+                        AND a.appointment_datetime <  NOW() - make_interval(days => %s)
+                      GROUP BY a.clinic_id
+                    ) appt ON appt.clinic_id = cl.clinic_id
+                    ORDER BY total_revenue DESC, total_conversations DESC, cl.clinic_name ASC
+                    """,
+                    (start_days, end_days, start_days, end_days),
+                )
+                rows = cur.fetchall()
+        finally:
+            conn.close()
+
+        result = []
+        for clinic_id, clinic_name, total_conversations, total_appointments, total_revenue in rows:
+            conversion_rate = (
+                round((total_appointments / total_conversations) * 100, 1)
+                if total_conversations > 0
+                else 0.0
+            )
+
+            result.append(
+                {
+                    "clinic_id": clinic_id,
+                    "clinic_name": clinic_name,
+                    "total_conversations": total_conversations,
+                    "total_appointments": total_appointments,
+                    "total_revenue": float(total_revenue or 0),
+                    "converted_conversations": total_appointments,
+                    "conversion_rate": conversion_rate,
+                }
+            )
+
+        return JsonResponse({"rows": result})
+
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
+    
