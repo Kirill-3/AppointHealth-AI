@@ -5,6 +5,7 @@ import patientsIcon from '../../assets/patients-icon.png'
 import calendarIcon from '../../assets/Calendar-icon.png'
 import revenueIcon from '../../assets/revenue-icon.png'
 import conversionIcon from '../../assets/conversion-icon.png'
+import clinicIcon from '../../assets/clinic-icon.png'
 import '../../styles/Analytics.css'
 
 const TIME_FILTERS = [
@@ -16,12 +17,30 @@ const TIME_FILTERS = [
 
 function GeneralAnalytics() {
   const { user } = useAuth()
+  const isAdmin = user?.roleName === 'admin'
   const [stats, setStats] = useState(null)
+  const [adminStats, setAdminStats] = useState(null)
   const [initialLoad, setInitialLoad] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(null)
   const [timeRange, setTimeRange] = useState('all')
 
+  // Fetch admin only KPIs 
+  useEffect(() => {
+    if (!isAdmin) return
+
+    fetch('http://localhost:8000/api/analytics/general/admin/stats/', {
+      credentials: 'include',
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load admin analytics')
+        return res.json()
+      })
+      .then((data) => setAdminStats(data))
+      .catch((err) => console.error(err))
+  }, [isAdmin])
+
+  // Fetch clinic only KPIs
   useEffect(() => {
     if (!user?.clinicId) {
       setInitialLoad(false)
@@ -49,20 +68,35 @@ function GeneralAnalytics() {
       })
   }, [user, timeRange])
 
-  if (initialLoad) return <p>Loading analytics...</p>
+  if (initialLoad && !isAdmin) return <p>Loading analytics...</p>
 
-  if (error && !stats) return <p className="analytics-error">{error}</p>
+  if (error && !stats && !adminStats) return <p className="analytics-error">{error}</p>
 
-  if (!stats) return <p className="analytics-description">No analytics data available.</p>
+  if (!stats && !adminStats) return <p className="analytics-description">No analytics data available.</p>
 
   return (
     <div>
       <h1 className="analytics-title">Analytics</h1>
       {error && <p className="analytics-error">{error}</p>}
       <p className="analytics-description">
-        Track your clinic's performance and insights.
+        {isAdmin ? 'Track your Businesses performance and insights.' : "Track your clinic's performance and insights."}
       </p>
 
+      {/* Admin only KPIs */}
+      {isAdmin && adminStats && (
+        <div className="general-kpis" style={{ marginTop: 20 }}>
+          <div className="general-kpi-card">
+            <img className="general-kpi-icon-img" src={clinicIcon} alt="Clinics Registered" />
+            <div className="general-kpi-value">{adminStats.total_clinics}</div>
+            <div className="general-kpi-label">Clinics Registered</div>
+            <div className="general-kpi-desc">Total number of clinics on the platform</div>
+          </div>
+        </div>
+      )}
+
+      {/* Clinic only KPIs */}
+      {stats && (
+      <>
       <div className="analytics-time-filters">
         {TIME_FILTERS.map((f) => (
           <button
@@ -159,6 +193,8 @@ function GeneralAnalytics() {
         </div>
       </div>
       </div>
+      </>
+      )}
     </div>
   )
 }

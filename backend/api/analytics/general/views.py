@@ -219,3 +219,37 @@ def general_stats(request):
         })
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
+
+
+def require_admin(request):
+    """Verify the logged-in user is a platform admin (role_name='admin')."""
+    staff_id = request.session.get("staff_id")
+    if not staff_id:
+        return JsonResponse({"error": "Authentication required."}, status=401)
+    role = (request.session.get("role_name") or "").strip().lower()
+    if role != "admin":
+        return JsonResponse({"error": "Admin access required."}, status=403)
+    return None
+
+
+@csrf_exempt
+@require_GET
+def admin_stats(request):
+    """Platform-level KPIs visible only to admin users."""
+    err = require_admin(request)
+    if err:
+        return err
+
+    # Total clinics in the sustem 
+    try:
+        conn = _get_db()
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM clinics")
+            total_clinics = cur.fetchone()[0]
+        conn.close()
+
+        return JsonResponse({
+            "total_clinics": total_clinics,
+        })
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
