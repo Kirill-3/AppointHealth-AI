@@ -9,6 +9,7 @@ import LeadsPanel from '../components/LeadsPanel'
 import KpiDelta from '../components/KpiDelta'
 
 import '../styles/Dashboard.css'
+import useActiveClinicId from '../hooks/useActiveClinicId'
 
 const MAX_LEADS_PREVIEW = 5
 const MAX_ACTIVE_PREVIEW = 6
@@ -63,6 +64,9 @@ function Dashboard() {
   const compareLoading = todaysLoading || prevLoading
   const compareError = todaysError || prevError
 
+  const activeClinicId = useActiveClinicId()
+  const isAdminClinicView = Boolean(activeClinicId && window.location.pathname.startsWith('/clinics/'))
+
   /**
    * Calculates percentage change between two numeric values.
    *
@@ -106,7 +110,13 @@ function Dashboard() {
           <button
             type="button"
             className="dashboard-btn"
-            onClick={() => navigate('/analytics/general')}
+            onClick={() =>
+              navigate(
+                isAdminClinicView
+                  ? `/clinics/${activeClinicId}/analytics/general`
+                  : '/analytics/general'
+              )
+            }
           >
             View analytics
           </button>

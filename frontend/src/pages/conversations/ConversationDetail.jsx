@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router'
 import PatientDetails from '../../components/PatientDetails'
 import { useAuth } from '../../context/AuthContext'
 import '../../styles/ConversationDetail.css'
+import useActiveClinicId from '../../hooks/useActiveClinicId'
 
 import {
   fetchConversationDetail,
@@ -37,6 +38,8 @@ function ConversationDetail() {
 
   const [senderRole, setSenderRole] = useState('staff')
 
+  const activeClinicId = useActiveClinicId()
+
   useEffect(() => {
     let cancelled = false
 
@@ -45,7 +48,7 @@ function ConversationDetail() {
       setError(null)
 
       try {
-        const data = await fetchConversationDetail(conversationId)
+        const data = await fetchConversationDetail(conversationId, activeClinicId)
         if (cancelled) return
         setConversation(data.conversation)
         setPatient(data.patient || null)
@@ -88,7 +91,7 @@ function ConversationDetail() {
       const updated = await patchConversation(conversationId, {
         status: nextStatus,
         follow_up_message_sent: nextFollowUpSent,
-      })
+      }, activeClinicId)
 
       if (updated?.conversation) setConversation(updated.conversation)
       if (updated?.event) setEvents((prev) => [...prev, updated.event])
@@ -115,7 +118,7 @@ function ConversationDetail() {
       const data = await sendConversationMessage(conversationId, {
         message_text: text,
         sender: senderRole,
-      })
+      }, activeClinicId)
 
       if (data?.conversation) setConversation(data.conversation)
       if (data?.event) setEvents((prev) => [...prev, data.event])

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "../../styles/ClinicInfo.css";
 import { useAuth } from "../../context/AuthContext";
+import useActiveClinicId from '../../hooks/useActiveClinicId'
 
 function ClinicDetails() {
   const [loading, setLoading] = useState(true);
@@ -30,9 +31,11 @@ function ClinicDetails() {
   const [services, setServices] = useState([]);
   const [social, setSocial] = useState({});
 
+  const activeClinicId = useActiveClinicId()
+
   useEffect(() => {
-    fetch("http://localhost:8000/api/clinic-info/details/", {
-      credentials: "include",
+    fetch(`http://localhost:8000/api/clinic-info/details/?clinic_id=${activeClinicId}`, {
+      credentials: 'include',
     })
       .then((res) => {
         if (!res.ok) throw new Error("Unauthorized or no clinic data");
@@ -86,7 +89,10 @@ function ClinicDetails() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
-            body: JSON.stringify(payload),
+            body: JSON.stringify({
+              ...formData,
+              clinic_id: activeClinicId,
+            })
           }
         );
 
