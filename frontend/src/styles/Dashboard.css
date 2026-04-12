@@ -291,3 +291,20 @@
   font-size: 0.8rem;
   color: #555;
 }
+.dashboard-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-section-title {
+  margin: 0;
+}
+
+.dashboard-section-header .semantic-controls {
+  margin-left: 8px;   
+}
+
+.dashboard-section-header .dashboard-btn {
+  margin-left: auto;  
+}

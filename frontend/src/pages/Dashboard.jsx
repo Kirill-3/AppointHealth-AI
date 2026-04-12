@@ -138,34 +138,32 @@ useEffect(() => {
       <section aria-labelledby="todays-summary-heading">
         <div className="dashboard-section-header">
           <h2 id="todays-summary-heading" className="dashboard-section-title">
-            Today’s summary (last 24 hours)
+            Summary
           </h2>
-            {isAdmin && (
   <div className="semantic-controls" style={{ padding: 0, background: 'transparent', border: 0 }}>
-    {clinics.length > 1 && (
-      <label>
-        <span>Clinic</span>
-        <select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
-          <option value="">All clinics</option>
-          {clinics.map((c) => (
-            <option key={c.clinic_id} value={c.clinic_id}>
-              {c.clinic_name}
-            </option>
-          ))}
-        </select>
-      </label>
-    )}
+  <label>
+    <span>Window: </span>
+    <select value={windowDays} onChange={(e) => setWindowDays(Number(e.target.value))}>
+      <option value={1}>24 hours</option>
+      <option value={7}>7 days</option>
+      <option value={30}>30 days</option>
+    </select>
+  </label>
 
+  {isAdmin && clinics.length > 1 && (
     <label>
-      <span>Window</span>
-      <select value={windowDays} onChange={(e) => setWindowDays(Number(e.target.value))}>
-        <option value={1}>24 hours</option>
-        <option value={7}>7 days</option>
-        <option value={30}>30 days</option>
+      <span>Clinic</span>
+      <select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
+        <option value="">All clinics</option>
+        {clinics.map((c) => (
+          <option key={c.clinic_id} value={c.clinic_id}>
+            {c.clinic_name}
+          </option>
+        ))}
       </select>
     </label>
-  </div>
-)}
+  )}
+</div>
           <button
             type="button"
             className="dashboard-btn"
