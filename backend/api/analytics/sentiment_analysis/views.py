@@ -59,6 +59,49 @@ _SENTIMENT_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 
 _nlp = None
 
+def _is_platform_admin(request) -> bool:
+    """
+    Platform admin check based on session values set at login/session_check.
+
+    Your seed data includes an 'admin' role, and the Lunax Digital staff record has:
+    - clinic_id = NULL
+    - role_name should resolve to 'admin' at login
+    """
+    role = (request.session.get("role_name") or "").strip().lower()
+    staff_name = (request.session.get("staff_name") or "").strip().lower()
+    staff_email = (request.session.get("staff_email") or "").strip().lower()
+
+    if role == "admin":
+        return True
+
+    if staff_name == "lunax digital":
+        return True
+    if staff_email in {"lunaxdigital", "lunaxdigital@lunaxdigital.com"}:
+        return True
+
+    return False
+
+
+def _resolve_sentiment_clinic_scope(request):
+    """
+    Returns: (clinic_id_or_none, err_response_or_none, scope_string)
+
+    - Non-admin: must have session clinic_id, scope='clinic'
+    - Admin: if ?clinic_id=... provided => scope='clinic', else scope='all'
+    """
+    if _is_platform_admin(request):
+        if not request.session.get("staff_id"):
+            return None, Response({"error": "Authentication required."}, status=status.HTTP_401_UNAUTHORIZED), "all"
+
+        q_clinic_id = (request.query_params.get("clinic_id") or "").strip()
+        if q_clinic_id:
+            return q_clinic_id, None, "clinic"
+        return None, None, "all"
+
+    _, clinic_id, err = require_clinic_staff(request)
+    if err:
+        return None, err, "clinic"
+    return str(clinic_id), None, "clinic"
 
 def get_pipeline():
     """
@@ -77,7 +120,7 @@ def get_pipeline():
             "sentiment-analysis",
             model=_SENTIMENT_MODEL,
             tokenizer=_SENTIMENT_MODEL,
-            device=-1,  # CPU
+            device=-1, 
         )
     return _nlp
 
@@ -141,7 +184,7 @@ def _compute_sentiment_payload(request):
     rest_framework.response.Response
         JSON payload with `meta`, aggregates, and top conversations; or an error response.
     """
-    _, clinic_id, err = require_clinic_staff(request)
+    clinic_id, err, scope = _resolve_sentiment_clinic_scope(request)
     if err:
         return err
 
@@ -164,11 +207,11 @@ def _compute_sentiment_payload(request):
 
     since = timezone.now() - timedelta(days=days)
 
-    qs = (
-        Message.objects.select_related("conversation", "conversation__customer")
-        .filter(conversation__clinic_id=clinic_id, message_timestamp__gte=since)
-        .order_by("message_timestamp")
-    )
+    qs = Message.objects.select_related("conversation", "conversation__customer").filter(message_timestamp__gte=since)
+    if clinic_id is not None:
+        qs = qs.filter(conversation__clinic_id=clinic_id)
+    qs = qs.order_by("message_timestamp")
+
     if sender != "all":
         qs = qs.filter(sender=sender)
 
@@ -181,6 +224,9 @@ def _compute_sentiment_payload(request):
             "max_messages": max_messages,
             "model": _SENTIMENT_MODEL,
             "conversation_count": 0,
+            "scope": scope,
+            "clinic_id": clinic_id,
+            "is_admin": _is_platform_admin(request),
         },
         "computed_at": timezone.now().isoformat(),
         "distribution": {"positive": 0, "neutral": 0, "negative": 0},
@@ -227,6 +273,7 @@ def _compute_sentiment_payload(request):
                 "customer_name": getattr(conv.customer, "customer_name", None),
                 "status": str(conv.status),
                 "last_message_datetime": conv.last_message_datetime.isoformat() if conv.last_message_datetime else None,
+                "clinic_id": str(getattr(conv, "clinic_id", None)) if getattr(conv, "clinic_id", None) is not None else None,
             }
 
     sentiment_over_time = [
