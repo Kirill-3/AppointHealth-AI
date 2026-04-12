@@ -5,6 +5,8 @@ import MostNegativeConversationsBar from './sentiment/charts/MostNegativeConvers
 import MostPositiveConversations from './sentiment/charts/MostPositiveConversations'
 import SentimentByStatus from './sentiment/charts/SentimentByStatus'
 import { computeTrend } from '../../utils/trendUtils'
+import { useEffect, useState } from 'react'
+import { API_BASE } from '../../utils/sentimentUtils'
 
 import '../../styles/Analytics.css'
 import '../../styles/SemanticAnalytics.css'
@@ -91,8 +93,7 @@ function SemanticAnalytics() {
    *  fetchAnalytics: (method?: string) => void
    * }}
    */
-  const { days, setDays, sender, setSender, data, loading, error, fetchAnalytics } = useSentimentAnalytics()
-
+  const { days, setDays, sender, setSender, clinicId, setClinicId, data, loading, error, fetchAnalytics } = useSentimentAnalytics()
   /** @type {Distribution} */
   const distribution = data?.distribution || { positive: 0, neutral: 0, negative: 0 }
 
@@ -127,6 +128,38 @@ function SemanticAnalytics() {
    * - delta7: last7 - prev7 (requires >= 14 daily points)
    */
   const trend = computeTrend(data?.sentiment_over_time)
+
+  const [clinics, setClinics] = useState([])
+  const [clinicsError, setClinicsError] = useState(null)
+  const isAdmin = data?.meta?.is_admin === true
+  const showClinicSelector = isAdmin && clinics.length > 1
+
+    useEffect(() => {
+    let ignore = false
+
+    async function loadClinics() {
+      setClinicsError(null)
+      try {
+        const res = await fetch(`${API_BASE}/api/analytics/clinics/`, { credentials: 'include' })
+        const body = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(body?.error || 'Failed to load clinics')
+
+        if (!ignore) {
+          const list = Array.isArray(body?.clinics) ? body.clinics : []
+          setClinics(list)
+
+          if (!clinicId && list.length === 1) setClinicId(list[0].clinic_id)
+        }
+      } catch (e) {
+        if (!ignore) setClinicsError(e?.message || 'Failed to load clinics')
+      }
+    }
+
+    loadClinics()
+    return () => {
+      ignore = true
+    }
+  }, [clinicId, setClinicId])
 
   return (
     <div>
@@ -165,6 +198,19 @@ function SemanticAnalytics() {
           </select>
         </label>
 
+        {showClinicSelector && (
+          <label>
+            Clinic:{' '}
+            <select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
+              <option value="">All clinics</option>
+              {clinics.map((c) => (
+                <option key={c.clinic_id} value={c.clinic_id}>
+                  {c.clinic_name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <button type="button" className="semantic-btn" onClick={() => fetchAnalytics('POST')} disabled={loading}>
           {loading ? (
             <>
