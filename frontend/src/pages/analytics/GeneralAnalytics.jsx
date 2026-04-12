@@ -97,6 +97,12 @@ function GeneralAnalytics() {
             <div className="general-kpi-label">Appointments Booked</div>
             <div className="general-kpi-desc">Total appointments across all clinics</div>
           </div>
+          <div className="general-kpi-card">
+            <img className="general-kpi-icon-img" src={revenueIcon} alt="Total Revenue" />
+            <div className="general-kpi-value">£{Number(adminStats.total_revenue).toFixed(2)}</div>
+            <div className="general-kpi-label">Revenue</div>
+            <div className="general-kpi-desc">Total revenue from booked appointments across all clinics</div>
+          </div>
         </div>
       )}
 

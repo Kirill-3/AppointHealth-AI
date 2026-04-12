@@ -250,11 +250,23 @@ def admin_stats(request):
     # Total appointments in the system across all clinics
             cur.execute("SELECT COUNT(*) FROM appointments")
             total_appointments = cur.fetchone()[0]
+
+    # Total revenue across all clinics
+            cur.execute(
+                """
+                SELECT COALESCE(SUM(at.appointment_price), 0)
+                FROM appointments a
+                JOIN appointment_types at ON a.appointment_type_id = at.appointment_type_id
+                WHERE a.appointment_status != 'cancelled'
+                """
+            )
+            total_revenue = float(cur.fetchone()[0])
         conn.close()
 
         return JsonResponse({
             "total_clinics": total_clinics,
             "total_appointments": total_appointments,
+            "total_revenue": total_revenue,
         })
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
