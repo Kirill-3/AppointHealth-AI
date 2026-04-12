@@ -10,11 +10,7 @@ from api.conversations.views.queries import get_db_connection
 
 
 def _is_platform_admin(request) -> bool:
-    role = (request.session.get("role_name") or "").strip().lower()
-    staff_name = (request.session.get("staff_name") or "").strip().lower()
-    staff_email = (request.session.get("staff_email") or "").strip().lower()
-    return role == "admin" or staff_name == "lunax digital" or staff_email in {"lunaxdigital", "lunaxdigital@lunaxdigital.com"}
-
+    return (request.session.get("role_name") or "").strip().lower() == "admin"
 
 @api_view(["GET"])
 def list_clinics(request):

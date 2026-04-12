@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { useEffect, useState } from 'react'
+import { API_BASE } from '../utils/sentimentUtils'
 
 import { useConversationsOverview } from '../hooks/useConversationsOverview'
 import ActiveConversationsPanel from '../components/ActiveConversationsPanel'
@@ -7,6 +9,8 @@ import { useGeneralAnalytics } from '../hooks/useGeneralAnalytics'
 import { useLeadsList } from '../hooks/useLeadsList'
 import LeadsPanel from '../components/LeadsPanel'
 import KpiDelta from '../components/KpiDelta'
+import { useGeneralLeaderboard } from '../hooks/useGeneralLeaderboard'
+import AdminLeaderboardTable from '../components/AdminLeaderboardTable'
 
 import '../styles/Dashboard.css'
 
@@ -29,7 +33,39 @@ const MAX_ACTIVE_PREVIEW = 6
  */
 function Dashboard() {
   const navigate = useNavigate()
-  const { logout } = useAuth()
+const { user, logout } = useAuth()
+const isAdmin = (user?.roleName || '').toLowerCase() === 'admin'
+  const [windowDays, setWindowDays] = useState(1)
+
+  const [clinics, setClinics] = useState([])
+  const [clinicId, setClinicId] = useState('') 
+  const [clinicsError, setClinicsError] = useState(null)
+useEffect(() => {
+  if (!isAdmin) return
+
+  let ignore = false
+
+  async function loadClinics() {
+    setClinicsError(null)
+    try {
+      const res = await fetch(`${API_BASE}/api/analytics/clinics/`, { credentials: 'include' })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body?.error || 'Failed to load clinics')
+
+      if (!ignore) {
+        const list = Array.isArray(body?.clinics) ? body.clinics : []
+        setClinics(list)
+      }
+    } catch (e) {
+      if (!ignore) setClinicsError(e?.message || 'Failed to load clinics')
+    }
+  }
+
+  loadClinics()
+  return () => {
+    ignore = true
+  }
+}, [isAdmin])
 
   const {
     loading,
@@ -38,25 +74,26 @@ function Dashboard() {
     toggleStar,
     activeConversations,
     topActive,
-  } = useConversationsOverview({ logout, topN: MAX_ACTIVE_PREVIEW })
-
+} = useConversationsOverview({ logout, topN: MAX_ACTIVE_PREVIEW, enabled: !isAdmin })
   const {
     stats: todaysStats,
     loading: todaysLoading,
     error: todaysError,
-  } = useGeneralAnalytics({ days: 1, offsetDays: 0, enabled: true })
+} = useGeneralAnalytics({ days: windowDays, offsetDays: 0, clinicId, enabled: true })
 
   const {
     stats: prevStats,
     loading: prevLoading,
     error: prevError,
-  } = useGeneralAnalytics({ days: 1, offsetDays: 1, enabled: true })
-
+} = useGeneralAnalytics({ days: windowDays, offsetDays: windowDays, clinicId, enabled: true })
   const {
     leads,
     loading: leadsLoading,
     error: leadsError,
-  } = useLeadsList({ logout, enabled: true })
+} = useLeadsList({ logout, enabled: !isAdmin })
+
+    const { rows: leaderboardRows, loading: leaderboardLoading, error: leaderboardError } =
+    useGeneralLeaderboard({ days: windowDays, offsetDays: 0, enabled: isAdmin })
 
   const topLeads = (leads || []).slice(0, MAX_LEADS_PREVIEW)
 
@@ -101,8 +138,32 @@ function Dashboard() {
       <section aria-labelledby="todays-summary-heading">
         <div className="dashboard-section-header">
           <h2 id="todays-summary-heading" className="dashboard-section-title">
-            Today’s summary (last 24 hours)
+            Summary
           </h2>
+  <div className="semantic-controls" style={{ padding: 0, background: 'transparent', border: 0 }}>
+  <label>
+    <span>Window: </span>
+    <select value={windowDays} onChange={(e) => setWindowDays(Number(e.target.value))}>
+      <option value={1}>24 hours</option>
+      <option value={7}>7 days</option>
+      <option value={30}>30 days</option>
+    </select>
+  </label>
+
+  {isAdmin && clinics.length > 1 && (
+    <label>
+      <span>Clinic</span>
+      <select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
+        <option value="">All clinics</option>
+        {clinics.map((c) => (
+          <option key={c.clinic_id} value={c.clinic_id}>
+            {c.clinic_name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )}
+</div>
           <button
             type="button"
             className="dashboard-btn"
@@ -185,38 +246,63 @@ function Dashboard() {
             </div>
           </dl>
         )}
-      </section>
 
       <hr className="dashboard-divider" />
 
-      <ActiveConversationsPanel
-        totalCount={activeConversations.length}
-        items={topActive}
-        starredSet={starredSet}
-        onToggleStar={toggleStar}
-        onViewAll={() => navigate('/conversations')}
-        onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
+        {isAdmin && (
+  <>
+    {leaderboardLoading ? (
+      <p className="dashboard-muted">Loading leaderboard…</p>
+    ) : leaderboardError ? (
+      <p className="dashboard-error" role="alert">{leaderboardError}</p>
+    ) : (
+      <AdminLeaderboardTable
+        rows={leaderboardRows}
+        onSelectClinic={(id) => navigate(`/analytics/general?clinic_id=${encodeURIComponent(id)}`)}
       />
+    )}
+  </>
+)}
 
-      <hr className="dashboard-divider" />
 
-      <section aria-labelledby="leads-summary-heading">
-        <h2 id="leads-summary-heading" className="dashboard-section-title"></h2>
-
-        {leadsLoading ? (
-          <p className="dashboard-muted">Loading leads…</p>
-        ) : leadsError ? (
-          <p className="dashboard-error" role="alert">{leadsError}</p>
-        ) : (
-          <LeadsPanel
-            totalCount={leads.length}
-            items={topLeads}
-            onViewAll={() => navigate('/conversations/leads')}
-          />
-        )}
       </section>
 
       <hr className="dashboard-divider" />
+
+      {!isAdmin && (
+    <ActiveConversationsPanel
+    totalCount={activeConversations.length}
+    items={topActive}
+    starredSet={starredSet}
+    onToggleStar={toggleStar}
+    onViewAll={() => navigate('/conversations')}
+    onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
+    />
+    )}
+
+      {!isAdmin && (
+  <>
+    <hr className="dashboard-divider" />
+
+    <section aria-labelledby="leads-summary-heading">
+      <h2 id="leads-summary-heading" className="dashboard-section-title"></h2>
+
+      {leadsLoading ? (
+        <p className="dashboard-muted">Loading leads…</p>
+      ) : leadsError ? (
+        <p className="dashboard-error" role="alert">{leadsError}</p>
+      ) : (
+        <LeadsPanel
+          totalCount={leads.length}
+          items={topLeads}
+          onViewAll={() => navigate('/conversations/leads')}
+        />
+      )}
+    </section>
+
+    <hr className="dashboard-divider" />
+  </>
+)}
     </div>
   )
 }

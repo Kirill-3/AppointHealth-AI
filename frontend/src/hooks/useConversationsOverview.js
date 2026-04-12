@@ -32,19 +32,13 @@ const ACTIVE_STATUS_VALUES = new Set(['active'])
  * @param {ConversationsOverviewParams} [params]
  * @returns {ConversationsOverviewResult}
  */
-export function useConversationsOverview({ logout, topN = 6 } = {}) {
-  const {
+export function useConversationsOverview({ logout, topN = 6, enabled = true } = {}) {  const {
     conversations,
     loading: conversationsLoading,
     error: conversationsError,
-  } = useConversationsList({ logout })
+    } = useConversationsList({ logout, enabled })
 
-  const {
-    starredSet,
-    toggleStar,
-    starsLoading,
-    starsError,
-  } = useConversationStars()
+  const { starredSet, toggleStar, starsLoading, starsError } = useConversationStars({ enabled })
 
   const loading = conversationsLoading || starsLoading
   const error = conversationsError || starsError
