@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { useEffect, useState } from 'react'
+import { API_BASE } from '../utils/sentimentUtils'
 
 import { useConversationsOverview } from '../hooks/useConversationsOverview'
 import ActiveConversationsPanel from '../components/ActiveConversationsPanel'
@@ -29,7 +31,38 @@ const MAX_ACTIVE_PREVIEW = 6
  */
 function Dashboard() {
   const navigate = useNavigate()
-  const { logout } = useAuth()
+const { user, logout } = useAuth()
+const isAdmin = (user?.roleName || '').toLowerCase() === 'admin'
+
+  const [clinics, setClinics] = useState([])
+  const [clinicId, setClinicId] = useState('') 
+  const [clinicsError, setClinicsError] = useState(null)
+useEffect(() => {
+  if (!isAdmin) return
+
+  let ignore = false
+
+  async function loadClinics() {
+    setClinicsError(null)
+    try {
+      const res = await fetch(`${API_BASE}/api/analytics/clinics/`, { credentials: 'include' })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body?.error || 'Failed to load clinics')
+
+      if (!ignore) {
+        const list = Array.isArray(body?.clinics) ? body.clinics : []
+        setClinics(list)
+      }
+    } catch (e) {
+      if (!ignore) setClinicsError(e?.message || 'Failed to load clinics')
+    }
+  }
+
+  loadClinics()
+  return () => {
+    ignore = true
+  }
+}, [isAdmin])
 
   const {
     loading,
@@ -38,19 +71,18 @@ function Dashboard() {
     toggleStar,
     activeConversations,
     topActive,
-  } = useConversationsOverview({ logout, topN: MAX_ACTIVE_PREVIEW })
-
+} = useConversationsOverview({ logout, topN: MAX_ACTIVE_PREVIEW, enabled: !isAdmin })
   const {
     stats: todaysStats,
     loading: todaysLoading,
     error: todaysError,
-  } = useGeneralAnalytics({ days: 1, offsetDays: 0, enabled: true })
+  } = useGeneralAnalytics({ days: 1, offsetDays: 0, clinicId, enabled: true })
 
   const {
     stats: prevStats,
     loading: prevLoading,
     error: prevError,
-  } = useGeneralAnalytics({ days: 1, offsetDays: 1, enabled: true })
+  } = useGeneralAnalytics({ days: 1, offsetDays: 1, clinicId, enabled: true })
 
   const {
     leads,
@@ -103,6 +135,19 @@ function Dashboard() {
           <h2 id="todays-summary-heading" className="dashboard-section-title">
             Today’s summary (last 24 hours)
           </h2>
+            {isAdmin && clinics.length > 1 && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              Clinic:
+              <select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
+                <option value="">All clinics</option>
+                {clinics.map((c) => (
+                  <option key={c.clinic_id} value={c.clinic_id}>
+                    {c.clinic_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <button
             type="button"
             className="dashboard-btn"
@@ -189,14 +234,16 @@ function Dashboard() {
 
       <hr className="dashboard-divider" />
 
-      <ActiveConversationsPanel
-        totalCount={activeConversations.length}
-        items={topActive}
-        starredSet={starredSet}
-        onToggleStar={toggleStar}
-        onViewAll={() => navigate('/conversations')}
-        onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
-      />
+      {!isAdmin && (
+    <ActiveConversationsPanel
+    totalCount={activeConversations.length}
+    items={topActive}
+    starredSet={starredSet}
+    onToggleStar={toggleStar}
+    onViewAll={() => navigate('/conversations')}
+    onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
+    />
+    )}
 
       <hr className="dashboard-divider" />
 

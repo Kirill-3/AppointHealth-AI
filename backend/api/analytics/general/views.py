@@ -20,26 +20,43 @@ def _get_db():
         port=db.get("PORT", "5432"),
     )
 
+def _is_platform_admin(request) -> bool:
+    role = (request.session.get("role_name") or "").strip().lower()
+    staff_name = (request.session.get("staff_name") or "").strip().lower()
+    staff_email = (request.session.get("staff_email") or "").strip().lower()
+    return role == "admin" or staff_name == "lunax digital" or staff_email in {"lunaxdigital", "lunaxdigital@lunaxdigital.com"}
 
-def _require_clinic(request):
-    """Extract clinic_id from session; return (clinic_id, error_response)."""
+def _resolve_clinic_scope(request):
+    """
+    Returns (clinic_id_or_none, error_response_or_none).
+
+    - Admin can pass ?clinic_id=<uuid> to select a clinic.
+    - If admin omits clinic_id, stats are aggregated across ALL clinics.
+    - Clinic staff are always scoped to their session clinic_id.
+    """
     staff_id = request.session.get("staff_id")
     if not staff_id:
-        return None, JsonResponse(
-            {"error": "Authentication required."}, status=401
-        )
+        return None, JsonResponse({"error": "Authentication required."}, status=401)
+
+    requested = (request.GET.get("clinic_id") or "").strip()
+
+    if _is_platform_admin(request):
+        return (requested or None), None
+
     clinic_id = request.session.get("clinic_id")
     if not clinic_id:
-        return None, JsonResponse(
-            {"error": "No clinic associated with this account."}, status=403
-        )
+        return None, JsonResponse({"error": "No clinic associated with this account."}, status=403)
+
+    if requested and requested != str(clinic_id):
+        return None, JsonResponse({"error": "Only platform admins may filter by `clinic_id`."}, status=403)
+
     return clinic_id, None
 
 
 @csrf_exempt
 @require_GET
 def general_stats(request):
-    clinic_id, err = _require_clinic(request)
+    clinic_id, err = _resolve_clinic_scope(request)
     if err:
         return err
 
@@ -88,30 +105,47 @@ def general_stats(request):
                 conv_date = ""
                 msg_date = ""
 
+            conv_clinic = "AND clinic_id = %s" if clinic_id else ""
+            appt_clinic = "AND a.clinic_id = %s" if clinic_id else ""
+            msg_clinic = "AND c.clinic_id = %s" if clinic_id else ""
+
+            def _params(*extra):
+                return (clinic_id, *extra) if clinic_id else tuple(extra)
+
             # Total patients (distinct customers who've either conversed or booked)
-            cur.execute(
-                """
+            sql = """
                 SELECT COUNT(DISTINCT customer_id) FROM (
                     SELECT customer_id FROM conversations
-                    WHERE clinic_id = %s {conv}
+                    WHERE 1=1 {conv_clinic} {conv}
                     UNION
                     SELECT a.customer_id FROM appointments a
-                    WHERE a.clinic_id = %s {appt}
+                    WHERE 1=1 {appt_clinic} {appt}
                 ) AS clinic_patients
-                """.format(
-                    conv=conv_date,
-                    appt=appt_date,
-                ),
-                (clinic_id, start_days, end_days, clinic_id, start_days, end_days)
-                if date_filter
-                else (clinic_id, clinic_id),
+            """.format(
+                conv_clinic=("AND clinic_id = %s" if clinic_id else ""),
+                appt_clinic=("AND a.clinic_id = %s" if clinic_id else ""),
+                conv=conv_date,
+                appt=appt_date,
             )
+
+            if clinic_id:
+                if date_filter:
+                    params = (clinic_id, start_days, end_days, clinic_id, start_days, end_days)
+                else:
+                    params = (clinic_id, clinic_id)
+            else:
+                if date_filter:
+                    params = (start_days, end_days, start_days, end_days)
+                else:
+                    params = ()
+
+            cur.execute(sql, params)
             total_patients = cur.fetchone()[0]
 
             # Total appointments
             cur.execute(
-                ("SELECT COUNT(*) FROM appointments a WHERE a.clinic_id = %s " + appt_date),
-                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
+                ("SELECT COUNT(*) FROM appointments a WHERE 1=1 " + appt_clinic + " " + appt_date),
+                _params(start_days, end_days) if date_filter else _params(),
             )
             total_appointments = cur.fetchone()[0]
 
@@ -121,18 +155,19 @@ def general_stats(request):
                 SELECT COALESCE(SUM(at.appointment_price), 0)
                 FROM appointments a
                 JOIN appointment_types at ON a.appointment_type_id = at.appointment_type_id
-                WHERE a.clinic_id = %s
+                WHERE 1=1
+                  {appt_clinic}
                   AND a.appointment_status != 'cancelled'
                   {appt}
-                """.format(appt=appt_date),
-                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
+                """.format(appt_clinic=appt_clinic, appt=appt_date),
+                _params(start_days, end_days) if date_filter else _params(),
             )
             total_revenue = float(cur.fetchone()[0])
 
             # Total conversations (for the selected window)
             cur.execute(
-                ("SELECT COUNT(*) FROM conversations WHERE clinic_id = %s " + conv_date),
-                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
+                ("SELECT COUNT(*) FROM conversations WHERE 1=1 " + conv_clinic + " " + conv_date),
+                _params(start_days, end_days) if date_filter else _params(),
             )
             total_conversations = cur.fetchone()[0]
 
@@ -142,33 +177,37 @@ def general_stats(request):
                 SELECT COUNT(DISTINCT c.conversation_id)
                 FROM conversations c
                 JOIN appointments a ON a.conversation_id = c.conversation_id
-                WHERE c.clinic_id = %s {conv}
-                """.format(conv=(
-                    """
-                    AND c.start_datetime >= NOW() - make_interval(days => %s)
-                    AND c.start_datetime <  NOW() - make_interval(days => %s)
-                    """ if date_filter else ""
-                )),
-                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
+                WHERE 1=1
+                  {c_clinic}
+                  {conv}
+                """.format(
+                    c_clinic=("AND c.clinic_id = %s" if clinic_id else ""),
+                    conv=(
+                        """
+                        AND c.start_datetime >= NOW() - make_interval(days => %s)
+                        AND c.start_datetime <  NOW() - make_interval(days => %s)
+                        """ if date_filter else ""
+                    ),
+                ),
+                _params(start_days, end_days) if date_filter else _params(),
             )
             converted_conversations = cur.fetchone()[0]
 
             conversion_rate = (
-                round((converted_conversations / total_conversations) * 100, 1)
-                if total_conversations > 0 else 0
-            )
-
+            round((converted_conversations / total_conversations) * 100, 1)
+            if total_conversations > 0 else 0
+)
             # Appointments grouped by day of week
             cur.execute(
                 """
                 SELECT EXTRACT(DOW FROM a.appointment_datetime)::int AS dow,
                        COUNT(*)
                 FROM appointments a
-                WHERE a.clinic_id = %s {appt}
+                WHERE 1=1 {appt_clinic} {appt}
                 GROUP BY dow
                 ORDER BY dow
-                """.format(appt=appt_date),
-                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
+                """.format(appt_clinic=appt_clinic, appt=appt_date),
+                _params(start_days, end_days) if date_filter else _params(),
             )
             dow_rows = cur.fetchall()
 
@@ -179,11 +218,11 @@ def general_stats(request):
                        COUNT(*)
                 FROM messages m
                 JOIN conversations c ON m.conversation_id = c.conversation_id
-                WHERE c.clinic_id = %s {msg}
+                WHERE 1=1 {msg_clinic} {msg}
                 GROUP BY hour
                 ORDER BY hour
-                """.format(msg=msg_date),
-                (clinic_id, start_days, end_days) if date_filter else (clinic_id,),
+                """.format(msg_clinic=msg_clinic, msg=msg_date),
+                _params(start_days, end_days) if date_filter else _params(),
             )
             hour_rows = cur.fetchall()
 

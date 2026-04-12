@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchConversationStars, setConversationStar } from '../api/conversationsApi'
 
-export function useConversationStars() {
+export function useConversationStars({ enabled = true } = {}) {
   const [starredSet, setStarredSet] = useState(() => new Set())
   const [starsLoading, setStarsLoading] = useState(true)
   const [starsError, setStarsError] = useState(null)
@@ -23,9 +23,15 @@ export function useConversationStars() {
     }
   }, [])
 
-  useEffect(() => {
+    useEffect(() => {
+    if (!enabled) {
+      setStarsLoading(false)
+      setStarsError(null)
+      setStarredSet(new Set())
+      return
+    }
     refreshStars()
-  }, [refreshStars])
+  }, [refreshStars, enabled])
 
   const isStarred = useCallback((conversationId) => {
     return starredSet.has(String(conversationId))

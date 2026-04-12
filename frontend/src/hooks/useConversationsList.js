@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 const API_BASE = 'http://localhost:8000'
 
-export function useConversationsList({ logout } = {}) {
-  const [conversations, setConversations] = useState([])
+export function useConversationsList({ logout, enabled = true } = {}) {  const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -41,9 +40,15 @@ export function useConversationsList({ logout } = {}) {
     }
   }, [logout])
 
-  useEffect(() => {
+    useEffect(() => {
+    if (!enabled) {
+      setLoading(false)
+      setError(null)
+      setConversations([])
+      return
+    }
     refreshConversations()
-  }, [refreshConversations])
+  }, [refreshConversations, enabled])
 
   return {
     conversations,
