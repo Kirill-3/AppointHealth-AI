@@ -90,7 +90,7 @@ useEffect(() => {
     leads,
     loading: leadsLoading,
     error: leadsError,
-  } = useLeadsList({ logout, enabled: true })
+} = useLeadsList({ logout, enabled: !isAdmin })
 
     const { rows: leaderboardRows, loading: leaderboardLoading, error: leaderboardError } =
     useGeneralLeaderboard({ days: windowDays, offsetDays: 0, enabled: isAdmin })
@@ -277,25 +277,29 @@ useEffect(() => {
     />
     )}
 
-      <hr className="dashboard-divider" />
+      {!isAdmin && (
+  <>
+    <hr className="dashboard-divider" />
 
-      <section aria-labelledby="leads-summary-heading">
-        <h2 id="leads-summary-heading" className="dashboard-section-title"></h2>
+    <section aria-labelledby="leads-summary-heading">
+      <h2 id="leads-summary-heading" className="dashboard-section-title"></h2>
 
-        {leadsLoading ? (
-          <p className="dashboard-muted">Loading leads…</p>
-        ) : leadsError ? (
-          <p className="dashboard-error" role="alert">{leadsError}</p>
-        ) : (
-          <LeadsPanel
-            totalCount={leads.length}
-            items={topLeads}
-            onViewAll={() => navigate('/conversations/leads')}
-          />
-        )}
-      </section>
+      {leadsLoading ? (
+        <p className="dashboard-muted">Loading leads…</p>
+      ) : leadsError ? (
+        <p className="dashboard-error" role="alert">{leadsError}</p>
+      ) : (
+        <LeadsPanel
+          totalCount={leads.length}
+          items={topLeads}
+          onViewAll={() => navigate('/conversations/leads')}
+        />
+      )}
+    </section>
 
-      <hr className="dashboard-divider" />
+    <hr className="dashboard-divider" />
+  </>
+)}
     </div>
   )
 }
