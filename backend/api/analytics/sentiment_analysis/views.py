@@ -89,14 +89,33 @@ def _resolve_sentiment_clinic_scope(request):
     - Non-admin: must have session clinic_id, scope='clinic'
     - Admin: if ?clinic_id=... provided => scope='clinic', else scope='all'
     """
+    import uuid
+
+    requested_clinic_id = (request.query_params.get("clinic_id") or "").strip()
+
     if _is_platform_admin(request):
         if not request.session.get("staff_id"):
             return None, Response({"error": "Authentication required."}, status=status.HTTP_401_UNAUTHORIZED), "all"
 
-        q_clinic_id = (request.query_params.get("clinic_id") or "").strip()
-        if q_clinic_id:
-            return q_clinic_id, None, "clinic"
+        if requested_clinic_id:
+            try:
+                uuid.UUID(requested_clinic_id)
+            except Exception:
+                return (
+                    None,
+                    Response({"error": "`clinic_id` must be a valid UUID."}, status=status.HTTP_400_BAD_REQUEST),
+                    "clinic",
+                )
+            return requested_clinic_id, None, "clinic"
+
         return None, None, "all"
+
+    if requested_clinic_id:
+        return (
+            None,
+            Response({"error": "Only platform admins may filter by `clinic_id`."}, status=status.HTTP_403_FORBIDDEN),
+            "clinic",
+        )
 
     _, clinic_id, err = require_clinic_staff(request)
     if err:

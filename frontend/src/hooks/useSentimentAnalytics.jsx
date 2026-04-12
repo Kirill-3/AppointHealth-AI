@@ -82,19 +82,24 @@ export function useSentimentAnalytics() {
   /** Which sender's messages to include in the analysis. */
   const [sender, setSender] = useState('customer')
 
+  const [clinicId, setClinicId] = useState('')
+
   /** @type {[SemanticAnalyticsResponse|null, Function]} */
   const [data, setData] = useState(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  const query = useMemo(() => {
+    const query = useMemo(() => {
     const params = new URLSearchParams({
       days: String(days ?? 14),
       sender,
     })
+
+    if (clinicId) params.set('clinic_id', clinicId)
+
     return params.toString()
-  }, [days, sender])
+  }, [days, sender, clinicId])
 
   const fetchAnalytics = useCallback(
     /**
@@ -135,11 +140,13 @@ export function useSentimentAnalytics() {
     fetchAnalytics('GET')
   }, [fetchAnalytics])
 
-  return {
+   return {
     days,
     setDays,
     sender,
     setSender,
+    clinicId,
+    setClinicId,
     data,
     loading,
     error,

@@ -22,8 +22,10 @@ api.analytics.sentiment_analysis.views
 from django.urls import path
 
 from .views import refresh_sentiment_analytics, sentiment_analytics
+from .clinic_list import list_clinics
 
 urlpatterns = [
     path("sentiment/", sentiment_analytics, name="sentiment_analytics"),
     path("sentiment/refresh/", refresh_sentiment_analytics, name="refresh_sentiment_analytics"),
+    path("clinics/", list_clinics, name="list_clinics"),
 ]
