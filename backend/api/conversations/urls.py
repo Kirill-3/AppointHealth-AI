@@ -3,7 +3,7 @@ from . import views
 
 urlpatterns = [
     path('', views.get_conversations, name='get_conversations'),
-    path('<uuid:conversation_id>/messages/', views.get_conversation_messages, name='get_conversation_messages'),
+    path('<uuid:conversation_id>/load-messages/', views.get_conversation_messages, name='get_conversation_messages'),
     path('<uuid:conversation_id>/', views.update_conversation, name='update_conversation'),
     path('<uuid:conversation_id>/patient/', views.update_patient_details, name='update_patient_details'),
     path('conversation-stars/', views.conversation_stars_list),
