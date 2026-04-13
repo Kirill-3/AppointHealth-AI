@@ -16,6 +16,7 @@ import {
 
 import ConversationTimeline from '../../components/ConversationTimeline'
 import MessageComposer from '../../components/MessageComposer'
+import AiToggleButton from '../../components/AiToggleButton'
 
 function ConversationDetail() {
   const { conversationId } = useParams()
@@ -256,6 +257,12 @@ function ConversationDetail() {
             <h1>{conversation.customer_name}</h1>
 
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <AiToggleButton 
+                      key={conversation.conversation_id}
+                      conversationId={conversation.conversation_id} 
+                      initialAiStatus={Boolean(conversation.ai_enabled)}
+                      currentStatus={conversation.status}
+              />
               <span className={`status-badge ${conversation.status}`}>
                 {conversation.status}
               </span>
