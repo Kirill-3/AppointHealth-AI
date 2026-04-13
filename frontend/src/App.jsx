@@ -5,7 +5,6 @@ import ClinicDetails from "./pages/clinic-info/ClinicDetails"
 import ClinicAISetup from './pages/clinic-info/ClinicAiSetup'
 import ClinicStaff from "./pages/clinic-info/ClinicStaff"
 import ClinicCommunications from "./pages/clinic-info/ClinicCommunications"
-import AutomationEmail from './pages/clinic-info/AutomationEmail'
 import ConversationsLayout from './pages/conversations/ConversationsLayout'
 import ConversationsList from './pages/conversations/Conversations'
 import ConversationDetail from './pages/conversations/ConversationDetail'
@@ -59,7 +58,6 @@ function AppShell() {
             <Route index element={<AllClinics />} />
             <Route path="all-clinic-details" element={<AllClinicDetails />} />
           </Route>
-          <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Navigate to="/" replace />} />
 
           <Route path="/clinic-info" element={<ClinicInfoLayout />}>

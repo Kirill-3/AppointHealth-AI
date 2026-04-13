@@ -39,13 +39,16 @@ function AllClinics() {
   }, [])
 
   const clinicCount = useMemo(() => clinics.length, [clinics])
+  const openClinicDashboard = (clinicId) => {
+    navigate(`/?clinic_id=${clinicId}`)
+  }
 
   return (
     <div className="admin-dashboard-page">
       <div className="admin-dashboard-header">
         <div>
           <h1>Admin Dashboard</h1>
-          <p>Select a clinic to open its dashboard, clinic info, conversations and analytics.</p>
+          <p>Select a clinic to open its dashboard.</p>
         </div>
         <div className="admin-dashboard-summary-card">
           <span className="admin-summary-label">Total clinics</span>
@@ -67,11 +70,11 @@ function AllClinics() {
               className="admin-clinic-card"
               role="button"
               tabIndex={0}
-              onClick={() => navigate(`/clinics/${clinic.clinic_id}/dashboard`)}
+              onClick={() => openClinicDashboard(clinic.clinic_id)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
-                  navigate(`/clinics/${clinic.clinic_id}/dashboard`)
+                  openClinicDashboard(clinic.clinic_id)
                 }
               }}
             >
@@ -97,34 +100,13 @@ function AllClinics() {
               </div>
 
               <div className="admin-clinic-card-actions">
-                <button
-                  type="button"
-                  className="admin-card-link"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    navigate(`/clinic-/info/details`)
-                  }}
-                >
-                  Clinic info
-                </button>
-
-                <button
-                  type="button"
-                  className="admin-card-link"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    navigate(`/analytics/general`)
-                  }}
-                >
-                  Analytics
-                </button>
 
                 <button
                   type="button"
                   className="admin-card-primary"
                   onClick={(e) => {
                     e.stopPropagation()
-                    navigate(`/`)
+                    openClinicDashboard(clinic.clinic_id)
                   }}
                 >
                   View clinic

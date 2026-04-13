@@ -129,7 +129,6 @@
   margin-top: 1.5rem;
 }
 
-.admin-card-link,
 .admin-card-primary {
   border: none;
   border-radius: 999px;
@@ -137,15 +136,6 @@
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-}
-
-.admin-card-link {
-  background: #f3f4f6;
-  color: #111827;
-}
-
-.admin-card-link:hover {
-  background: #2980fa;
 }
 
 .admin-card-primary {
