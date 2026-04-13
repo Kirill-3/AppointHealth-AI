@@ -3,14 +3,13 @@ import "../../styles/ClinicInfo.css"
 
 function AllClinicsLayout() {
   const tabs = [
-    { name: "All Clinics", path: "" }, // default tab
-    { name: "New Clinics", path: "new-clinics" },
+    { name: "All Clinics", path: "" }, 
+    { name: "All Clinic Details", path: "all-clinic-details" },
   ]
 
   return (
     <div className="clinic-container">
 
-      {/* Top Tabs */}
       <div className="tabs">
         {tabs.map((tab) => (
           <NavLink
@@ -26,7 +25,6 @@ function AllClinicsLayout() {
         ))}
       </div>
 
-      {/* Active tab content */}
       <div className="tab-content">
         <Outlet />
       </div>
