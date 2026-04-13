@@ -22,6 +22,14 @@ class ClinicSerializer(serializers.ModelSerializer):
         model = Clinic
         fields = "__all__"
 
+class ClinicCardSerializer(serializers.Serializer):
+    clinic_id = serializers.UUIDField()
+    clinic_name = serializers.CharField()
+    email = serializers.CharField(allow_null=True, required=False)
+    phone = serializers.CharField(allow_null=True, required=False)
+    city = serializers.CharField(allow_null=True, required=False)
+    country = serializers.CharField(allow_null=True, required=False)
+
 class ClinicDetailSerializer(serializers.ModelSerializer):
     clinic = ClinicSerializer()
 

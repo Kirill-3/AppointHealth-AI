@@ -30,7 +30,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import generics
 from .models import Clinic, ClinicDetail, AutomationEmail, Staff
-from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, AutomationEmailSerializer, StaffSerializer, StaffUpdateSerializer, StaffCreateSerializer
+from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, AutomationEmailSerializer, StaffSerializer, StaffUpdateSerializer, StaffCreateSerializer, ClinicCardSerializer
 from rest_framework import status
 
 
@@ -201,25 +201,56 @@ class StaffDeleteView(APIView):
 class ClinicListView(APIView):
     def get(self, request):
         clinics = Clinic.objects.all()
-        data = [
-            {
-                "clinic_id": c.clinic_id,
-                "clinic_name": c.clinic_name
-            }
-            for c in clinics
-        ]
-        return Response(data)
+        data = []
+        for clinic in clinics:
+            detail = ClinicDetail.objects.filter(clinic=clinic).first()
+
+            data.append({
+                "clinic_id": clinic.clinic_id,
+                "clinic_name": clinic.clinic_name,
+                "email": detail.email if detail else None,
+                "phone": detail.phone if detail else None,
+                "city": detail.city if detail else None,
+                "country": detail.country if detail else None,
+            })
+
+        serializer = ClinicCardSerializer(data, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
         
 
 class ClinicDetailByIdView(APIView):
     def get(self, request, clinic_id):
         try:
             clinic = Clinic.objects.get(clinic_id=clinic_id)
-            clinic_detail = ClinicDetail.objects.get(clinic=clinic)
         except Clinic.DoesNotExist:
-            return Response({"error": "Clinic not found"}, status=404)
+            return Response(
+                {"error": "Clinic not found"}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        try:
+            clinic_detail = ClinicDetail.objects.get(clinic=clinic)
         except ClinicDetail.DoesNotExist:
-            return Response({"error": "Clinic details not found"}, status=404)
+            return Response(
+                {
+                    "clinic": {
+                        "clinic_id": clinic.clinic_id,
+                        "clinic_name": clinic.clinic_name,
+                    },
+                    "email": None,
+                    "phone": None,
+                    "website": None,
+                    "street": None,
+                    "city": None,
+                    "postcode": None,
+                    "country": None,
+                    "operating_hours": None,
+                    "services": None,
+                    "social_media": None,
+                },
+                status=status.HTTP_200_OK
+            )
 
         serializer = ClinicDetailSerializer(clinic_detail)
-        return Response(serializer.data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
