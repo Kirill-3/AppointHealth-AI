@@ -39,7 +39,7 @@
 
 .admin-summary-label {
   color: #6b7280;
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   margin-bottom: 0.35rem;
 }
 
@@ -50,12 +50,13 @@
 
 .admin-clinic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: 1fr;
   gap: 1.5rem;
+  align-items: stretch;
 }
 
 .admin-clinic-card {
-  width: 100%;
+  width: 95%;
   text-align: left;
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -97,7 +98,7 @@
   border-radius: 999px;
   background: #ecfdf3;
   color: #15803d;
-  font-size: 0.85rem;
+  font-size: 1.2rem;
   font-weight: 600;
 }
 
@@ -110,14 +111,14 @@
 
 .admin-detail-label {
   display: block;
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: #6b7280;
   margin-bottom: 0.35rem;
 }
 
 .admin-clinic-details strong {
   color: #111827;
-  font-size: 0.98rem;
+  font-size: 1.2rem;
   word-break: break-word;
 }
 
@@ -133,6 +134,7 @@
   border: none;
   border-radius: 999px;
   padding: 0.7rem 1rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -143,7 +145,7 @@
 }
 
 .admin-card-link:hover {
-  background: #e5e7eb;
+  background: #2980fa;
 }
 
 .admin-card-primary {
@@ -152,7 +154,7 @@
 }
 
 .admin-card-primary:hover {
-  background: #1f2937;
+  background: #2980fa;
 }
 
 .admin-dashboard-muted {
