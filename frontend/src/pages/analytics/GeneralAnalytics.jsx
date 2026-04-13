@@ -6,8 +6,8 @@ import patientsIcon from '../../assets/patients-icon.png'
 import calendarIcon from '../../assets/Calendar-icon.png'
 import revenueIcon from '../../assets/revenue-icon.png'
 import conversionIcon from '../../assets/conversion-icon.png'
-import clinicIcon from '../../assets/clinic-icon.png'
-import conversationIcon from '../../assets/conversation-icon.jpg'
+import clinicIcon from '../../assets/clinic-icon-blue.png'
+import conversationIcon from '../../assets/conversations-icon-blue.png'
 import '../../styles/Analytics.css'
 
 const TIME_FILTERS = [
