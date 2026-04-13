@@ -20,7 +20,7 @@ import Sidebar from './components/Sidebar'
 import InterestForm from './pages/InterestForm'
 import AllClinicsLayout from './pages/all-clinics/AllClinicsLayout'
 import AllClinics from './pages/all-clinics/AllClinics' 
-import NewClinics from './pages/all-clinics/NewClinics'
+import AllClinicDetails from './pages/all-clinics/AllClinicDetails'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
@@ -57,7 +57,7 @@ function AppShell() {
           <Route path="/register" element={<AdminRegisterRoute />} />
           <Route path="/all-clinics" element={<AllClinicsLayout />}>
             <Route index element={<AllClinics />} />
-            <Route path="new-clinics" element={<NewClinics />} />
+            <Route path="all-clinic-details" element={<AllClinicDetails />} />
           </Route>
           <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Navigate to="/" replace />} />
