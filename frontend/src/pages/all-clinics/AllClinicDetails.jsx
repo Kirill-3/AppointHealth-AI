@@ -10,7 +10,15 @@ function AllClinicDetails() {
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
-  const weekOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const weekOrder = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
 
   const [editingSection, setEditingSection] = useState({
     keyInfo: false,
@@ -25,10 +33,12 @@ function AllClinicDetails() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
+
   const [street, setStreet] = useState("");
   const [city, setCity] = useState("");
   const [postcode, setPostcode] = useState("");
   const [country, setCountry] = useState("");
+
   const [hours, setHours] = useState({});
   const [services, setServices] = useState([]);
   const [social, setSocial] = useState({});
@@ -36,52 +46,49 @@ function AllClinicDetails() {
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/clinic-info/clinics/")
       .then((res) => res.json())
-      .then((data) => setClinics(data))
-      .catch((err) => console.error(err));
+      .then((data) => setClinics(data || []))
+      .catch(console.error);
   }, []);
 
   const fetchClinicDetails = (id) => {
     setLoading(true);
 
     fetch(`http://127.0.0.1:8000/api/clinic-info/clinics/${id}/`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Clinic details not found");
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((clinic) => {
-        setClinicId(clinic.clinic?.clinic_id);
-        setClinicName(clinic.clinic?.clinic_name || "");
+        const base = clinic?.clinic || {};
 
-        setPhone(clinic.phone || "");
-        setEmail(clinic.email || "");
-        setWebsite(clinic.website || "");
+        setClinicId(base?.clinic_id || id);
+        setClinicName(base?.clinic_name || "");
 
-        setStreet(clinic.street || "");
-        setCity(clinic.city || "");
-        setPostcode(clinic.postcode || "");
-        setCountry(clinic.country || "");
+        setPhone(clinic?.phone || "");
+        setEmail(clinic?.email || "");
+        setWebsite(clinic?.website || "");
 
-        setHours(clinic.operating_hours || {});
-        setServices(clinic.services || []);
-        setSocial(clinic.social_media || {});
+        setStreet(clinic?.street || "");
+        setCity(clinic?.city || "");
+        setPostcode(clinic?.postcode || "");
+        setCountry(clinic?.country || "");
+
+        setHours(clinic?.operating_hours || {});
+        setServices(clinic?.services || []);
+        setSocial(clinic?.social_media || {});
 
         setLoading(false);
       })
-      .catch((err) => {
-        console.error(err);
-        setLoading(false);
-      });
+      .catch(() => setLoading(false));
   };
 
   const handleSelectClinic = (e) => {
     const id = e.target.value;
     setSelectedClinicId(id);
-
     if (id) fetchClinicDetails(id);
   };
 
   const toggleEdit = async (section) => {
-    if (editingSection[section]) {
+    const isEditing = editingSection[section];
+
+    if (isEditing) {
       const payload = {
         clinic_id: clinicId,
         clinic_name: clinicName,
@@ -98,7 +105,7 @@ function AllClinicDetails() {
       };
 
       try {
-        const response = await fetch(
+        const res = await fetch(
           "http://127.0.0.1:8000/api/clinic-info/update/",
           {
             method: "POST",
@@ -107,17 +114,17 @@ function AllClinicDetails() {
           }
         );
 
-        if (!response.ok) throw new Error("Failed update");
+        if (!res.ok) throw new Error();
 
         setPopupMessage("Saved successfully!");
         setShowPopup(true);
 
         setEditingSection((prev) => ({ ...prev, [section]: false }));
-      } catch (err) {
-        console.error(err);
+      } catch {
         setPopupMessage("Error saving changes");
         setShowPopup(true);
       }
+
       return;
     }
 
@@ -129,7 +136,6 @@ function AllClinicDetails() {
       <h1>All Clinic Details</h1>
 
       <div className="clinic-select">
-        <label>Select Clinic:</label>
         <select value={selectedClinicId} onChange={handleSelectClinic}>
           <option value="">-- Select a clinic --</option>
           {clinics.map((c) => (
@@ -145,17 +151,48 @@ function AllClinicDetails() {
           <div className="clinic-card">
             <div className="card-header">
               <h2>Key Information</h2>
-              <button onClick={() => toggleEdit("keyInfo")} className="edit-btn">
+              <button onClick={() => toggleEdit("keyInfo")}>
                 {editingSection.keyInfo ? "Save" : "Edit"}
               </button>
             </div>
 
-            <table className="info-table">
+            <table>
               <tbody>
-                <tr><td className="label">Clinic Name</td><td>{clinicName}</td></tr>
-                <tr><td className="label">Phone</td><td>{phone}</td></tr>
-                <tr><td className="label">Email</td><td>{email}</td></tr>
-                <tr><td className="label">Website</td><td>{website}</td></tr>
+                <tr>
+                  <td>Clinic Name</td>
+                  <td>
+                    {editingSection.keyInfo ? (
+                      <input value={clinicName} onChange={(e) => setClinicName(e.target.value)} />
+                    ) : clinicName}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>Phone</td>
+                  <td>
+                    {editingSection.keyInfo ? (
+                      <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+                    ) : phone}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>Email</td>
+                  <td>
+                    {editingSection.keyInfo ? (
+                      <input value={email} onChange={(e) => setEmail(e.target.value)} />
+                    ) : email}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>Website</td>
+                  <td>
+                    {editingSection.keyInfo ? (
+                      <input value={website} onChange={(e) => setWebsite(e.target.value)} />
+                    ) : website}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -163,17 +200,48 @@ function AllClinicDetails() {
           <div className="clinic-card">
             <div className="card-header">
               <h2>Location</h2>
-              <button onClick={() => toggleEdit("location")} className="edit-btn">
+              <button onClick={() => toggleEdit("location")}>
                 {editingSection.location ? "Save" : "Edit"}
               </button>
             </div>
 
-            <table className="info-table">
+            <table>
               <tbody>
-                <tr><td className="label">Street</td><td>{street}</td></tr>
-                <tr><td className="label">City</td><td>{city}</td></tr>
-                <tr><td className="label">Postcode</td><td>{postcode}</td></tr>
-                <tr><td className="label">Country</td><td>{country}</td></tr>
+                <tr>
+                  <td>Street</td>
+                  <td>
+                    {editingSection.location ? (
+                      <input value={street} onChange={(e) => setStreet(e.target.value)} />
+                    ) : street}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>City</td>
+                  <td>
+                    {editingSection.location ? (
+                      <input value={city} onChange={(e) => setCity(e.target.value)} />
+                    ) : city}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>Postcode</td>
+                  <td>
+                    {editingSection.location ? (
+                      <input value={postcode} onChange={(e) => setPostcode(e.target.value)} />
+                    ) : postcode}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>Country</td>
+                  <td>
+                    {editingSection.location ? (
+                      <input value={country} onChange={(e) => setCountry(e.target.value)} />
+                    ) : country}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -181,34 +249,62 @@ function AllClinicDetails() {
           <div className="clinic-card">
             <div className="card-header">
               <h2>Operating Hours</h2>
-              <button onClick={() => toggleEdit("hours")} className="edit-btn">
+              <button onClick={() => toggleEdit("hours")}>
                 {editingSection.hours ? "Save" : "Edit"}
               </button>
             </div>
 
-            <table className="info-table">
+            <table>
               <tbody>
                 {weekOrder.map((day) => (
                   <tr key={day}>
-                    <td className="label">{day}</td>
-                    <td>{hours?.[day] || "-"}</td>
+                    <td>{day}</td>
+                    <td>
+                      {editingSection.hours ? (
+                        <input
+                          value={hours[day] || ""}
+                          onChange={(e) =>
+                            setHours((prev) => ({
+                              ...prev,
+                              [day]: e.target.value,
+                            }))
+                          }
+                        />
+                      ) : (
+                        hours[day] || "-"
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
+          {/* SERVICES */}
           <div className="clinic-card">
             <div className="card-header">
               <h2>Services</h2>
-              <button onClick={() => toggleEdit("services")} className="edit-btn">
+              <button onClick={() => toggleEdit("services")}>
                 {editingSection.services ? "Save" : "Edit"}
               </button>
             </div>
 
             <ul>
-              {(services || []).map((s, i) => (
-                <li key={i}>{s}</li>
+              {services.map((s, i) => (
+                <li key={i}>
+                  {editingSection.services ? (
+                    <input
+                      value={s}
+                      onChange={(e) => {
+                        const updated = [...services];
+                        updated[i] = e.target.value;
+                        setServices(updated);
+                      }}
+                    />
+                  ) : (
+                    s
+                  )}
+                </li>
               ))}
             </ul>
           </div>
@@ -216,17 +312,31 @@ function AllClinicDetails() {
           <div className="clinic-card">
             <div className="card-header">
               <h2>Social</h2>
-              <button onClick={() => toggleEdit("social")} className="edit-btn">
+              <button onClick={() => toggleEdit("social")}>
                 {editingSection.social ? "Save" : "Edit"}
               </button>
             </div>
 
-            <table className="info-table">
+            <table>
               <tbody>
-                {Object.entries(social || {}).map(([k, v]) => (
+                {Object.entries(social).map(([k, v]) => (
                   <tr key={k}>
-                    <td className="label">{k}</td>
-                    <td>{v}</td>
+                    <td>{k}</td>
+                    <td>
+                      {editingSection.social ? (
+                        <input
+                          value={v}
+                          onChange={(e) =>
+                            setSocial((prev) => ({
+                              ...prev,
+                              [k]: e.target.value,
+                            }))
+                          }
+                        />
+                      ) : (
+                        v
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -236,7 +346,6 @@ function AllClinicDetails() {
           {showPopup && (
             <div className="popup-overlay" onClick={() => setShowPopup(false)}>
               <div className="popup-box" onClick={(e) => e.stopPropagation()}>
-                <button className="popup-close" onClick={() => setShowPopup(false)}>×</button>
                 <p>{popupMessage}</p>
               </div>
             </div>
@@ -244,7 +353,7 @@ function AllClinicDetails() {
         </>
       )}
 
-      {loading && <p>Loading clinic data...</p>}
+      {loading && <p>Loading...</p>}
     </div>
   );
 }
