@@ -27,16 +27,19 @@ INSERT INTO clinic_details (
     operating_hours,
     services,
     social_media
-) VALUES (
+) VALUES 
+
+-- 🟢 Cardiff Central Clinic (already working, included for completeness)
+(
     gen_random_uuid(),
-    'c0000000-0000-0000-0000-000000000001',  -- Cardiff Central Clinic
+    'c0000000-0000-0000-0000-000000000001',
     '029 1234 5678',
     'info@cardiffspine.co.uk',
     'www.cardiffspine.co.uk',
     '123 Queen Street',
     'Cardiff',
     'CF10 1AA',
-    'United Kingdom',  -- <- this is fine now
+    'United Kingdom',
     '{
         "Monday": "9:00 AM - 5:00 PM",
         "Tuesday": "9:00 AM - 5:00 PM",
@@ -56,6 +59,68 @@ INSERT INTO clinic_details (
         "Facebook": "facebook.com/CardiffSpine",
         "Instagram": "@cardiffspine",
         "Twitter": "@CardiffSpineChiro"
+    }'::jsonb
+),
+
+-- 🔵 Swansea Bay Clinic
+(
+    gen_random_uuid(),
+    'c0000000-0000-0000-0000-000000000002',
+    '01792 123456',
+    'info@swanseabayclinic.co.uk',
+    'www.swanseabayclinic.co.uk',
+    '45 Marina Road',
+    'Swansea',
+    'SA1 1AB',
+    'United Kingdom',
+    '{
+        "Monday": "8:30 AM - 5:30 PM",
+        "Tuesday": "8:30 AM - 5:30 PM",
+        "Wednesday": "8:30 AM - 5:30 PM",
+        "Thursday": "8:30 AM - 5:30 PM",
+        "Friday": "8:30 AM - 4:00 PM",
+        "Saturday": "Closed",
+        "Sunday": "Closed"
+    }'::jsonb,
+    '[
+        "Physiotherapy",
+        "Sports Massage",
+        "Rehabilitation"
+    ]'::jsonb,
+    '{
+        "Facebook": "facebook.com/SwanseaBayClinic",
+        "Instagram": "@swanseabayclinic"
+    }'::jsonb
+),
+
+-- 🟣 Newport Health Clinic
+(
+    gen_random_uuid(),
+    'c0000000-0000-0000-0000-000000000003',
+    '01633 654321',
+    'contact@newporthealthclinic.co.uk',
+    'www.newporthealthclinic.co.uk',
+    '78 High Street',
+    'Newport',
+    'NP20 1GH',
+    'United Kingdom',
+    '{
+        "Monday": "9:00 AM - 6:00 PM",
+        "Tuesday": "9:00 AM - 6:00 PM",
+        "Wednesday": "9:00 AM - 6:00 PM",
+        "Thursday": "9:00 AM - 6:00 PM",
+        "Friday": "9:00 AM - 5:00 PM",
+        "Saturday": "10:00 AM - 2:00 PM",
+        "Sunday": "Closed"
+    }'::jsonb,
+    '[
+        "General Practice",
+        "Health Screening",
+        "Vaccinations"
+    ]'::jsonb,
+    '{
+        "Facebook": "facebook.com/NewportHealthClinic",
+        "Twitter": "@NewportHealth"
     }'::jsonb
 );
 
