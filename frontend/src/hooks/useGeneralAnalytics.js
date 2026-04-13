@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useActiveClinicId from './useActiveClinicId'
 
 const API_BASE = 'http://localhost:8000'
 
@@ -24,6 +25,7 @@ export function useGeneralAnalytics({ days = 'all', offsetDays = 0, enabled = tr
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(Boolean(enabled))
   const [error, setError] = useState(null)
+  const activeClinicId = useActiveClinicId()
 
   useEffect(() => {
     if (!enabled) return
@@ -35,6 +37,7 @@ export function useGeneralAnalytics({ days = 'all', offsetDays = 0, enabled = tr
     const qs = new URLSearchParams()
     qs.set('days', String(days))
     if (offsetDays) qs.set('offset_days', String(offsetDays))
+    if (activeClinicId) qs.set('clinic_id', String(activeClinicId))
 
     fetch(`${API_BASE}/api/analytics/general/stats/?${qs.toString()}`, {
       credentials: 'include',
@@ -63,7 +66,7 @@ export function useGeneralAnalytics({ days = 'all', offsetDays = 0, enabled = tr
       })
 
     return () => controller.abort()
-  }, [days, offsetDays, enabled])
+  }, [days, offsetDays, enabled, activeClinicId])
 
   return { stats, loading, error }
 }

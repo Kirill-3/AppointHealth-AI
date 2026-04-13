@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import useActiveClinicId from './useActiveClinicId'
 
 const API_BASE = 'http://localhost:8000'
 
@@ -7,12 +8,17 @@ export function useConversationsList({ logout } = {}) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const activeClinicId = useActiveClinicId()
+
   const refreshConversations = useCallback(async () => {
     setLoading(true)
     setError(null)
 
     try {
-      const res = await fetch(`${API_BASE}/api/conversations/`, {
+      const qs = new URLSearchParams()
+      if (activeClinicId) qs.set('clinic_id', String(activeClinicId))
+
+      const res = await fetch(`${API_BASE}/api/conversations/?${qs.toString()}`, {
         credentials: 'include',
       })
 
@@ -39,7 +45,7 @@ export function useConversationsList({ logout } = {}) {
       setConversations([])
       setLoading(false)
     }
-  }, [logout])
+  }, [logout, activeClinicId])
 
   useEffect(() => {
     refreshConversations()

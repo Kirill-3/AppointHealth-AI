@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { API_BASE } from '../utils/sentimentUtils'
+import useActiveClinicId from './useActiveClinicId'
 
 /**
  * @typedef {Object} SemanticAnalyticsMeta
@@ -88,13 +89,20 @@ export function useSentimentAnalytics() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
+  const activeClinicId = useActiveClinicId()
+
   const query = useMemo(() => {
-    const params = new URLSearchParams({
-      days: String(days ?? 14),
-      sender,
-    })
-    return params.toString()
-  }, [days, sender])
+  const params = new URLSearchParams({
+    days: String(days ?? 14),
+    sender,
+  })
+
+  if (activeClinicId) {
+    params.set('clinic_id', String(activeClinicId))
+  }
+
+  return params.toString()
+}, [days, sender, activeClinicId])
 
   const fetchAnalytics = useCallback(
     /**

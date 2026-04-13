@@ -14,18 +14,23 @@ async function toJsonOrThrow(res, fallbackMessage) {
   throw new Error(text || fallbackMessage || `Request failed (${res.status})`)
 }
 
-export async function fetchConversationDetail(conversationId) {
-  const res = await fetch(`${API_BASE}/conversations/${conversationId}/messages/`, {
+export async function fetchConversationDetail(conversationId, clinicId) {
+  const qs = new URLSearchParams()
+  if (clinicId) qs.set('clinic_id', clinicId)
+  const res = await fetch(`${API_BASE}/api/conversations/${conversationId}/?${qs.toString()}`, {
     credentials: 'include',
   })
   return toJsonOrThrow(res, 'Conversation not found')
 }
 
-export async function patchConversation(conversationId, payload) {
-  const res = await fetch(`${API_BASE}/conversations/${conversationId}/`, {
+export async function patchConversation(conversationId, data, clinicId) {
+  const qs = new URLSearchParams()
+  if (clinicId) qs.set('clinic_id', clinicId)
+  
+    const res = await fetch(`${API_BASE}/api/conversations/${conversationId}/?${qs.toString()}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(data),
     credentials: 'include',
   })
   return toJsonOrThrow(res, 'Failed to update conversation')

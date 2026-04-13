@@ -17,6 +17,23 @@ from rest_framework import serializers
 from .models import Clinic, ClinicDetail, AutomationEmail, Staff, Role
 import uuid
 
+class AdminClinicListSerializer(serializers.ModelSerializer):
+    email = serializers.CharField(source="clinicdetail.email", read_only=True)
+    phone = serializers.CharField(source="clinicdetail.phone", read_only=True)
+    city = serializers.CharField(source="clinicdetail.city", read_only=True)
+    country = serializers.CharField(source="clinicdetail.country", read_only=True)
+
+    class Meta:
+        model = Clinic
+        fields = [
+            "clinic_id",
+            "clinic_name",
+            "email",
+            "phone",
+            "city",
+            "country",
+        ]
+
 class ClinicSerializer(serializers.ModelSerializer):
     class Meta:
         model = Clinic

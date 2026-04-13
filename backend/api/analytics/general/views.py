@@ -24,16 +24,24 @@ def _get_db():
 def _require_clinic(request):
     """Extract clinic_id from session; return (clinic_id, error_response)."""
     staff_id = request.session.get("staff_id")
+    role_name = request.session.get("role_name")
+    session_clinic_id = request.session.get("clinic_id")
+    requested_clinic_id = request.GET.get("clinic_id")
+
     if not staff_id:
         return None, JsonResponse(
             {"error": "Authentication required."}, status=401
         )
-    clinic_id = request.session.get("clinic_id")
-    if not clinic_id:
-        return None, JsonResponse(
-            {"error": "No clinic associated with this account."}, status=403
-        )
-    return clinic_id, None
+    
+    if role_name == "admin":
+        if not requested_clinic_id:
+            return None, JsonResponse({"error": "clinic_id is required for admin users."}, status=400)
+        return requested_clinic_id, None
+
+    if not session_clinic_id:
+        return None, JsonResponse({"error": "No clinic associated with this account."}, status=403)
+
+    return session_clinic_id, None
 
 
 @csrf_exempt

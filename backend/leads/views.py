@@ -9,10 +9,16 @@ from psycopg2 import IntegrityError
 def _require_clinic_session(request):
     """Return (clinic_id, None) or (None, JsonResponse error) based on session."""
     staff_id = request.session.get('staff_id')
-    if not staff_id:
-        return None, JsonResponse({'error': 'Authentication required.'}, status=401)
-    clinic_id = request.session.get('clinic_id')
-    return clinic_id, None
+    role_name = request.session.get('role_name')
+    session_clinic_id = request.session.get('clinic_id')
+    requested_clinic_id = request.GET.get('clinic_id') or request.POST.get('clinic_id')
+
+    if role_name == 'admin':
+        if not requested_clinic_id:
+            return None, JsonResponse({'error': 'clinic_id is required for admin users.'}, status=400)
+        return requested_clinic_id, None
+
+    return session_clinic_id, None
 
 
 # ── Public ────────────────────────────────────────────────────────────────────

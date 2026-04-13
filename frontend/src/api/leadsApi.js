@@ -11,7 +11,19 @@ const jsonOrThrow = async (res, label) => {
   return res.json();
 };
 
-export async function fetchLeads() {
-  const res = await fetch(`${API_BASE}/leads/`, { credentials: 'include' });
-  return jsonOrThrow(res, 'Fetch leads');
+export async function fetchLeads(clinicId) {
+  const qs = new URLSearchParams()
+  if (clinicId) qs.set('clinic_id', String(clinicId))
+
+  const res = await fetch(`${API_BASE}/api/leads/?${qs.toString()}`, {
+    credentials: 'include',
+  })
+
+  if (!res.ok) {
+    const error = new Error('Failed to fetch leads')
+    error.status = res.status
+    throw error
+  }
+
+  return res.json()
 }

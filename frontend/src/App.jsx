@@ -5,7 +5,6 @@ import ClinicDetails from "./pages/clinic-info/ClinicDetails";
 import ClinicAISetup  from './pages/clinic-info/ClinicAiSetup';
 import ClinicStaff from "./pages/clinic-info/ClinicStaff";
 import ClinicCommunications from "./pages/clinic-info/ClinicCommunications";
-import AutomationEmail from './pages/clinic-info/AutomationEmail';
 import ConversationsLayout from './pages/conversations/ConversationsLayout'
 import ConversationsList from './pages/conversations/Conversations'
 import ConversationDetail from './pages/conversations/ConversationDetail'
@@ -18,6 +17,7 @@ import AdminRegisterRoute from './components/AdminRegisterRoute'
 import Login from './pages/Login'
 import Sidebar from './components/Sidebar'
 import InterestForm from './pages/InterestForm'
+import AdminDashboard from './pages/AdminDashboard'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
@@ -51,13 +51,25 @@ function AppShell() {
     )
   }
 
+  const isAdmin = user.roleName === 'admin'
+
   return (
     <div className="app-container">
       <Sidebar />
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route
+            path="/"
+            element={
+              isAdmin
+                ? <Navigate to="/admin/dashboard" replace />
+                : <Dashboard />
+            }
+          />
+
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/register" element={<AdminRegisterRoute />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/login" element={<Navigate to="/" replace />} />
 
           <Route path="/clinic-info" element={<ClinicInfoLayout />}>
@@ -79,7 +91,31 @@ function AppShell() {
             <Route path="semantic" element={<SemanticAnalytics />} />
           </Route>
 
-          <Route path="/settings" element={<Settings />} />
+          {/* Admin selected clinic routes */}
+          <Route path="/clinics/:clinicId/dashboard" element={<Dashboard />} />
+
+          <Route path="/clinics/:clinicId/info" element={<ClinicInfoLayout />}>
+            <Route index element={<Navigate to="details" replace />} />
+            <Route path="details" element={<ClinicDetails />} />
+            <Route path="ai-setup" element={<ClinicAISetup />} />
+            <Route path="staff" element={<ClinicStaff />} />
+            <Route path="communications" element={<ClinicCommunications />} />
+          </Route>
+
+          <Route path="/clinics/:clinicId/conversations" element={<ConversationsLayout />}>
+            <Route index element={<Navigate to="conversations-list" replace />} />
+            <Route path="conversations-list" element={<ConversationsList />} />
+            <Route path="conversations/:conversationId" element={<ConversationDetail />} />
+            <Route path="leads" element={<Leads />} />
+          </Route>
+
+          <Route path="/clinics/:clinicId/analytics" element={<AnalyticsLayout />}>
+            <Route index element={<Navigate to="general" replace />} />
+            <Route path="general" element={<GeneralAnalytics />} />
+            <Route path="semantic" element={<SemanticAnalytics />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>

@@ -1,0 +1,174 @@
+.admin-dashboard-page {
+  padding: 1.5rem;
+  min-height: 100%;
+  background: #f8fafc;
+}
+
+.admin-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.admin-dashboard-header h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.admin-dashboard-header p {
+  margin-top: 0.75rem;
+  color: #6b7280;
+  max-width: 720px;
+}
+
+.admin-dashboard-summary-card {
+  min-width: 180px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+}
+
+.admin-summary-label {
+  color: #6b7280;
+  font-size: 0.95rem;
+  margin-bottom: 0.35rem;
+}
+
+.admin-summary-value {
+  font-size: 2rem;
+  color: #111827;
+}
+
+.admin-clinic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.admin-clinic-card {
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 22px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+}
+
+.admin-clinic-card:hover {
+  transform: translateY(-3px);
+  border-color: #cbd5e1;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
+}
+
+.admin-clinic-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.admin-clinic-card h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #111827;
+}
+
+.admin-clinic-location {
+  margin-top: 0.5rem;
+  color: #6b7280;
+}
+
+.admin-clinic-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: #ecfdf3;
+  color: #15803d;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.admin-clinic-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.admin-detail-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 0.35rem;
+}
+
+.admin-clinic-details strong {
+  color: #111827;
+  font-size: 0.98rem;
+  word-break: break-word;
+}
+
+.admin-clinic-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.admin-card-link,
+.admin-card-primary {
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-card-link {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.admin-card-link:hover {
+  background: #e5e7eb;
+}
+
+.admin-card-primary {
+  background: #111827;
+  color: #ffffff;
+}
+
+.admin-card-primary:hover {
+  background: #1f2937;
+}
+
+.admin-dashboard-muted {
+  color: #6b7280;
+}
+
+.admin-dashboard-error {
+  color: #b91c1c;
+}
+
+@media (max-width: 720px) {
+  .admin-dashboard-header {
+    flex-direction: column;
+  }
+
+  .admin-clinic-details {
+    grid-template-columns: 1fr;
+  }
+}

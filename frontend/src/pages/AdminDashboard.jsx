@@ -62,11 +62,18 @@ function AdminDashboard() {
       ) : (
         <section className="admin-clinic-grid" aria-label="Clinics">
           {clinics.map((clinic) => (
-            <button
+            <div
               key={clinic.clinic_id}
-              type="button"
               className="admin-clinic-card"
+              role="button"
+              tabIndex={0}
               onClick={() => navigate(`/clinics/${clinic.clinic_id}/dashboard`)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  navigate(`/clinics/${clinic.clinic_id}/dashboard`)
+                }
+              }}
             >
               <div className="admin-clinic-card-top">
                 <div>
@@ -123,7 +130,7 @@ function AdminDashboard() {
                   View clinic
                 </button>
               </div>
-            </button>
+            </div>
           ))}
         </section>
       )}

@@ -31,7 +31,7 @@ class Clinic(models.Model):
 
 class ClinicDetail(models.Model):
     detail_id = models.UUIDField(primary_key=True)
-    clinic = models.ForeignKey(Clinic, on_delete=models.CASCADE, db_column="clinic_id")
+    clinic = models.OneToOneField(Clinic, on_delete=models.CASCADE, db_column="clinic_id")
     
     phone = models.CharField(max_length=50, null=True)
     email = models.CharField(max_length=100, null=True)

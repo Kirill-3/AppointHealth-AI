@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchLeads } from '../api/leadsApi'
+import useActiveClinicId from './useActiveClinicId'
 
 /**
  * Fetches and returns the clinic's leads list.
@@ -18,6 +19,8 @@ export function useLeadsList({ logout, enabled = true } = {}) {
   const [loading, setLoading] = useState(Boolean(enabled))
   const [error, setError] = useState(null)
 
+  const activeClinicId = useActiveClinicId()
+
   useEffect(() => {
     if (!enabled) return
 
@@ -28,7 +31,7 @@ export function useLeadsList({ logout, enabled = true } = {}) {
       setError(null)
 
       try {
-        const data = await fetchLeads()
+        const data = await fetchLeads(activeClinicId)
         if (cancelled) return
         setLeads(Array.isArray(data) ? data : [])
       } catch (err) {
@@ -47,7 +50,7 @@ export function useLeadsList({ logout, enabled = true } = {}) {
     return () => {
       cancelled = true
     }
-  }, [logout, enabled])
+  }, [logout, enabled, activeClinicId])
 
   const sortedLeads = useMemo(() => {
     const arr = [...leads]

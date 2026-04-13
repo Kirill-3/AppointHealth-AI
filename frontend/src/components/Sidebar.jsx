@@ -6,7 +6,13 @@ import conversationIcon from '../assets/conversation-icon.jpg'
 import analyticsIcon from '../assets/analytics-icon.webp'
 import settingsIcon from '../assets/settings-icon.png'
 
-const pages = [
+const adminPages = [
+  { name: 'Dashboard', path: '/admin/dashboard', icon: dashboardIcon },
+  { name: 'Analytics', path: '/analytics', icon: analyticsIcon },
+  { name: 'Settings', path: '/settings', icon: settingsIcon },
+]
+
+const clinicPages = [
   { name: 'Dashboard', path: '/', icon: dashboardIcon },
   { name: 'Clinic Info', path: '/clinic-info', icon: clinicIcon },
   { name: 'Conversations', path: '/conversations', icon: conversationIcon },
@@ -16,6 +22,8 @@ const pages = [
 
 function Sidebar() {
   const { user } = useAuth()
+
+  const pages = user.roleName === 'admin' ? adminPages : clinicPages
   // Rendered only when authenticated (see App.jsx); user is always set here
   return ( 
     <nav className="sidebar">
@@ -30,6 +38,7 @@ function Sidebar() {
           Register
         </NavLink>
       )}
+
       {pages.map((page) => (
         <NavLink
           key={page.name}

@@ -30,26 +30,52 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import generics
 from .models import Clinic, ClinicDetail, AutomationEmail, Staff
-from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, AutomationEmailSerializer, StaffSerializer, StaffUpdateSerializer, StaffCreateSerializer
+from .serializers import ClinicDetailSerializer, ClinicDetailUpdateSerializer, AutomationEmailSerializer, StaffSerializer, StaffUpdateSerializer, StaffCreateSerializer, AdminClinicListSerializer
 from rest_framework import status
 
 
 def get_clinic_owner(request):
     """Return the session clinic_id or an error Response if the user is unauthenticated or has no clinic assigned."""
     staff_id = request.session.get("staff_id")
+    role_name = request.session.get("role_name")
+    session_clinic_id = request.session.get("clinic_id")
+    requested_clinic_id = request.query_params.get("clinic_id") or request.data.get("clinic_id")
+
     if not staff_id:
         return None, Response(
             {"error": "Authentication required."},
             status=status.HTTP_401_UNAUTHORIZED,
         )
-    clinic_id = request.session.get("clinic_id")
-    if not clinic_id:
+    if role_name == "admin":
+        if not requested_clinic_id:
+            return None, Response(
+                {"error": "clinic_id is required for admin users."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return requested_clinic_id, None
+
+    if not session_clinic_id:
         return None, Response(
             {"error": "No clinic associated with this account."},
             status=status.HTTP_403_FORBIDDEN,
         )
-    return clinic_id, None
 
+    return session_clinic_id, None
+
+class AdminClinicListView(APIView):
+    def get(self, request):
+        staff_id = request.session.get("staff_id")
+        role_name = request.session.get("role_name")
+
+        if not staff_id:
+            return Response({"error": "Authentication required."}, status=401)
+
+        if role_name != "admin":
+            return Response({"error": "Admin access required."}, status=403)
+
+        clinics = Clinic.objects.all().order_by("clinic_name")
+        serializer = AdminClinicListSerializer(clinics, many=True)
+        return Response(serializer.data)
 
 class ClinicDetailView(APIView):
     def get(self, request):
@@ -66,8 +92,12 @@ class AutomationEmailListView(generics.ListAPIView):
     serializer_class = AutomationEmailSerializer
 
     def get_queryset(self):
+        clinic_id, err = get_clinic_owner(self.request)
+        if err:
+            return AutomationEmail.objects.none()
+
         return AutomationEmail.objects.filter(
-            clinic_id="c0000000-0000-0000-0000-000000000001"
+            clinic_id=clinic_id
         ).order_by("template_name")
 
 
