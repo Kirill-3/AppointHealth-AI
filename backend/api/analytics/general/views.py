@@ -20,12 +20,14 @@ def _get_db():
         port=db.get("PORT", "5432"),
     )
 
+# checks if the user is an admin
 def _is_platform_admin(request) -> bool:
     role = (request.session.get("role_name") or "").strip().lower()
     staff_name = (request.session.get("staff_name") or "").strip().lower()
     staff_email = (request.session.get("staff_email") or "").strip().lower()
     return role == "admin" or staff_name == "lunax digital" or staff_email in {"lunaxdigital", "lunaxdigital@lunaxdigital.com"}
 
+# checks if the user is a clinic staff
 def _resolve_clinic_scope(request):
     """
     Returns (clinic_id_or_none, error_response_or_none).
@@ -52,7 +54,7 @@ def _resolve_clinic_scope(request):
 
     return clinic_id, None
 
-
+# clinic only stats 
 @csrf_exempt
 @require_GET
 def general_stats(request):
@@ -258,10 +260,13 @@ def general_stats(request):
         })
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
-    
+
+
+# admin only leaderboard 
 @csrf_exempt
 @require_GET
 def general_leaderboard(request):
+    """Admin-only leaderboard ranking clinics by revenue, conversations, etc."""
     staff_id = request.session.get("staff_id")
     if not staff_id:
         return JsonResponse({"error": "Authentication required."}, status=401)
@@ -336,21 +341,149 @@ def general_leaderboard(request):
                 if total_conversations > 0
                 else 0.0
             )
-
-            result.append(
-                {
-                    "clinic_id": clinic_id,
-                    "clinic_name": clinic_name,
-                    "total_conversations": total_conversations,
-                    "total_appointments": total_appointments,
-                    "total_revenue": float(total_revenue or 0),
-                    "converted_conversations": total_appointments,
-                    "conversion_rate": conversion_rate,
-                }
-            )
+            result.append({
+                "clinic_id": clinic_id,
+                "clinic_name": clinic_name,
+                "total_conversations": total_conversations,
+                "total_appointments": total_appointments,
+                "total_revenue": float(total_revenue or 0),
+                "converted_conversations": total_appointments,
+                "conversion_rate": conversion_rate,
+            })
 
         return JsonResponse({"rows": result})
 
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
-    
+
+
+def require_admin(request):
+    """Verify the logged-in user is a platform admin (role_name='admin')."""
+    staff_id = request.session.get("staff_id")
+    if not staff_id:
+        return JsonResponse({"error": "Authentication required."}, status=401)
+    role = (request.session.get("role_name") or "").strip().lower()
+    if role != "admin":
+        return JsonResponse({"error": "Admin access required."}, status=403)
+    return None
+
+# admin only stats 
+@csrf_exempt
+@require_GET
+def admin_stats(request):
+    """Platform-level KPIs visible only to admin users."""
+    err = require_admin(request)
+    if err:
+        return err
+
+    days_param = request.GET.get("days", "all")
+
+    if days_param == "all":
+        date_filter = None
+    else:
+        try:
+            date_filter = int(days_param)
+            if date_filter <= 0:
+                return JsonResponse({"error": "days must be a positive integer or 'all'."}, status=400)
+        except ValueError:
+            return JsonResponse({"error": "Invalid days parameter."}, status=400)
+
+    if date_filter:
+        appt_where = "AND a.appointment_datetime >= NOW() - make_interval(days => %s)"
+        conv_where = "AND start_datetime >= NOW() - make_interval(days => %s)"
+        msg_where = "AND m.message_timestamp >= NOW() - make_interval(days => %s)"
+        params = (date_filter,)
+    else:
+        appt_where = ""
+        conv_where = ""
+        msg_where = ""
+        params = ()
+    # gets the total clinics in the sustem
+    try:
+        conn = _get_db()
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM clinics")
+            total_clinics = cur.fetchone()[0]
+
+    # gets the total appointments in the system
+            cur.execute(
+                "SELECT COUNT(*) FROM appointments a WHERE 1=1 " + appt_where,
+                params,
+            )
+            total_appointments = cur.fetchone()[0]
+
+    # gets the total revenue in the system
+            cur.execute(
+                """
+                SELECT COALESCE(SUM(at.appointment_price), 0)
+                FROM appointments a
+                JOIN appointment_types at ON a.appointment_type_id = at.appointment_type_id
+                WHERE a.appointment_status != 'cancelled'
+                  {appt}
+                """.format(appt=appt_where),
+                params,
+            )
+            total_revenue = float(cur.fetchone()[0])
+
+    # gets the total conversations in the system
+            cur.execute(
+                "SELECT COUNT(*) FROM conversations WHERE 1=1 " + conv_where,
+                params,
+            )
+            total_conversations = cur.fetchone()[0]
+
+    # gets the appointments grouped by day of week
+            cur.execute(
+                """
+                SELECT EXTRACT(DOW FROM a.appointment_datetime)::int AS dow,
+                       COUNT(*)
+                FROM appointments a
+                WHERE 1=1 {appt}
+                GROUP BY dow
+                ORDER BY dow
+                """.format(appt=appt_where),
+                params,
+            )
+            dow_rows = cur.fetchall()
+
+    # gets the messages grouped by hour of day
+            cur.execute(
+                """
+                SELECT EXTRACT(HOUR FROM m.message_timestamp)::int AS hour,
+                       COUNT(*)
+                FROM messages m
+                WHERE 1=1 {msg}
+                GROUP BY hour
+                ORDER BY hour
+                """.format(msg=msg_where),
+                params,
+            )
+            hour_rows = cur.fetchall()
+        conn.close()
+
+        day_names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        dow_map = {row[0]: row[1] for row in dow_rows}
+        appointments_by_day = [
+            {"day": day_names[i], "count": dow_map.get(i, 0)}
+            for i in [1, 2, 3, 4, 5, 6, 0]
+        ]
+
+        hour_map = {row[0]: row[1] for row in hour_rows}
+        messages_by_hour = [
+            {
+                "hour": f"{h % 12 or 12}{'am' if h < 12 else 'pm'}",
+                "count": hour_map.get(h, 0),
+            }
+            for h in range(24)
+        ]
+
+        return JsonResponse({
+            "total_clinics": total_clinics,
+            "total_appointments": total_appointments,
+            "total_revenue": total_revenue,
+            "total_conversations": total_conversations,
+            "appointments_by_day": appointments_by_day,
+            "messages_by_hour": messages_by_hour,
+        })
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
