@@ -26,24 +26,76 @@ function GeneralAnalytics() {
   const [error, setError] = useState(null)
   const [timeRange, setTimeRange] = useState('all')
 
-  // Fetch admin only KPIs 
+  // Admin-specific state
+  const [adminTimeRange, setAdminTimeRange] = useState('all')
+  const [adminRefreshing, setAdminRefreshing] = useState(false)
+  const [clinicsList, setClinicsList] = useState([])
+  const [selectedClinicId, setSelectedClinicId] = useState('')
+  const [clinicStats, setClinicStats] = useState(null)
+  const [clinicTimeRange, setClinicTimeRange] = useState('all')
+
+  // Fetch admin KPIs (reacts to time range changes)
   useEffect(() => {
     if (!isAdmin) return
 
-    fetch('http://localhost:8000/api/analytics/general/admin/stats/', {
+    setAdminRefreshing(true)
+    fetch(`http://localhost:8000/api/analytics/general/admin/stats/?days=${adminTimeRange}`, {
       credentials: 'include',
     })
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load admin analytics')
         return res.json()
       })
-      .then((data) => setAdminStats(data))
+      .then((data) => {
+        setAdminStats(data)
+        setAdminRefreshing(false)
+      })
+      .catch((err) => {
+        console.error(err)
+        setAdminRefreshing(false)
+      })
+  }, [isAdmin, adminTimeRange])
+
+  // Admin: fetch list of clinics for the dropdown
+  useEffect(() => {
+    if (!isAdmin) return
+
+    fetch('http://localhost:8000/api/analytics/general/admin/clinics/', {
+      credentials: 'include',
+    })
+      .then((res) => res.json())
+      .then((data) => setClinicsList(data.clinics || []))
       .catch((err) => console.error(err))
   }, [isAdmin])
 
-  // Fetch clinic only KPIs
+  // Admin: fetch selected clinic's analytics
   useEffect(() => {
-    if (!user?.clinicId) {
+    if (!isAdmin || !selectedClinicId) {
+      setClinicStats(null)
+      return
+    }
+
+    setRefreshing(true)
+    fetch(`http://localhost:8000/api/analytics/general/stats/?clinic_id=${selectedClinicId}&days=${clinicTimeRange}`, {
+      credentials: 'include',
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load clinic analytics')
+        return res.json()
+      })
+      .then((data) => {
+        setClinicStats(data)
+        setRefreshing(false)
+      })
+      .catch((err) => {
+        console.error(err)
+        setRefreshing(false)
+      })
+  }, [isAdmin, selectedClinicId, clinicTimeRange])
+
+  // Fetch clinic only KPIs (skip for admin)
+  useEffect(() => {
+    if (!user?.clinicId || isAdmin) {
       setInitialLoad(false)
       return
     }
@@ -67,7 +119,7 @@ function GeneralAnalytics() {
         setInitialLoad(false)
         setRefreshing(false)
       })
-  }, [user, timeRange])
+  }, [user, isAdmin, timeRange])
 
   if (initialLoad && !isAdmin) return <p>Loading analytics...</p>
 
@@ -86,7 +138,20 @@ function GeneralAnalytics() {
       {/* Admin only KPIs */}
       {isAdmin && adminStats && (
         <>
-        <div className="general-kpis" style={{ marginTop: 20 }}>
+        <div className="analytics-time-filters">
+          {TIME_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              className={`analytics-time-btn ${adminTimeRange === f.value ? 'active' : ''}`}
+              onClick={() => setAdminTimeRange(f.value)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ opacity: adminRefreshing ? 0.5 : 1, transition: 'opacity 0.2s ease', pointerEvents: adminRefreshing ? 'none' : 'auto' }}>
+        <div className="general-kpis" style={{ marginTop: 16 }}>
           <div className="general-kpi-card">
             <img className="general-kpi-icon-img" src={clinicIcon} alt="Clinics Registered" />
             <div className="general-kpi-value">{adminStats.total_clinics}</div>
@@ -157,6 +222,8 @@ function GeneralAnalytics() {
             </ResponsiveContainer>
           </div>
         </div>
+        </div>
+
         </>
       )}
 

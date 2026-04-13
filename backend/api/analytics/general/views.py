@@ -20,12 +20,14 @@ def _get_db():
         port=db.get("PORT", "5432"),
     )
 
+# checks if the user is an admin
 def _is_platform_admin(request) -> bool:
     role = (request.session.get("role_name") or "").strip().lower()
     staff_name = (request.session.get("staff_name") or "").strip().lower()
     staff_email = (request.session.get("staff_email") or "").strip().lower()
     return role == "admin" or staff_name == "lunax digital" or staff_email in {"lunaxdigital", "lunaxdigital@lunaxdigital.com"}
 
+# checks if the user is a clinic staff
 def _resolve_clinic_scope(request):
     """
     Returns (clinic_id_or_none, error_response_or_none).
@@ -52,7 +54,7 @@ def _resolve_clinic_scope(request):
 
     return clinic_id, None
 
-
+# clinic only stats 
 @csrf_exempt
 @require_GET
 def general_stats(request):
@@ -260,7 +262,7 @@ def general_stats(request):
         return JsonResponse({"error": str(e)}, status=500)
 
 
-
+# admin only leaderboard 
 @csrf_exempt
 @require_GET
 def general_leaderboard(request):
@@ -365,7 +367,7 @@ def require_admin(request):
         return JsonResponse({"error": "Admin access required."}, status=403)
     return None
 
-
+# admin only stats 
 @csrf_exempt
 @require_GET
 def admin_stats(request):
@@ -374,47 +376,87 @@ def admin_stats(request):
     if err:
         return err
 
+    days_param = request.GET.get("days", "all")
+
+    if days_param == "all":
+        date_filter = None
+    else:
+        try:
+            date_filter = int(days_param)
+            if date_filter <= 0:
+                return JsonResponse({"error": "days must be a positive integer or 'all'."}, status=400)
+        except ValueError:
+            return JsonResponse({"error": "Invalid days parameter."}, status=400)
+
+    if date_filter:
+        appt_where = "AND a.appointment_datetime >= NOW() - make_interval(days => %s)"
+        conv_where = "AND start_datetime >= NOW() - make_interval(days => %s)"
+        msg_where = "AND m.message_timestamp >= NOW() - make_interval(days => %s)"
+        params = (date_filter,)
+    else:
+        appt_where = ""
+        conv_where = ""
+        msg_where = ""
+        params = ()
+    # gets the total clinics in the sustem
     try:
         conn = _get_db()
         with conn.cursor() as cur:
             cur.execute("SELECT COUNT(*) FROM clinics")
             total_clinics = cur.fetchone()[0]
 
-            cur.execute("SELECT COUNT(*) FROM appointments")
+    # gets the total appointments in the system
+            cur.execute(
+                "SELECT COUNT(*) FROM appointments a WHERE 1=1 " + appt_where,
+                params,
+            )
             total_appointments = cur.fetchone()[0]
 
+    # gets the total revenue in the system
             cur.execute(
                 """
                 SELECT COALESCE(SUM(at.appointment_price), 0)
                 FROM appointments a
                 JOIN appointment_types at ON a.appointment_type_id = at.appointment_type_id
                 WHERE a.appointment_status != 'cancelled'
-                """
+                  {appt}
+                """.format(appt=appt_where),
+                params,
             )
             total_revenue = float(cur.fetchone()[0])
 
-            cur.execute("SELECT COUNT(*) FROM conversations")
+    # gets the total conversations in the system
+            cur.execute(
+                "SELECT COUNT(*) FROM conversations WHERE 1=1 " + conv_where,
+                params,
+            )
             total_conversations = cur.fetchone()[0]
 
+    # gets the appointments grouped by day of week
             cur.execute(
                 """
                 SELECT EXTRACT(DOW FROM a.appointment_datetime)::int AS dow,
                        COUNT(*)
                 FROM appointments a
+                WHERE 1=1 {appt}
                 GROUP BY dow
                 ORDER BY dow
-                """
+                """.format(appt=appt_where),
+                params,
             )
             dow_rows = cur.fetchall()
 
+    # gets the messages grouped by hour of day
             cur.execute(
                 """
                 SELECT EXTRACT(HOUR FROM m.message_timestamp)::int AS hour,
                        COUNT(*)
                 FROM messages m
+                WHERE 1=1 {msg}
                 GROUP BY hour
                 ORDER BY hour
-                """
+                """.format(msg=msg_where),
+                params,
             )
             hour_rows = cur.fetchall()
         conn.close()
