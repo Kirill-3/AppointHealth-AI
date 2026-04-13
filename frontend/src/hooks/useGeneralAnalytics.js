@@ -20,7 +20,7 @@ const API_BASE = 'http://localhost:8000'
  * @param {boolean} [params.enabled=true] When false, the hook will not fetch.
  * @returns {{stats: any, loading: boolean, error: (string|null)}} Hook state.
  */
-export function useGeneralAnalytics({ days = 'all', offsetDays = 0, enabled = true } = {}) {
+export function useGeneralAnalytics({ days = 'all', offsetDays = 0, clinicId = '', enabled = true } = {}) {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(Boolean(enabled))
   const [error, setError] = useState(null)
@@ -33,6 +33,7 @@ export function useGeneralAnalytics({ days = 'all', offsetDays = 0, enabled = tr
     setError(null)
 
     const qs = new URLSearchParams()
+    if (clinicId) qs.set('clinic_id', String(clinicId))
     qs.set('days', String(days))
     if (offsetDays) qs.set('offset_days', String(offsetDays))
 
@@ -63,7 +64,7 @@ export function useGeneralAnalytics({ days = 'all', offsetDays = 0, enabled = tr
       })
 
     return () => controller.abort()
-  }, [days, offsetDays, enabled])
-
+  }, [days, offsetDays, clinicId, enabled])
+  
   return { stats, loading, error }
 }
