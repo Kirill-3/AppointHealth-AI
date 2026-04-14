@@ -231,3 +231,80 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.dashboard-leaderboard {
+  margin-top: 16px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.dashboard-leaderboard-title {
+  margin: 0 0 10px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111;
+}
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.dashboard-table thead th {
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #111;
+  white-space: nowrap;
+}
+
+.dashboard-table tbody td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.9rem;
+  color: #111;
+}
+
+.dashboard-table tbody tr:hover td {
+  background: #f6f6f6;
+}
+
+.dashboard-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dashboard-table .dashboard-table-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-leaderboard-hint {
+  margin: 10px 0 0 0;
+  font-size: 0.8rem;
+  color: #555;
+}
+.dashboard-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-section-title {
+  margin: 0;
+}
+
+.dashboard-section-header .semantic-controls {
+  margin-left: 8px;   
+}
+
+.dashboard-section-header .dashboard-btn {
+  margin-left: auto;  
+}

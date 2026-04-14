@@ -79,6 +79,7 @@ CREATE TABLE leads (
     lead_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_id uuid REFERENCES customers(customer_id) ON DELETE CASCADE,
     qualifying_detail TEXT,
+    clinic_id uuid REFERENCES clinics(clinic_id) ON DELETE CASCADE,
     preferred_contact_datetime TIMESTAMPTZ
 );
 

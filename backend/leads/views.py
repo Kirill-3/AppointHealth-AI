@@ -6,9 +6,13 @@ from api.views import get_db_connection
 from psycopg2 import IntegrityError
 
 
-def _require_session(request):
-    """Returns staff_id if session is valid, otherwise None."""
-    return request.session.get('staff_id')
+def _require_clinic_session(request):
+    """Return (clinic_id, None) or (None, JsonResponse error) based on session."""
+    staff_id = request.session.get('staff_id')
+    if not staff_id:
+        return None, JsonResponse({'error': 'Authentication required.'}, status=401)
+    clinic_id = request.session.get('clinic_id')
+    return clinic_id, None
 
 
 # ── Public ────────────────────────────────────────────────────────────────────
@@ -36,6 +40,7 @@ def signup(request):
     phone_number               = data.get('phone_number', '').strip() or None
     qualifying_detail          = data.get('qualifying_detail', '').strip() or None
     preferred_contact_datetime = data.get('preferred_contact_datetime') or None
+    clinic_id                  = data.get('clinic_id') or None
 
     # Validation
     if not name:
@@ -88,11 +93,11 @@ def signup(request):
         # Create new lead
         cur.execute(
             """
-            INSERT INTO leads (customer_id, qualifying_detail, preferred_contact_datetime)
-            VALUES (%s, %s, %s)
+            INSERT INTO leads (customer_id, qualifying_detail, clinic_id, preferred_contact_datetime)
+            VALUES (%s, %s, %s, %s)
             RETURNING lead_id
             """,
-            (customer_id, qualifying_detail, preferred_contact_datetime)
+            (customer_id,  qualifying_detail, clinic_id, preferred_contact_datetime)
         )
 
         conn.commit()
@@ -128,8 +133,13 @@ def lead_list(request):
     Returns all leads joined with customer details.
     Staff session required.
     """
-    if not _require_session(request):
-        return JsonResponse({'error': 'Authentication required.'}, status=401)
+    clinic_id, err = _require_clinic_session(request)
+    if err:
+        return err
+
+    # Staff with no clinic (e.g. platform admin) see an empty list
+    if not clinic_id:
+        return JsonResponse([], safe=False)
 
     try:
         conn = get_db_connection()
@@ -147,8 +157,10 @@ def lead_list(request):
                 c.phone_number
             FROM leads l
             JOIN customers c ON l.customer_id = c.customer_id
+            WHERE l.clinic_id = %s
             ORDER BY l.preferred_contact_datetime DESC NULLS LAST
-            """
+            """,
+            (clinic_id,)
         )
         rows = cur.fetchall()
         cur.close()
@@ -181,8 +193,12 @@ def lead_detail(request, lead_id):
     DELETE /api/leads/<lead_id>/  — delete lead only (customer record is kept)
     Staff session required.
     """
-    if not _require_session(request):
-        return JsonResponse({'error': 'Authentication required.'}, status=401)
+    clinic_id, err = _require_clinic_session(request)
+    if err:
+        return err
+
+    if not clinic_id:
+        return JsonResponse({'error': 'Lead not found.'}, status=404)
 
     if request.method == 'GET':
         try:
@@ -201,9 +217,9 @@ def lead_detail(request, lead_id):
                     c.phone_number
                 FROM leads l
                 JOIN customers c ON l.customer_id = c.customer_id
-                WHERE l.lead_id = %s
+                WHERE l.lead_id = %s AND l.clinic_id = %s
                 """,
-                (str(lead_id),)
+                (str(lead_id), clinic_id)
             )
             row = cur.fetchone()
             cur.close()
@@ -246,13 +262,14 @@ def lead_detail(request, lead_id):
             return JsonResponse({'error': 'No valid fields to update.'}, status=400)
 
         values.append(str(lead_id))
+        values.append(clinic_id)
 
         try:
             conn = get_db_connection()
             cur = conn.cursor()
 
             cur.execute(
-                f"UPDATE leads SET {', '.join(fields)} WHERE lead_id = %s",
+                f"UPDATE leads SET {', '.join(fields)} WHERE lead_id = %s AND clinic_id = %s",
                 values
             )
 
@@ -277,7 +294,7 @@ def lead_detail(request, lead_id):
             conn = get_db_connection()
             cur = conn.cursor()
 
-            cur.execute("DELETE FROM leads WHERE lead_id = %s", (str(lead_id),))
+            cur.execute("DELETE FROM leads WHERE lead_id = %s", (str(lead_id),clinic_id))
 
             if cur.rowcount == 0:
                 conn.rollback()

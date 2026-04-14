@@ -63,7 +63,7 @@ export default function LeadsPanel({ totalCount, items, onViewAll }) {
       </p>
 
       {shownCount === 0 ? (
-        <p className="dashboard-muted">No new leads right now.</p>
+        <p className="dashboard-muted">You don't have any leads.</p>
       ) : (
         <>
           <ul className="conversations-list conversations-list--leads">

@@ -1,11 +1,11 @@
 import './App.css'
 import Dashboard from './pages/Dashboard'
-import ClinicInfoLayout from "./pages/clinic-info/ClinicInfoLayout";
-import ClinicDetails from "./pages/clinic-info/ClinicDetails";
-import ClinicAISetup  from './pages/clinic-info/ClinicAiSetup';
-import ClinicStaff from "./pages/clinic-info/ClinicStaff";
-import ClinicCommunications from "./pages/clinic-info/ClinicCommunications";
-import AutomationEmail from './pages/clinic-info/AutomationEmail';
+import ClinicInfoLayout from "./pages/clinic-info/ClinicInfoLayout"
+import ClinicDetails from "./pages/clinic-info/ClinicDetails"
+import ClinicAISetup from './pages/clinic-info/ClinicAiSetup'
+import ClinicStaff from "./pages/clinic-info/ClinicStaff"
+import ClinicCommunications from "./pages/clinic-info/ClinicCommunications"
+import AutomationEmail from './pages/clinic-info/AutomationEmail'
 import ConversationsLayout from './pages/conversations/ConversationsLayout'
 import ConversationsList from './pages/conversations/Conversations'
 import ConversationDetail from './pages/conversations/ConversationDetail'
@@ -18,10 +18,12 @@ import AdminRegisterRoute from './components/AdminRegisterRoute'
 import Login from './pages/Login'
 import Sidebar from './components/Sidebar'
 import InterestForm from './pages/InterestForm'
+import AllClinicsLayout from './pages/all-clinics/AllClinicsLayout'
+import AllClinics from './pages/all-clinics/AllClinics' 
+import AllClinicDetails from './pages/all-clinics/AllClinicDetails'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
-/** Session check in progress */
 function AuthLoadingScreen() {
   return (
     <div className="auth-loading-screen" aria-busy="true">
@@ -30,10 +32,6 @@ function AuthLoadingScreen() {
   )
 }
 
-/**
- * Guests: no sidebar, only the login screen (all other paths redirect to /login)
- * Signed-in users: sidebar + full app routes
- */
 function AppShell() {
   const { user, loading } = useAuth()
 
@@ -41,7 +39,6 @@ function AppShell() {
     return <AuthLoadingScreen />
   }
 
-  // Not logged in, redirects to login page
   if (!user) {
     return (
       <Routes>
@@ -58,6 +55,11 @@ function AppShell() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/register" element={<AdminRegisterRoute />} />
+          <Route path="/all-clinics" element={<AllClinicsLayout />}>
+            <Route index element={<AllClinics />} />
+            <Route path="all-clinic-details" element={<AllClinicDetails />} />
+          </Route>
+          <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Navigate to="/" replace />} />
 
           <Route path="/clinic-info" element={<ClinicInfoLayout />}>
@@ -90,14 +92,12 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        {/* Public routes (No Sidebar) */}
+
         <Routes>
           <Route path="/interest" element={<InterestForm />} />
           <Route path="/login" element={<Login />} />
 
-          {/* All other route (Protected) */}
           <Route path="/*" element={<AppShell />} />
- 
         </Routes>
 
       </AuthProvider>
