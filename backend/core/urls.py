@@ -29,6 +29,5 @@ urlpatterns = [
     path('api/session/', session_check, name='session_check'),
     path('api/logout/', logout, name='logout'),
     path('api/leads/', include('leads.urls')),
-    path('api/appointments/', include('appointments.urls')),
-
+    path("api/appointments/", include("api.appointments.urls")),
 ]
