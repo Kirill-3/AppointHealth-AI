@@ -9,6 +9,15 @@
     margin-left: 0.5rem;
 }
 
-.ai-button.enabled { background-color: #22c55e; }
-.ai-button.disabled { background-color: #ef4444; }
-.ai-button.loading { opacity: 0.5; }
+.ai-button.enabled { 
+    background-color: #22c55e !important; 
+    color: #000;
+}
+.ai-button.disabled { 
+    background-color: #ef4444 !important; 
+    color: #000;
+}
+.ai-button.loading { 
+    opacity: 0.5;
+    color: #000;
+}

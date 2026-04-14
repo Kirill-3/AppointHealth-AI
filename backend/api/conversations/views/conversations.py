@@ -1,5 +1,6 @@
 from django.utils import timezone
 from rest_framework.decorators import api_view
+from rest_framework.throttling import UserRateThrottle
 from rest_framework.response import Response
 from rest_framework import status
 from ..serializers import PatientDetailsSerializer
@@ -16,6 +17,9 @@ from .queries import require_clinic_staff
 
 from django.db.models import OuterRef, Subquery
 from ai.service import get_ai_response
+
+class AiResponseThrottle(UserRateThrottle):
+    scope = 'ai_response'
 
 def ai_reply_handler(conversation, original_text):
     """
@@ -36,9 +40,6 @@ def ai_reply_handler(conversation, original_text):
             conversation.save()
     except Exception as e:
         print(f"AI response failed: {e}")
-
-
-
 
 @api_view(['GET'])
 def get_conversations(request):
@@ -226,6 +227,15 @@ def send_conversation_message(request, conversation_id):
     if not message_text:
         return Response({'error': '`message_text` is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
+    ai_triggered = conversation.ai_enabled and sender == 'customer'
+
+    if ai_triggered:
+        throttle = AiResponseThrottle()
+        if not throttle.allow_request(request, view=None):
+            return Response(
+                {'error': 'AI response rate limit exceeded. Please wait before sending another message.'}, 
+                status=status.HTTP_429_TOO_MANY_REQUESTS)
+
     now = timezone.now()
     opened_event = None
 
@@ -251,7 +261,7 @@ def send_conversation_message(request, conversation_id):
     )
 
     # If AI is enabled, and a customer sent the message, get an AI response
-    if conversation.ai_enabled and sender == 'customer':
+    if ai_triggered:
         # Background thread to call AI. Allows message to be updated instantly
         threading.Thread(target=ai_reply_handler, args=(conversation, message_text)).start()
 
