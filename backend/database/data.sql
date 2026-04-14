@@ -27,16 +27,19 @@ INSERT INTO clinic_details (
     operating_hours,
     services,
     social_media
-) VALUES (
+) VALUES 
+
+-- 🟢 Cardiff Central Clinic (already working, included for completeness)
+(
     gen_random_uuid(),
-    'c0000000-0000-0000-0000-000000000001',  -- Cardiff Central Clinic
+    'c0000000-0000-0000-0000-000000000001',
     '029 1234 5678',
     'info@cardiffspine.co.uk',
     'www.cardiffspine.co.uk',
     '123 Queen Street',
     'Cardiff',
     'CF10 1AA',
-    'United Kingdom',  -- <- this is fine now
+    'United Kingdom',
     '{
         "Monday": "9:00 AM - 5:00 PM",
         "Tuesday": "9:00 AM - 5:00 PM",
@@ -56,6 +59,68 @@ INSERT INTO clinic_details (
         "Facebook": "facebook.com/CardiffSpine",
         "Instagram": "@cardiffspine",
         "Twitter": "@CardiffSpineChiro"
+    }'::jsonb
+),
+
+-- 🔵 Swansea Bay Clinic
+(
+    gen_random_uuid(),
+    'c0000000-0000-0000-0000-000000000002',
+    '01792 123456',
+    'info@swanseabayclinic.co.uk',
+    'www.swanseabayclinic.co.uk',
+    '45 Marina Road',
+    'Swansea',
+    'SA1 1AB',
+    'United Kingdom',
+    '{
+        "Monday": "8:30 AM - 5:30 PM",
+        "Tuesday": "8:30 AM - 5:30 PM",
+        "Wednesday": "8:30 AM - 5:30 PM",
+        "Thursday": "8:30 AM - 5:30 PM",
+        "Friday": "8:30 AM - 4:00 PM",
+        "Saturday": "Closed",
+        "Sunday": "Closed"
+    }'::jsonb,
+    '[
+        "Physiotherapy",
+        "Sports Massage",
+        "Rehabilitation"
+    ]'::jsonb,
+    '{
+        "Facebook": "facebook.com/SwanseaBayClinic",
+        "Instagram": "@swanseabayclinic"
+    }'::jsonb
+),
+
+-- 🟣 Newport Health Clinic
+(
+    gen_random_uuid(),
+    'c0000000-0000-0000-0000-000000000003',
+    '01633 654321',
+    'contact@newporthealthclinic.co.uk',
+    'www.newporthealthclinic.co.uk',
+    '78 High Street',
+    'Newport',
+    'NP20 1GH',
+    'United Kingdom',
+    '{
+        "Monday": "9:00 AM - 6:00 PM",
+        "Tuesday": "9:00 AM - 6:00 PM",
+        "Wednesday": "9:00 AM - 6:00 PM",
+        "Thursday": "9:00 AM - 6:00 PM",
+        "Friday": "9:00 AM - 5:00 PM",
+        "Saturday": "10:00 AM - 2:00 PM",
+        "Sunday": "Closed"
+    }'::jsonb,
+    '[
+        "General Practice",
+        "Health Screening",
+        "Vaccinations"
+    ]'::jsonb,
+    '{
+        "Facebook": "facebook.com/NewportHealthClinic",
+        "Twitter": "@NewportHealth"
     }'::jsonb
 );
 
@@ -165,17 +230,17 @@ INSERT INTO customers (customer_id, customer_name, phone_number, customer_email,
         'b0000000-0000-0000-0000-000000000001', TRUE,  FALSE, NOW() - INTERVAL '1 day',   FALSE);
 
 
-INSERT INTO leads (lead_id, customer_id, qualifying_detail) VALUES
+INSERT INTO leads (lead_id, customer_id, qualifying_detail, clinic_id) VALUES
     ('a1000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000002',
-        'Interested in initial consultation, mentioned chronic back pain. Budget flexible.'),
+        'Interested in initial consultation, mentioned chronic back pain. Budget flexible.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003',
-        'Asked about follow up treatment pricing. Previously treated elsewhere.'),
+        'Asked about follow up treatment pricing. Previously treated elsewhere.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000003', 'f0000000-0000-0000-0000-000000000009',
-        'Enquired about physiotherapy for knee injury. Wants evening appointments.'),
+        'Enquired about physiotherapy for knee injury. Wants evening appointments.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000004', 'f0000000-0000-0000-0000-000000000012',
-        'Interested in massage therapy. Asked about Saturday availability.'),
+        'Interested in massage therapy. Asked about Saturday availability.', 'c0000000-0000-0000-0000-000000000001'),
     ('a1000000-0000-0000-0000-000000000005', 'f0000000-0000-0000-0000-000000000015',
-        'Recurring neck pain, looking for chiropractic adjustment options.');
+        'Recurring neck pain, looking for chiropractic adjustment options.', 'c0000000-0000-0000-0000-000000000001');
 
 
 INSERT INTO conversations (conversation_id, customer_id, lead_id, contact_platform_id, clinic_id, follow_up_message_sent, start_datetime, end_datetime, last_message_datetime, status) VALUES

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { API_BASE } from '../utils/sentimentUtils'
 
 /**
@@ -82,20 +82,28 @@ export function useSentimentAnalytics() {
   /** Which sender's messages to include in the analysis. */
   const [sender, setSender] = useState('customer')
 
+  const [clinicId, setClinicId] = useState('')
+  const [isAdmin, setIsAdmin] = useState(null) 
+
   /** @type {[SemanticAnalyticsResponse|null, Function]} */
   const [data, setData] = useState(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  const query = useMemo(() => {
+  const abortRef = useRef(null)
+  const debounceRef = useRef(null)
+
+      const query = useMemo(() => {
     const params = new URLSearchParams({
       days: String(days ?? 14),
       sender,
     })
-    return params.toString()
-  }, [days, sender])
 
+    if (isAdmin === true && clinicId) params.set('clinic_id', clinicId)
+
+    return params.toString()
+  }, [days, sender, clinicId, isAdmin])
   const fetchAnalytics = useCallback(
     /**
      * Fetch sentiment analytics data.
@@ -106,7 +114,11 @@ export function useSentimentAnalytics() {
      * @param {'GET'|'POST'} [method='GET']
      * @returns {Promise<void>}
      */
+
+    
     async (method = 'GET') => {
+      if (abortRef.current) abortRef.current.abort()
+      abortRef.current = new AbortController()
       setLoading(true)
       setError(null)
 
@@ -116,30 +128,50 @@ export function useSentimentAnalytics() {
             ? `${API_BASE}/api/analytics/sentiment/refresh/?${query}`
             : `${API_BASE}/api/analytics/sentiment/?${query}`
 
-        const res = await fetch(url, { method, credentials: 'include' })
+        const res = await fetch(url, {
+          method,
+          credentials: 'include',
+          signal: abortRef.current.signal,
+        })
         const body = await res.json().catch(() => ({}))
 
         if (!res.ok) throw new Error(body?.error || 'Failed to load sentiment analytics')
 
+        const nextIsAdmin = body?.meta?.is_admin === true
+        setIsAdmin(nextIsAdmin)
+
+        if (isAdmin === null && nextIsAdmin === false && clinicId) setClinicId('')
+
         setData(body)
       } catch (e) {
-        setError(e?.message || 'Failed to load sentiment analytics')
-      } finally {
-        setLoading(false)
-      }
-    },
-    [query]
-  )
+  if (e?.name === 'AbortError') return
+  setError(e?.message || 'Failed to load sentiment analytics')
+} finally {
+  setLoading(false)
+}
+},
+[query, clinicId, isAdmin]
+)
 
-  useEffect(() => {
-    fetchAnalytics('GET')
-  }, [fetchAnalytics])
+useEffect(() => {
+if (debounceRef.current) clearTimeout(debounceRef.current)
 
-  return {
+    debounceRef.current = setTimeout(() => {
+      fetchAnalytics('GET')
+    }, 350)
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    }
+  }, [query, fetchAnalytics])
+
+   return {
     days,
     setDays,
     sender,
     setSender,
+    clinicId,
+    setClinicId,
     data,
     loading,
     error,

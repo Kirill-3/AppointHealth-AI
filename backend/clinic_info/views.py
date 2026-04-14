@@ -111,7 +111,9 @@ class UpdateClinicDetailView(APIView):
     
 class StaffListView(APIView):
     def get(self, request):
-        clinic_id = request.query_params.get("clinic_id")
+        clinic_id, err = get_clinic_owner(request)
+        if err:
+            return err
 
         staff = Staff.objects.select_related("role")
 
@@ -128,12 +130,16 @@ class StaffUpdateView(APIView):
     """
 
     def post(self, request):
+        clinic_id, err = get_clinic_owner(request)
+        if err:
+            return err
+
         staff_id = request.data.get("staff_id")
         if not staff_id:
             return Response({"error": "staff_id is required"}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            staff = Staff.objects.get(staff_id=staff_id)
+            staff = Staff.objects.get(staff_id=staff_id, clinic_id=clinic_id)
         except Staff.DoesNotExist:
             return Response({"error": "Staff member not found"}, status=status.HTTP_404_NOT_FOUND)
 
@@ -149,8 +155,14 @@ class StaffCreateView(APIView):
     """
 
     def post(self, request):
-        serializer = StaffCreateSerializer(data=request.data)
+        clinic_id, err = get_clinic_owner(request)
+        if err:
+            return err
 
+        data = request.data.copy()
+        data["clinic_id"] = clinic_id
+
+        serializer = StaffCreateSerializer(data=data)
         if serializer.is_valid():
             serializer.save()
             return Response({"message": "Staff created successfully!"}, status=status.HTTP_201_CREATED)
@@ -164,6 +176,10 @@ class StaffDeleteView(APIView):
     """
 
     def post(self, request):
+        clinic_id, err = get_clinic_owner(request)
+        if err:
+            return err
+
         staff_id = request.data.get("staff_id")
         if not staff_id:
             return Response(
@@ -172,7 +188,7 @@ class StaffDeleteView(APIView):
             )
 
         try:
-            staff_member = Staff.objects.get(staff_id=staff_id)
+            staff_member = Staff.objects.get(staff_id=staff_id, clinic_id=clinic_id)
         except Staff.DoesNotExist:
             return Response(
                 {"error": "Staff member not found"}, 
@@ -181,3 +197,29 @@ class StaffDeleteView(APIView):
 
         staff_member.delete()
         return Response({"message": "Staff deleted successfully!"}, status=status.HTTP_200_OK)    
+    
+class ClinicListView(APIView):
+    def get(self, request):
+        clinics = Clinic.objects.all()
+        data = [
+            {
+                "clinic_id": c.clinic_id,
+                "clinic_name": c.clinic_name
+            }
+            for c in clinics
+        ]
+        return Response(data)
+        
+
+class ClinicDetailByIdView(APIView):
+    def get(self, request, clinic_id):
+        try:
+            clinic = Clinic.objects.get(clinic_id=clinic_id)
+            clinic_detail = ClinicDetail.objects.get(clinic=clinic)
+        except Clinic.DoesNotExist:
+            return Response({"error": "Clinic not found"}, status=404)
+        except ClinicDetail.DoesNotExist:
+            return Response({"error": "Clinic details not found"}, status=404)
+
+        serializer = ClinicDetailSerializer(clinic_detail)
+        return Response(serializer.data)
