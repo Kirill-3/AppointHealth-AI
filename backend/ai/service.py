@@ -8,7 +8,7 @@ def get_ai_response(input_text):
     try:
         payload = {"text": input_text}
 
-        response = requests.post(f"{AI_SERVER_URL}/generate", json=payload, timeout=30)
+        response = requests.post(f"{AI_SERVER_URL}/generate", json=payload, timeout=120)
         
         response.raise_for_status()
         data = response.json()
