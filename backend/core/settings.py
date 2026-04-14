@@ -156,6 +156,6 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
-        'ai_response': '10/m',
+        'ai_response': '20/m',
     }
 }
