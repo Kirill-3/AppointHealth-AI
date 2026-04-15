@@ -1,8 +1,10 @@
 from django.utils import timezone
 from rest_framework.decorators import api_view
+from rest_framework.throttling import UserRateThrottle
 from rest_framework.response import Response
 from rest_framework import status
 from ..serializers import PatientDetailsSerializer
+import threading
 
 from ..models import Conversation, Message, ConversationEvent, Lead
 from ..serializers import (
@@ -14,6 +16,30 @@ from ..serializers import (
 from .queries import require_clinic_staff
 
 from django.db.models import OuterRef, Subquery
+from ai.service import get_ai_response
+
+class AiResponseThrottle(UserRateThrottle):
+    scope = 'ai_response'
+
+def ai_reply_handler(conversation, original_text):
+    """
+    Calls AI and saves the reply to the database
+    - Background task run on a thread, to allow customer message to update in real time
+    """
+    try:
+        reply_text = get_ai_response(original_text)
+        if reply_text:
+            Message.objects.create(
+                conversation=conversation,
+                message_timestamp=timezone.now(),
+                message_text=reply_text,
+                sender='ai'
+            )
+
+            conversation.last_message_datetime = timezone.now()
+            conversation.save()
+    except Exception as e:
+        print(f"AI response failed: {e}")
 
 @api_view(['GET'])
 def get_conversations(request):
@@ -145,8 +171,12 @@ def update_conversation(request, conversation_id):
         )
 
     old_status = conversation.status
-    if new_status == old_status:
+    new_ai_enabled = payload.get('ai_enabled', conversation.ai_enabled)
+
+    if new_status == conversation.status and new_ai_enabled == conversation.ai_enabled:
         return Response({'conversation': ConversationSerializer(conversation).data}, status=status.HTTP_200_OK)
+
+    conversation.ai_enabled = new_ai_enabled
 
     now = timezone.now()
 
@@ -161,18 +191,20 @@ def update_conversation(request, conversation_id):
     conversation.last_message_datetime = now
     conversation.save()
 
-    ev = ConversationEvent.objects.create(
-        conversation=conversation,
-        event_timestamp=now,
-        event_type='opened' if new_status == 'active' else 'closed',
-        actor_type='staff',
-        actor_id=None,
-    )
+    ev = None
+    if new_status != old_status:
+        ev = ConversationEvent.objects.create(
+            conversation=conversation,
+            event_timestamp=now,
+            event_type='opened' if new_status == 'active' else 'closed',
+            actor_type='staff',
+            actor_id=None,
+        )
 
     return Response(
         {
             'conversation': ConversationSerializer(conversation).data,
-            'event': ConversationEventSerializer(ev).data,
+            'event': ConversationEventSerializer(ev).data if ev else None,
         },
         status=status.HTTP_200_OK,
     )
@@ -194,6 +226,15 @@ def send_conversation_message(request, conversation_id):
 
     if not message_text:
         return Response({'error': '`message_text` is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    ai_triggered = conversation.ai_enabled and sender == 'customer'
+
+    if ai_triggered:
+        throttle = AiResponseThrottle()
+        if not throttle.allow_request(request, view=None):
+            return Response(
+                {'error': 'AI response rate limit exceeded. Please wait before sending another message.'}, 
+                status=status.HTTP_429_TOO_MANY_REQUESTS)
 
     now = timezone.now()
     opened_event = None
@@ -218,6 +259,11 @@ def send_conversation_message(request, conversation_id):
         message_text=message_text,
         sender=sender,
     )
+
+    # If AI is enabled, and a customer sent the message, get an AI response
+    if ai_triggered:
+        # Background thread to call AI. Allows message to be updated instantly
+        threading.Thread(target=ai_reply_handler, args=(conversation, message_text)).start()
 
     conversation.last_message_datetime = msg.message_timestamp
     conversation.save()

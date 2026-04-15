@@ -15,7 +15,7 @@ async function toJsonOrThrow(res, fallbackMessage) {
 }
 
 export async function fetchConversationDetail(conversationId) {
-  const res = await fetch(`${API_BASE}/conversations/${conversationId}/messages/`, {
+  const res = await fetch(`${API_BASE}/conversations/${conversationId}/load-messages/`, {
     credentials: 'include',
   })
   return toJsonOrThrow(res, 'Conversation not found')
