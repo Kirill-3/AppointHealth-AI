@@ -249,6 +249,47 @@ def session_check(request):
 
 
 @csrf_exempt
+@require_GET
+def account_details(request):
+    """Return full account details for the logged-in user."""
+    staff_id = request.session.get('staff_id')
+    if not staff_id:
+        return JsonResponse({'error': 'Authentication required.'}, status=401)
+
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT s.staff_name, s.staff_email, s.password_hash,
+                       r.role_name, c.clinic_name
+                FROM staff s
+                LEFT JOIN roles r ON s.role_id = r.role_id
+                LEFT JOIN clinics c ON s.clinic_id = c.clinic_id
+                WHERE s.staff_id = %s
+                """,
+                (staff_id,),
+            )
+            row = cur.fetchone()
+        conn.close()
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+    if not row:
+        return JsonResponse({'error': 'User not found.'}, status=404)
+
+    staff_name, staff_email, password_hash, role_name, clinic_name = row
+
+    return JsonResponse({
+        'staff_name': staff_name or '',
+        'staff_email': staff_email or '',
+        'password_hash': password_hash or '',
+        'role_name': role_name or '',
+        'clinic_name': clinic_name or 'N/A',
+    })
+
+
+@csrf_exempt
 @require_POST
 def logout(request):
     request.session.flush()
