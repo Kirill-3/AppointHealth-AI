@@ -72,6 +72,23 @@ function Settings() {
             {details?.role_name || user.roleName || 'N/A'}
           </span>
         </div>
+        <div style={styles.divider} />
+
+        <div style={styles.row}>
+          <span style={styles.label}>Calendar</span>
+          <span style={styles.value}>
+            {details?.google_calendar_link ? (
+              <a
+                href={details.google_calendar_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={styles.link}
+              >
+                {details.google_calendar_link}
+              </a>
+            ) : 'N/A'}
+          </span>
+        </div>
       </div>
 
       <button
@@ -134,6 +151,11 @@ const styles = {
   divider: {
     height: 1,
     background: '#f3f4f6',
+  },
+  link: {
+    color: '#2563eb',
+    textDecoration: 'none',
+    wordBreak: 'break-all',
   },
   logoutBtn: {
     maxWidth: 200,

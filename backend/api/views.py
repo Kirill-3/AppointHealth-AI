@@ -261,12 +261,12 @@ def account_details(request):
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT s.staff_name, s.staff_email, s.password_hash,
-                       r.role_name, c.clinic_name
+                SELECT s.staff_name, s.staff_email,
+                       r.role_name, c.clinic_name, s.google_calendar_link
                 FROM staff s
                 LEFT JOIN roles r ON s.role_id = r.role_id
                 LEFT JOIN clinics c ON s.clinic_id = c.clinic_id
-                WHERE s.staff_id = %s
+                WHERE s.staff_id = %s::uuid
                 """,
                 (staff_id,),
             )
@@ -278,14 +278,14 @@ def account_details(request):
     if not row:
         return JsonResponse({'error': 'User not found.'}, status=404)
 
-    staff_name, staff_email, password_hash, role_name, clinic_name = row
+    staff_name, staff_email, role_name, clinic_name, calendar_link = row
 
     return JsonResponse({
         'staff_name': staff_name or '',
         'staff_email': staff_email or '',
-        'password_hash': password_hash or '',
         'role_name': role_name or '',
         'clinic_name': clinic_name or 'N/A',
+        'google_calendar_link': calendar_link or '',
     })
 
 
