@@ -5,6 +5,7 @@ import ClinicDetails from "./pages/clinic-info/ClinicDetails"
 import ClinicAISetup from './pages/clinic-info/ClinicAiSetup'
 import ClinicStaff from "./pages/clinic-info/ClinicStaff"
 import ClinicCommunications from "./pages/clinic-info/ClinicCommunications"
+import AppointmentTesting from "./pages/AppointmentTesting";
 import ConversationsLayout from './pages/conversations/ConversationsLayout'
 import ConversationsList from './pages/conversations/Conversations'
 import ConversationDetail from './pages/conversations/ConversationDetail'
@@ -22,6 +23,7 @@ import AllClinics from './pages/all-clinics/AllClinics'
 import AllClinicDetails from './pages/all-clinics/AllClinicDetails'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import { AuthProvider, useAuth } from './context/AuthContext'
+
 
 function AuthLoadingScreen() {
   return (
@@ -93,6 +95,7 @@ function App() {
         <Routes>
           <Route path="/interest" element={<InterestForm />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/appointment-testing" element={<AppointmentTesting />} />
 
           <Route path="/*" element={<AppShell />} />
         </Routes>

@@ -6,6 +6,7 @@ import { sortConversations } from '../../utils/conversationSort'
 
 import { useConversationsList } from '../../hooks/useConversationsList'
 import { useConversationStars } from '../../hooks/useConversationStars'
+import AiToggleButton from '../../components/AiToggleButton'
 
 function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n))
@@ -315,7 +316,17 @@ function Conversations() {
               <header className="previewHeader">
                 <div className="previewTitleRow">
                   <div className="previewTitle">{previewName}</div>
-                  <span className={`statusPill ${previewStatus}`}>{previewStatus}</span>
+
+                  <div className="status-button-group">
+                    <AiToggleButton 
+                      key={selectedConversation.conversation_id}
+                      conversationId={selectedConversation.conversation_id} 
+                      initialAiStatus={selectedConversation.ai_enabled}
+                      currentStatus={selectedConversation.status}
+                    />
+
+                    <span className={`statusPill ${previewStatus}`}>{previewStatus}</span>
+                  </div>
                 </div>
 
                 <div className="previewMeta">
@@ -353,5 +364,4 @@ function Conversations() {
     </div>
   )
 }
-
 export default Conversations

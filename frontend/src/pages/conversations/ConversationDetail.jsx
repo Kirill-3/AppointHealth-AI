@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router'
 import PatientDetails from '../../components/PatientDetails'
 import { useAuth } from '../../context/AuthContext'
@@ -17,6 +17,7 @@ import {
 
 import ConversationTimeline from '../../components/ConversationTimeline'
 import MessageComposer from '../../components/MessageComposer'
+import AiToggleButton from '../../components/AiToggleButton'
 
 function ConversationDetail() {
   const { conversationId } = useParams()
@@ -34,11 +35,14 @@ function ConversationDetail() {
   const [error, setError] = useState(null)
 
   const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [waitingForAiResponse, setWaitingForAiResponse] = useState(false)
 
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
 
   const [senderRole, setSenderRole] = useState('staff')
+
+  const messagesEndRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false
@@ -64,9 +68,9 @@ function ConversationDetail() {
         setError(e?.message || 'Unable to load this conversation.')
       } finally {
         if (!cancelled) setLoading(false)
-      }
+        }
     })()
-
+    
     return () => {
       cancelled = true
     }
@@ -76,6 +80,43 @@ function ConversationDetail() {
     () => buildConversationTimeline(messages, events),
     [messages, events],
   )
+  console.log('Sync Check - Messages:', messages.length, 'Timeline Items:', timeline.length);
+  
+  useEffect(() => {
+    // Wait for a conversation AND check AI hasn't responded before polling
+    if (!conversationId || !waitingForAiResponse) return;
+      // Poll to check if a new AI message has arrived every 3 seconds
+      const interval = setInterval(async () => {
+        try {
+          const data = await fetchConversationDetail(conversationId);
+          const allMessages = data.messages || [];
+          const latestMessage = allMessages[allMessages.length - 1];
+
+          setMessages(data.messages || []);
+          setConversation(data.conversation);
+          setEvents(data.events || []);
+
+          // Finish if last message is from AI
+          if (latestMessage && latestMessage.sender === 'ai') {
+            console.log("AI reply received. Powering down poll.");
+            setWaitingForAiResponse(false); // Stops polling
+          }
+
+        } catch (e) {
+          console.error('AI response retrieval failed:', e);
+          setWaitingForAiResponse(false); // Stops polling on error
+        }
+      }, 3000); // Poll every 3 seconds
+
+      // Clean up when leaving the page or switching conversations
+      return () => clearInterval(interval);
+    }, [conversationId, waitingForAiResponse]);
+
+  // Auto scroll whenever new message
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [timeline]);
+
 
   const toggleConversationStatus = async () => {
     if (!conversation) return
@@ -125,6 +166,16 @@ function ConversationDetail() {
       if (data?.message) setMessages((prev) => [...prev, data.message])
 
       setDraft('')
+
+      console.log('Message sent, checking if AI response is needed...', {
+        ai_enabled: conversation?.ai_enabled,
+        senderRole,
+      })
+      if (senderRole === 'customer') {
+        console.log('AI is enabled and sender is customer, waiting for AI response...')
+        setWaitingForAiResponse(true)
+      }
+
     } catch (e) {
       if (e?.status === 401) {
         await logout()
@@ -209,6 +260,12 @@ function ConversationDetail() {
             <h1>{conversation.customer_name}</h1>
 
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <AiToggleButton 
+                      key={conversation.conversation_id}
+                      conversationId={conversation.conversation_id} 
+                      initialAiStatus={Boolean(conversation.ai_enabled)}
+                      currentStatus={conversation.status}
+              />
               <span className={`status-badge ${conversation.status}`}>
                 {conversation.status}
               </span>
@@ -254,7 +311,10 @@ function ConversationDetail() {
           </div>
           
           <div className="chat-panel">
-            <ConversationTimeline timeline={timeline} />
+            <div className="timeline-scroll-container">
+              <ConversationTimeline timeline={timeline} />
+              <div ref={messagesEndRef} />
+            </div>
 
             <MessageComposer
               draft={draft}
@@ -262,11 +322,11 @@ function ConversationDetail() {
               senderRole={senderRole}
               setSenderRole={setSenderRole}
               sending={sending}
-              onSend={sendMessage}
-              onKeyDown={onComposerKeyDown}
-            />
-          </div>
+                onSend={sendMessage}
+                onKeyDown={onComposerKeyDown}
+              />         
         </div>
+      </div>
 
         <PatientDetails
           patient={patient}

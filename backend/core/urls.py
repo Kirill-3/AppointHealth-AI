@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from api.views import register, login, session_check, logout
+from api.views import register, login, session_check, logout, account_details
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,5 +28,7 @@ urlpatterns = [
     path('api/login/', login, name='login'),
     path('api/session/', session_check, name='session_check'),
     path('api/logout/', logout, name='logout'),
+    path('api/account/', account_details, name='account_details'),
     path('api/leads/', include('leads.urls')),
+    path("api/appointments/", include("api.appointments.urls")),
 ]

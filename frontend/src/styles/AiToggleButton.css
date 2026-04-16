@@ -1,0 +1,23 @@
+.ai-button {
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid #000;
+    text-transform: uppercase;
+    /* move to the right */
+    margin-left: 0.5rem;
+}
+
+.ai-button.enabled { 
+    background-color: #22c55e !important; 
+    color: #000;
+}
+.ai-button.disabled { 
+    background-color: #ef4444 !important; 
+    color: #000;
+}
+.ai-button.loading { 
+    opacity: 0.5;
+    color: #000;
+}

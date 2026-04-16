@@ -1,5 +1,5 @@
 import { useAuth } from "../../context/AuthContext";
-import { useNavigate } from "react-router";
+import { useSearchParams } from "react-router";
 import { fetchLeads } from "../../api/leadsApi";
 import { useEffect, useState } from "react";
 import "../../styles/Conversations.css"; // To insure consistent styling with conversations list
@@ -7,6 +7,8 @@ import "../../styles/Conversations.css"; // To insure consistent styling with co
 
 function Leads() {
 	const { logout } = useAuth();
+  const [searchParams] = useSearchParams();
+  const clinicId = searchParams.get('clinic_id') || '';
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -18,7 +20,7 @@ useEffect(() => {
       setLoading(true);
       setError(null);
       try {
-        const data = await fetchLeads();
+        const data = await fetchLeads(clinicId);
         if (cancelled) return;
         setLeads(Array.isArray(data) ? data : []);
       } catch (err) {
@@ -35,7 +37,7 @@ useEffect(() => {
 
     load();
     return () => { cancelled = true; };
-  }, [logout]);
+  }, [logout, clinicId]);
 
   if (loading) return <p className="loading-text">Loading leads...</p>;
 
