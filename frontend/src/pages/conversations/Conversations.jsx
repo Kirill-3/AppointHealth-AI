@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import '../../styles/Conversations.css'
 import { sortConversations } from '../../utils/conversationSort'
 
@@ -15,8 +15,12 @@ function Conversations() {
   const { logout } = useAuth()
   const navigate = useNavigate()
 
-  const { conversations, loading, error } = useConversationsList({ logout })
-  const { starredSet, isStarred, toggleStar } = useConversationStars()
+  
+  const [searchParams] = useSearchParams()
+  const clinicId = searchParams.get('clinic_id') || ''
+
+  const { conversations, loading, error } = useConversationsList({ logout, clinicId })
+  const { starredSet, isStarred, toggleStar } = useConversationStars({ clinicId })
 
   const [sortBy, setSortBy] = useState('name')
   const [nameSortDir, setNameSortDir] = useState('asc')
@@ -112,7 +116,7 @@ function Conversations() {
 
   const openSelected = () => {
     if (!selectedConversation) return
-    navigate(`/conversations/conversations/${selectedConversation.conversation_id}`)
+    navigate(`/conversations/${selectedConversation.conversation_id}` + (clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}`: ''))
   }
 
   const startDrag = (clientX) => {
@@ -238,8 +242,7 @@ function Conversations() {
                   aria-current={isSelected ? 'true' : undefined}
                   onClick={() => setSelectedId(conv.conversation_id)}
                   onDoubleClick={() =>
-                    navigate(`/conversations/conversations/${conv.conversation_id}`)
-                  }
+                    navigate(`/conversations/${conv.conversation_id}` + (clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''))}
                 >
                   <div className="conversationAvatar" aria-hidden="true">
                     {(conv.customer_name || '?').slice(0, 1).toUpperCase()}

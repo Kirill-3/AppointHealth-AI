@@ -68,9 +68,8 @@ function AppShell() {
             <Route path="communications" element={<ClinicCommunications />} />
           </Route>
           <Route path="/conversations" element={<ConversationsLayout />}>
-            <Route index element={<Navigate to="conversations-list" replace />} />
-            <Route path="conversations-list" element={<ConversationsList />} />
-            <Route path="conversations/:conversationId" element={<ConversationDetail />} />
+            <Route index element={<ConversationsList />} />
+            <Route path=":conversationId" element={<ConversationDetail />} />
             <Route path="leads" element={<Leads />} />
           </Route>
           <Route path="/analytics" element={<AnalyticsLayout />}>

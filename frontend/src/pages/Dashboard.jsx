@@ -370,8 +370,8 @@ useEffect(() => {
     items={topActive}
     starredSet={starredSet}
     onToggleStar={toggleStar}
-    onViewAll={() => navigate('/conversations')}
-    onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
+    onViewAll={() => navigate(`/conversations${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
+    onOpenConversation={(id) => navigate(`/conversations/${id}${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
     />
     )}
 
@@ -390,7 +390,7 @@ useEffect(() => {
         <LeadsPanel
           totalCount={leads.length}
           items={topLeads}
-          onViewAll={() => navigate('/conversations/leads')}
+          onViewAll={() => navigate(`/conversations/leads${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
         />
       )}
     </section>
