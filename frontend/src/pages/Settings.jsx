@@ -72,14 +72,6 @@ function Settings() {
             {details?.role_name || user.roleName || 'N/A'}
           </span>
         </div>
-        <div style={styles.divider} />
-
-        <div style={styles.row}>
-          <span style={styles.label}>Password</span>
-          <span style={{ ...styles.value, fontFamily: 'monospace', fontSize: 13, wordBreak: 'break-all' }}>
-            {details?.password_hash || '••••••••'}
-          </span>
-        </div>
       </div>
 
       <button
