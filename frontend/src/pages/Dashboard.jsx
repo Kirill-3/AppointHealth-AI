@@ -256,7 +256,7 @@ useEffect(() => {
           <button
             type="button"
             className="dashboard-btn"
-            onClick={() => navigate('/analytics/general')}
+            onClick={() => navigate(`/analytics/general${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
           >
             View analytics
           </button>
