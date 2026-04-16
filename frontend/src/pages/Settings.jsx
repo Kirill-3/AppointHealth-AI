@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
+// account settings page
 function Settings() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -12,6 +13,7 @@ function Settings() {
       return
     }
 
+    // fetch the account details
     fetch('http://localhost:8000/api/account/', { credentials: 'include' })
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load account details')
@@ -25,20 +27,13 @@ function Settings() {
       })
   }, [user])
 
+  // logout button function
   const handleLogout = async () => {
     await logout()
     navigate('/login')
   }
 
-  if (!user) {
-    return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Account</h1>
-        <p>You are not logged in.</p>
-      </div>
-    )
-  }
-
+// returns all the users information
   return (
     <div style={styles.container}>
       <h1 style={styles.title}>Account Details</h1>
