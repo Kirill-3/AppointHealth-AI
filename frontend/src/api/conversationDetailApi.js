@@ -18,7 +18,7 @@ export async function fetchConversationDetail(conversationId, clinicId = '') {
   const qs = new URLSearchParams()
   if (clinicId) qs.set('clinic_id', String(clinicId))
   
-  const res = await fetch(`${API_BASE}/conversations/${conversationId}/messages/${qs.toString() ? `?${qs.toString()}` : ''}`, 
+  const res = await fetch(`${API_BASE}/conversations/${conversationId}/load-messages/${qs.toString() ? `?${qs.toString()}` : ''}`, 
     {credentials: 'include',})
   return toJsonOrThrow(res, 'Fetch conversation detail')
 }
