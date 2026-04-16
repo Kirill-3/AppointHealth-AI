@@ -64,7 +64,10 @@ function AllClinics() {
         <p className="admin-dashboard-muted">No clinics found.</p>
       ) : (
         <section className="admin-clinic-grid" aria-label="Clinics">
-          {clinics.map((clinic) => (
+          {[...clinics]
+            .sort((a, b) =>
+              (a.clinic_name || '').localeCompare(b.clinic_name || '')
+            ).map((clinic) => (
             <div
               key={clinic.clinic_id}
               className="admin-clinic-card"
