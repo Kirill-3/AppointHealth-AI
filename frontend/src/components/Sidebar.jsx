@@ -18,7 +18,9 @@ function Sidebar() {
   const pages = [
     { name: 'Dashboard', path: '/', icon: dashboardIcon },
     clinicPage,
-    { name: 'Conversations', path: '/conversations', icon: conversationIcon },
+    ...(!isAdmin
+    ? [{ name: 'Conversations', path: '/conversations', icon: conversationIcon }]
+    : []),
     { name: 'Analytics', path: '/analytics', icon: analyticsIcon },
     { name: 'Settings', path: '/settings', icon: settingsIcon },
   ]
