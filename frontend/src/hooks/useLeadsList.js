@@ -13,7 +13,7 @@ import { fetchLeads } from '../api/leadsApi'
  * @param {boolean} [params.enabled=true] When false, the hook will not fetch.
  * @returns {{leads: Array<any>, loading: boolean, error: (string|null)}} Hook state.
  */
-export function useLeadsList({ logout, enabled = true } = {}) {
+export function useLeadsList({ logout, clinicId = '', enabled = true } = {}) {
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(Boolean(enabled))
   const [error, setError] = useState(null)
@@ -28,7 +28,7 @@ export function useLeadsList({ logout, enabled = true } = {}) {
       setError(null)
 
       try {
-        const data = await fetchLeads()
+        const data = await fetchLeads(clinicId)
         if (cancelled) return
         setLeads(Array.isArray(data) ? data : [])
       } catch (err) {
@@ -47,7 +47,7 @@ export function useLeadsList({ logout, enabled = true } = {}) {
     return () => {
       cancelled = true
     }
-  }, [logout, enabled])
+  }, [logout, clinicId, enabled])
 
   const sortedLeads = useMemo(() => {
     const arr = [...leads]

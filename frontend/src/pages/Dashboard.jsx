@@ -145,7 +145,7 @@ useEffect(() => {
     leads,
     loading: leadsLoading,
     error: leadsError,
-} = useLeadsList({ logout, enabled: !showAdminDashboard })
+} = useLeadsList({ logout, clinicId, enabled: !showAdminDashboard })
 
     const { rows: leaderboardRows, loading: leaderboardLoading, error: leaderboardError } =
     useGeneralLeaderboard({ days: windowDays, offsetDays: 0, enabled: showAdminDashboard })

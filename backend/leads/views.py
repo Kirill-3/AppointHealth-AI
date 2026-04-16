@@ -11,7 +11,11 @@ def _require_clinic_session(request):
     staff_id = request.session.get('staff_id')
     if not staff_id:
         return None, JsonResponse({'error': 'Authentication required.'}, status=401)
-    clinic_id = request.session.get('clinic_id')
+    
+    session_clinic_id = request.session.get('clinic_id')
+    query_clinic_id = request.GET.get('clinic_id')
+
+    clinic_id = session_clinic_id or query_clinic_id
     return clinic_id, None
 
 
@@ -139,7 +143,7 @@ def lead_list(request):
 
     # Staff with no clinic (e.g. platform admin) see an empty list
     if not clinic_id:
-        return JsonResponse([], safe=False)
+        return JsonResponse({'error': 'clinic_id is required.'}, status=400)
 
     try:
         conn = get_db_connection()
@@ -294,7 +298,7 @@ def lead_detail(request, lead_id):
             conn = get_db_connection()
             cur = conn.cursor()
 
-            cur.execute("DELETE FROM leads WHERE lead_id = %s", (str(lead_id),clinic_id))
+            cur.execute("DELETE FROM leads WHERE lead_id = %s AND clinic_id = %s", (str(lead_id),clinic_id))
 
             if cur.rowcount == 0:
                 conn.rollback()

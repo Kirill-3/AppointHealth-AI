@@ -14,7 +14,6 @@ function clamp(n, min, max) {
 function Conversations() {
   const { logout } = useAuth()
   const navigate = useNavigate()
-
   
   const [searchParams] = useSearchParams()
   const clinicId = searchParams.get('clinic_id') || ''
