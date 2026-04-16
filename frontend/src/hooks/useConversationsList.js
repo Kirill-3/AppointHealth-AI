@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 const API_BASE = 'http://localhost:8000'
 
-export function useConversationsList({ logout, enabled = true } = {}) {  const [conversations, setConversations] = useState([])
+export function useConversationsList({ logout, clinicId = '', enabled = true } = {}) {  const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -11,7 +11,12 @@ export function useConversationsList({ logout, enabled = true } = {}) {  const [
     setError(null)
 
     try {
-      const res = await fetch(`${API_BASE}/api/conversations/`, {
+      const qs = new URLSearchParams()
+      if (clinicId) qs.set('clinic_id', String(clinicId))
+
+      const url = `${API_BASE}/api/conversations/${qs.toString() ? `?${qs.toString()}` : ''}`
+
+      const res = await fetch(url, {
         credentials: 'include',
       })
 
@@ -38,7 +43,7 @@ export function useConversationsList({ logout, enabled = true } = {}) {  const [
       setConversations([])
       setLoading(false)
     }
-  }, [logout])
+  }, [logout, clinicId])
 
     useEffect(() => {
     if (!enabled) {

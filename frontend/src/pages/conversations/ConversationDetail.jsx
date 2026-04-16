@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useParams, Link } from 'react-router'
+import { useParams, Link, useSearchParams } from 'react-router'
 import PatientDetails from '../../components/PatientDetails'
 import { useAuth } from '../../context/AuthContext'
 import '../../styles/ConversationDetail.css'
@@ -8,6 +8,7 @@ import {
   fetchConversationDetail,
   patchConversation,
   sendConversationMessage,
+  patchPatientDetails,
 } from '../../api/conversationDetailApi'
 import {
   buildConversationTimeline,
@@ -27,6 +28,8 @@ function ConversationDetail() {
   const [messages, setMessages] = useState([])
   const [events, setEvents] = useState([])
   const [savingPatient, setSavingPatient] = useState(false)
+  const [searchParams] = useSearchParams()
+  const clinicId = searchParams.get('clinic_id') || ''
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -49,7 +52,7 @@ function ConversationDetail() {
       setError(null)
 
       try {
-        const data = await fetchConversationDetail(conversationId)
+        const data = await fetchConversationDetail(conversationId, clinicId)
         if (cancelled) return
         setConversation(data.conversation)
         setPatient(data.patient || null)
@@ -71,8 +74,8 @@ function ConversationDetail() {
     return () => {
       cancelled = true
     }
-  }, [conversationId, logout])
-  
+  }, [conversationId, clinicId, logout])
+
   const timeline = useMemo(
     () => buildConversationTimeline(messages, events),
     [messages, events],
@@ -197,7 +200,7 @@ function ConversationDetail() {
   if (error) {
     return (
       <div className="conversation-detail-page">
-        <Link to="/conversations" className="back-link">
+        <Link to={`/conversations${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`} className="back-link">
           ← Back to Conversations
         </Link>
         <p className="error-text" role="alert">
@@ -231,7 +234,7 @@ function ConversationDetail() {
   if (!conversation) {
     return (
       <div className="conversation-detail-page">
-        <Link to="/conversations" className="back-link">
+        <Link to={`/conversations${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`} className="back-link">
           ← Back to Conversations
         </Link>
         <p className="error-text" role="alert">
@@ -247,7 +250,7 @@ function ConversationDetail() {
 
   return (
     <div className="conversation-detail-page">
-      <Link to="/conversations" className="back-link">
+      <Link to={`/conversations${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`} className="back-link">
         ← Back to Conversations
       </Link>
 

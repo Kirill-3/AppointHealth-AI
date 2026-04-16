@@ -14,11 +14,13 @@ async function toJsonOrThrow(res, fallbackMessage) {
   throw new Error(text || fallbackMessage || `Request failed (${res.status})`)
 }
 
-export async function fetchConversationDetail(conversationId) {
-  const res = await fetch(`${API_BASE}/conversations/${conversationId}/load-messages/`, {
-    credentials: 'include',
-  })
-  return toJsonOrThrow(res, 'Conversation not found')
+export async function fetchConversationDetail(conversationId, clinicId = '') {
+  const qs = new URLSearchParams()
+  if (clinicId) qs.set('clinic_id', String(clinicId))
+  
+  const res = await fetch(`${API_BASE}/conversations/${conversationId}/messages/${qs.toString() ? `?${qs.toString()}` : ''}`, 
+    {credentials: 'include',})
+  return toJsonOrThrow(res, 'Fetch conversation detail')
 }
 
 export async function patchConversation(conversationId, payload) {

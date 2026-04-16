@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../utils/sentimentUtils'
+import { fetchClinicDetails } from '../api/clinicsApi'
 
 import { useConversationsOverview } from '../hooks/useConversationsOverview'
 import ActiveConversationsPanel from '../components/ActiveConversationsPanel'
@@ -33,13 +34,27 @@ const MAX_ACTIVE_PREVIEW = 6
  */
 function Dashboard() {
   const navigate = useNavigate()
-const { user, logout } = useAuth()
-const isAdmin = (user?.roleName || '').toLowerCase() === 'admin'
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { user, logout } = useAuth()
+  const isAdmin = (user?.roleName || '').toLowerCase() === 'admin'
   const [windowDays, setWindowDays] = useState(1)
 
   const [clinics, setClinics] = useState([])
-  const [clinicId, setClinicId] = useState('') 
+  const [clinicId, setClinicId] = useState(searchParams.get('clinic_id') || '')
   const [clinicsError, setClinicsError] = useState(null)
+
+  const isClinicView = Boolean(clinicId)
+  const showAdminDashboard = isAdmin && !isClinicView
+
+  const [selectedClinic, setSelectedClinic] = useState(null)
+  const [selectedClinicLoading, setSelectedClinicLoading] = useState(false)
+  const [selectedClinicError, setSelectedClinicError] = useState('')
+
+useEffect(() => {
+    const clinicIdFromUrl = searchParams.get('clinic_id') || ''
+    setClinicId(clinicIdFromUrl)
+  }, [searchParams])
+
 useEffect(() => {
   if (!isAdmin) return
 
@@ -67,6 +82,46 @@ useEffect(() => {
   }
 }, [isAdmin])
 
+useEffect(() => {
+    let ignore = false
+
+    async function loadSelectedClinic() {
+      if (!clinicId) {
+        setSelectedClinic(null)
+        setSelectedClinicError('')
+        setSelectedClinicLoading(false)
+        return
+      }
+
+      try {
+        setSelectedClinicLoading(true)
+        setSelectedClinicError('')
+
+        const data = await fetchClinicDetails(clinicId)
+
+        if (!ignore) {
+          setSelectedClinic(data)
+        }
+      } catch (e) {
+        if (!ignore) {
+          setSelectedClinic(null)
+          setSelectedClinicError(e?.message || 'Failed to load clinic details')
+        }
+      } finally {
+        if (!ignore) {
+          setSelectedClinicLoading(false)
+        }
+      }
+    }
+
+    loadSelectedClinic()
+
+    return () => {
+      ignore = true
+    }
+  }, [clinicId])
+
+
   const {
     loading,
     error,
@@ -74,7 +129,7 @@ useEffect(() => {
     toggleStar,
     activeConversations,
     topActive,
-} = useConversationsOverview({ logout, topN: MAX_ACTIVE_PREVIEW, enabled: !isAdmin })
+} = useConversationsOverview({ logout, topN: MAX_ACTIVE_PREVIEW, clinicId, enabled: !showAdminDashboard })
   const {
     stats: todaysStats,
     loading: todaysLoading,
@@ -90,10 +145,10 @@ useEffect(() => {
     leads,
     loading: leadsLoading,
     error: leadsError,
-} = useLeadsList({ logout, enabled: !isAdmin })
+} = useLeadsList({ logout, clinicId, enabled: !showAdminDashboard })
 
     const { rows: leaderboardRows, loading: leaderboardLoading, error: leaderboardError } =
-    useGeneralLeaderboard({ days: windowDays, offsetDays: 0, enabled: isAdmin })
+    useGeneralLeaderboard({ days: windowDays, offsetDays: 0, enabled: showAdminDashboard })
 
   const topLeads = (leads || []).slice(0, MAX_LEADS_PREVIEW)
 
@@ -120,6 +175,20 @@ useEffect(() => {
     return ((c - p) / p) * 100
   }
 
+  function handleClinicChange(nextClinicId) {
+    setClinicId(nextClinicId)
+
+    const nextParams = new URLSearchParams(searchParams)
+
+    if (nextClinicId) {
+      nextParams.set('clinic_id', nextClinicId)
+    } else {
+      nextParams.delete('clinic_id')
+    }
+
+    setSearchParams(nextParams)
+  }
+
   if (loading) return <p className="dashboard-muted">Loading...</p>
 
   if (error) {
@@ -134,6 +203,25 @@ useEffect(() => {
   return (
     <div className="dashboard-page">
       <h1>Dashboard</h1>
+
+      {isAdmin && isClinicView && (
+        <div style={{ marginBottom: '1rem' }}>
+          {selectedClinicLoading ? (
+            <p className="dashboard-muted">Loading selected clinic...</p>
+          ) : selectedClinicError ? (
+            <p className="dashboard-error" role="alert">{selectedClinicError}</p>
+          ) : (
+            <p className="dashboard-muted">
+              Viewing:{' '}
+              <strong>
+                {selectedClinic?.clinic?.clinic_name ||
+                  selectedClinic?.clinic_name ||
+                  'Selected clinic'}
+              </strong>
+            </p>
+          )}
+        </div>
+      )}
 
       <section aria-labelledby="todays-summary-heading">
         <div className="dashboard-section-header">
@@ -150,10 +238,11 @@ useEffect(() => {
     </select>
   </label>
 
-  {isAdmin && clinics.length > 1 && (
+  {showAdminDashboard && clinics.length > 0 && (
     <label>
       <span>Clinic</span>
-      <select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
+      <select value={clinicId} onChange={(e) => handleClinicChange(e.target.value)}>
+
         <option value="">All clinics</option>
         {clinics.map((c) => (
           <option key={c.clinic_id} value={c.clinic_id}>
@@ -167,11 +256,17 @@ useEffect(() => {
           <button
             type="button"
             className="dashboard-btn"
-            onClick={() => navigate('/analytics/general')}
+            onClick={() => navigate(`/analytics/general${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
           >
             View analytics
           </button>
         </div>
+
+         {clinicsError && (
+          <p className="dashboard-error" role="alert">
+            {clinicsError}
+          </p>
+        )}
 
         {compareLoading ? (
           <p className="dashboard-muted">Loading today’s analytics…</p>
@@ -249,7 +344,7 @@ useEffect(() => {
 
       <hr className="dashboard-divider" />
 
-        {isAdmin && (
+        {showAdminDashboard && (
   <>
     {leaderboardLoading ? (
       <p className="dashboard-muted">Loading leaderboard…</p>
@@ -269,18 +364,18 @@ useEffect(() => {
 
       <hr className="dashboard-divider" />
 
-      {!isAdmin && (
+      {!showAdminDashboard && (
     <ActiveConversationsPanel
     totalCount={activeConversations.length}
     items={topActive}
     starredSet={starredSet}
     onToggleStar={toggleStar}
-    onViewAll={() => navigate('/conversations')}
-    onOpenConversation={(id) => navigate(`/conversations/conversations/${id}`)}
+    onViewAll={() => navigate(`/conversations${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
+    onOpenConversation={(id) => navigate(`/conversations/${id}${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
     />
     )}
 
-      {!isAdmin && (
+      {!showAdminDashboard && (
   <>
     <hr className="dashboard-divider" />
 
@@ -295,7 +390,7 @@ useEffect(() => {
         <LeadsPanel
           totalCount={leads.length}
           items={topLeads}
-          onViewAll={() => navigate('/conversations/leads')}
+          onViewAll={() => navigate(`/conversations/leads${clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''}`)}
         />
       )}
     </section>

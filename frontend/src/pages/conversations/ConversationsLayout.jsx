@@ -1,28 +1,30 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useSearchParams } from 'react-router'
 import "../../styles/Conversations.css";
 
 function ConversationsLayout() {
-  const tabs = [
-    { name: 'Conversations', path: 'conversations-list' },
-    { name: 'Leads', path: 'leads' },
-  ];
+  const [searchParams] = useSearchParams()
+  const clinicId = searchParams.get('clinic_id') || ''
+  const suffix = clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''
 
   return (
     <div className="conversations-container">
-      {/* Top Tabs */}
       <div className="tabs">
-        {tabs.map((tab) => (
-          <NavLink
-            key={tab.name}
-            to={tab.path}
-            className={({ isActive }) => `tab-button ${isActive ? "active" : ""}`}
-          >
-            {tab.name}
-          </NavLink>
-        ))}
+        <NavLink
+          to={`/conversations${suffix}`}
+          end
+          className={({ isActive }) => `tab-button ${isActive ? "active" : ""}`}
+        >
+          Conversations
+        </NavLink>
+
+        <NavLink
+          to={`/conversations/leads${suffix}`}
+          className={({ isActive }) => `tab-button ${isActive ? "active" : ""}`}
+        >
+          Leads
+        </NavLink>
       </div>
 
-      {/* Content for active tab */}
       <div className="tab-content">
         <Outlet />
       </div>

@@ -5,7 +5,6 @@ import ClinicDetails from "./pages/clinic-info/ClinicDetails"
 import ClinicAISetup from './pages/clinic-info/ClinicAiSetup'
 import ClinicStaff from "./pages/clinic-info/ClinicStaff"
 import ClinicCommunications from "./pages/clinic-info/ClinicCommunications"
-import AutomationEmail from './pages/clinic-info/AutomationEmail'
 import AppointmentTesting from "./pages/AppointmentTesting";
 import ConversationsLayout from './pages/conversations/ConversationsLayout'
 import ConversationsList from './pages/conversations/Conversations'
@@ -62,7 +61,6 @@ function AppShell() {
             <Route path="all-clinic-details" element={<AllClinicDetails />} />
           </Route>
           <Route path="/login" element={<Navigate to="/" replace />} />
-          <Route path="/login" element={<Navigate to="/" replace />} />
 
           <Route path="/clinic-info" element={<ClinicInfoLayout />}>
             <Route index element={<Navigate to="details" replace />} />
@@ -72,9 +70,8 @@ function AppShell() {
             <Route path="communications" element={<ClinicCommunications />} />
           </Route>
           <Route path="/conversations" element={<ConversationsLayout />}>
-            <Route index element={<Navigate to="conversations-list" replace />} />
-            <Route path="conversations-list" element={<ConversationsList />} />
-            <Route path="conversations/:conversationId" element={<ConversationDetail />} />
+            <Route index element={<ConversationsList />} />
+            <Route path=":conversationId" element={<ConversationDetail />} />
             <Route path="leads" element={<Leads />} />
           </Route>
           <Route path="/analytics" element={<AnalyticsLayout />}>

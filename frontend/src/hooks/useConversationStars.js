@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchConversationStars, setConversationStar } from '../api/conversationsApi'
 
-export function useConversationStars({ enabled = true } = {}) {
+export function useConversationStars({ clinicId= '', enabled = true } = {}) {
   const [starredSet, setStarredSet] = useState(() => new Set())
   const [starsLoading, setStarsLoading] = useState(true)
   const [starsError, setStarsError] = useState(null)
@@ -11,7 +11,7 @@ export function useConversationStars({ enabled = true } = {}) {
     setStarsError(null)
 
     try {
-      const starsData = await fetchConversationStars()
+      const starsData = await fetchConversationStars(clinicId)
       const ids = Array.isArray(starsData?.starred_ids) ? starsData.starred_ids : []
       setStarredSet(new Set(ids.map((x) => String(x))))
     } catch (err) {
@@ -21,7 +21,7 @@ export function useConversationStars({ enabled = true } = {}) {
     } finally {
       setStarsLoading(false)
     }
-  }, [])
+  }, [clinicId])
 
     useEffect(() => {
     if (!enabled) {
@@ -50,7 +50,7 @@ export function useConversationStars({ enabled = true } = {}) {
     })
 
     try {
-      await setConversationStar(id, next)
+      await setConversationStar(id, next, clinicId)
     } catch (err) {
       console.error('Error updating star:', err)
       setStarredSet((prev) => {
@@ -61,7 +61,7 @@ export function useConversationStars({ enabled = true } = {}) {
       })
       throw err
     }
-  }, [starredSet])
+  }, [starredSet, clinicId])
 
   return {
     starredSet,
