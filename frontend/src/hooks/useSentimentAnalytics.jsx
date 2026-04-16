@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { API_BASE } from '../utils/sentimentUtils'
 
 /**
@@ -82,7 +83,8 @@ export function useSentimentAnalytics() {
   /** Which sender's messages to include in the analysis. */
   const [sender, setSender] = useState('customer')
 
-  const [clinicId, setClinicId] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [clinicId, setClinicIdState] = useState(searchParams.get('clinic_id') || '')
   const [isAdmin, setIsAdmin] = useState(null) 
 
   /** @type {[SemanticAnalyticsResponse|null, Function]} */
@@ -93,6 +95,25 @@ export function useSentimentAnalytics() {
 
   const abortRef = useRef(null)
   const debounceRef = useRef(null)
+
+  useEffect(() => {
+    const clinicIdFromUrl = searchParams.get('clinic_id') || ''
+    setClinicIdState(clinicIdFromUrl)
+  }, [searchParams])
+
+  const setClinicId = useCallback((nextClinicId) => {
+    setClinicIdState(nextClinicId)
+
+    const nextParams = new URLSearchParams(searchParams)
+
+    if (nextClinicId) {
+      nextParams.set('clinic_id', nextClinicId)
+    } else {
+      nextParams.delete('clinic_id')
+    }
+
+    setSearchParams(nextParams)
+  }, [searchParams, setSearchParams])
 
       const query = useMemo(() => {
     const params = new URLSearchParams({
@@ -140,7 +161,7 @@ export function useSentimentAnalytics() {
         const nextIsAdmin = body?.meta?.is_admin === true
         setIsAdmin(nextIsAdmin)
 
-        if (isAdmin === null && nextIsAdmin === false && clinicId) setClinicId('')
+        if (nextIsAdmin === false && clinicId) setClinicId('')
 
         setData(body)
       } catch (e) {
@@ -150,7 +171,7 @@ export function useSentimentAnalytics() {
   setLoading(false)
 }
 },
-[query, clinicId, isAdmin]
+[query, clinicId, setClinicId]
 )
 
 useEffect(() => {

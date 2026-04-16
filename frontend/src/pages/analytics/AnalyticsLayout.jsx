@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useSearchParams } from 'react-router'
 import '../../styles/ClinicInfo.css'
 
 /**
@@ -19,9 +19,13 @@ function AnalyticsLayout() {
    *
    * @type {{name: string, path: string}[]}
    */
+  const [searchParams] = useSearchParams()
+  const clinicId = searchParams.get('clinic_id') || ''
+  const suffix = clinicId ? `?clinic_id=${encodeURIComponent(clinicId)}` : ''
+
   const tabs = [
-    { name: 'General', path: 'general' },
-    { name: 'Semantic', path: 'semantic' },
+    { name: 'General', path: `/analytics/general${suffix}` },
+    { name: 'Semantic', path: `/analytics/semantic${suffix}` },
   ]
 
   return (
