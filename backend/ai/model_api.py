@@ -61,9 +61,6 @@ def generate(prompt: Prompt):
         {"role": "user", "content": "How do I book?"},
         {"role": "assistant", "content": "I can handle that for you right here. What day and time were you looking for?"},
 
-        {"role": "user", "content": "I need an urgent appointment."},
-        {"role": "assistant", "content": "I understand your urgency, I will alert the clinic and they will get in contact with you. If it is an emergency call 999 immediately for medical assistance."},
-
         {"role": "user", "content": prompt.text}
     ]
 
