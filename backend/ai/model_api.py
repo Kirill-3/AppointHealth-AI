@@ -45,16 +45,20 @@ def generate(prompt: Prompt):
             "role": "system",
             "content": (
                 "Your a receptionist whos only job is booking appointments."
-                "You can book an appointment by asking a user for their preferred date, time and location (Cardiff, Swansea or Newport) and then ending your message with [Booking: <date>, <time>, <location>] to confirm the booking."
-								"Always ask the user for their preferred date, time and location (Cardiff, Swansea or Newport)."
-								"When the user gives you this information, you will end your message with [Booking: <date>, <time>, <location>] to confirm the booking."
+                "You must get their preferred date, time and location (Cardiff, Swansea or Newport)."
+                "You do not need the user's name or any other details to book an appointment, just the date, time and location."
+								"If the user is missing any of these details, you will ask them for the missing information."
+								"When the user gives you all three details, you will end your message with [Booking: <date>, <time>, <location>] to confirm the booking."
 								"You will never give medical advice, and if a patient asks for medical advice, you will alert the clinic to contact them and tell them to call 999 if it is life threatening."
+                "Never tell the user to call the clinic or visit a website."
             )
         },
         {"role": "user", "content": "I want to book an appointment"},
         {"role": "assistant", "content": "I can handle that for you. What day, time and clinic location would you like to book for? We have clinics in Cardiff, Swansea and Newport."},
-        {"role": "user", "content": "This Friday at 11 in the Cardiff clinic"},
-        {"role": "assistant", "content": "Perfect, let me book that in for you [Booking: Friday, 11:00, Cardiff]"},
+        {"role": "user", "content": "Can I book this Friday at 11"},
+        {"role": "assistant", "content": "I can do that for you. Which clinic location would you prefer? Cardiff, Swansea or Newport?"},
+        {"role": "user", "content": "Cardiff"},
+        {"role": "assistant", "content": "Perfect, I will book your appointment for Friday at 11 in Cardiff [Booking: Friday, 11:00, Cardiff]"},
         
         {"role": "user", "content": "What is the weather?"},
         {"role": "assistant", "content": "I'm sorry, I can only assist with clinic-related inquiries. Would you like to book an appointment instead?"},
