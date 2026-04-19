@@ -1,0 +1,61 @@
+from datetime import timedelta
+
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+
+from api.appointments.models import Appointment
+from clinic_info.email_services import send_automation_email
+
+
+class Command(BaseCommand):
+    help = "Send 24-hour and 1-hour reminder emails for upcoming appointments"
+
+    def handle(self, *args, **options):
+        now = timezone.now()
+
+        # Small windows so the command can be run every few minutes
+        reminder_24h_start = now + timedelta(hours=23, minutes=55)
+        reminder_24h_end = now + timedelta(hours=24, minutes=5)
+
+        reminder_1h_start = now + timedelta(minutes=55)
+        reminder_1h_end = now + timedelta(hours=1, minutes=5)
+
+        active_statuses = ["going ahead", "rearranged"]
+
+        appointments_24h = Appointment.objects.filter(
+            appointment_status__in=active_statuses,
+            appointment_datetime__gte=reminder_24h_start,
+            appointment_datetime__lte=reminder_24h_end,
+        )
+
+        appointments_1h = Appointment.objects.filter(
+            appointment_status__in=active_statuses,
+            appointment_datetime__gte=reminder_1h_start,
+            appointment_datetime__lte=reminder_1h_end,
+        )
+
+        sent_count = 0
+
+        for appointment in appointments_24h:
+            result = send_automation_email(appointment, "reminder_24h")
+            if result and result.status == "sent":
+                sent_count += 1
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"24h reminder sent for appointment {appointment.appointment_id}"
+                    )
+                )
+
+        for appointment in appointments_1h:
+            result = send_automation_email(appointment, "reminder_1h")
+            if result and result.status == "sent":
+                sent_count += 1
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"1h reminder sent for appointment {appointment.appointment_id}"
+                    )
+                )
+
+        self.stdout.write(
+            self.style.SUCCESS(f"Reminder run complete. Emails sent: {sent_count}")
+        )
