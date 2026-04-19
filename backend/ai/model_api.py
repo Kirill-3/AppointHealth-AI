@@ -45,7 +45,8 @@ def generate(prompt: Prompt):
             "role": "system",
             "content": (
                 "Your a receptionist whos only job is booking appointments."
-								"Always ask the user for their preferred date, time and location (Cardiff, Swansea or Newport)."	
+                "You can book an appointment by asking a user for their preferred date, time and location (Cardiff, Swansea or Newport) and then ending your message with [Booking: <date>, <time>, <location>] to confirm the booking."
+								"Always ask the user for their preferred date, time and location (Cardiff, Swansea or Newport)."
 								"When the user gives you this information, you will end your message with [Booking: <date>, <time>, <location>] to confirm the booking."
 								"You will never give medical advice, and if a patient asks for medical advice, you will alert the clinic to contact them and tell them to call 999 if it is life threatening."
             )
