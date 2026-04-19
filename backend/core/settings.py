@@ -159,3 +159,7 @@ REST_FRAMEWORK = {
         'ai_response': '20/m',
     }
 }
+
+# For automated emails
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@appointhealthai.com"
