@@ -3,13 +3,13 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 
-from clinic_info.models import AutomationEmail, SentAutomationEmail, Clinic
+from clinic_info.models import AutomationEmail, SentAutomationEmail, Clinic, ClinicDetail
 from api.conversations.models import Customer
 
-
+# Used for debugging and tracking issues in production
 logger = logging.getLogger(__name__)
 
-
+# Fetches the correct email template for a clinic and event type
 def get_email_template(clinic_id, template_key):
     return AutomationEmail.objects.get(
         clinic_id=clinic_id,
@@ -17,18 +17,23 @@ def get_email_template(clinic_id, template_key):
         is_active=True,
     )
 
-
+# Retrieves the customer linked to the appointment 
 def get_customer(customer_id):
     return Customer.objects.get(customer_id=customer_id)
 
-
+# Retrieves basic clinic information
 def get_clinic(clinic_id):
     return Clinic.objects.get(clinic_id=clinic_id)
 
+# Retrieves extended clinic details
+def get_clinic_detail(clinic_id):
+    return ClinicDetail.objects.get(clinic_id=clinic_id)
 
+# Builds a dictionary of dynamic values used to replace placeholders in templates this allows emails to be personalised with real appointment and clinic data
 def build_context(appointment):
     customer = get_customer(appointment.customer_id)
     clinic = get_clinic(appointment.clinic_id)
+    clinic_detail = get_clinic_detail(appointment.clinic_id)
 
     appointment_dt = appointment.appointment_datetime
 
@@ -38,14 +43,19 @@ def build_context(appointment):
         "appointment_datetime": appointment_dt.strftime("%d %B %Y at %H:%M"),
         "appointment_date": appointment_dt.strftime("%d %B %Y"),
         "appointment_time": appointment_dt.strftime("%H:%M"),
+        "clinic_street": clinic_detail.street or "",
+        "clinic_city": clinic_detail.city or "",
+        "clinic_postcode": clinic_detail.postcode or "",
+        "clinic_country": clinic_detail.country or "",
+        "clinic_phone": clinic_detail.phone or "",
         "customer_email": customer.customer_email or "",
     }
 
-
+# Replaces placeholders like {patient_name} with real values this is what turns a template into a real email
 def render_text(template_text, context):
     return template_text.format(**context)
 
-
+# Prevents duplicate emails being sent for the same appointment
 def email_already_sent(appointment_id, template_key):
     return SentAutomationEmail.objects.filter(
         appointment_id=appointment_id,
@@ -53,7 +63,7 @@ def email_already_sent(appointment_id, template_key):
         status="sent",
     ).exists()
 
-
+# Stores a record of every email attempt
 def create_email_log(
     appointment,
     template,
@@ -79,7 +89,7 @@ def create_email_log(
         created_at=timezone.now(),
     )
 
-
+# Main function responsible for sending automated emails handles template retrieval, rendering, duplicate prevention, and logging
 def send_automation_email(appointment, template_key):
     if email_already_sent(appointment.appointment_id, template_key):
         logger.info(

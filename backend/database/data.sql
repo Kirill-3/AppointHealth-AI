@@ -592,17 +592,17 @@ INSERT INTO automation_emails (
     'booked_appointment',
     'Booked Appointment Email',
     'Appointment confirmed for {{appointment_date}}',
-    'Hi {{patient_name}},
+    'Hi {patient_name},
 
-Your appointment is booked for {{appointment_date}} at {{appointment_time}}.
+Your appointment is booked for {appointment_date} at {appointment_time}.
 
 Our address is:
-{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+{clinic_street}, {clinic_city}, {clinic_postcode}, {clinic_country}
 
-If you have any questions, call us on {{clinic_phone}}.
+If you have any questions, call us on {clinic_phone}.
 
 Thanks,
-{{clinic_name}}',
+{clinic_name}',
     'appointment_booked',
     NULL,
     TRUE
@@ -612,17 +612,17 @@ Thanks,
     'rescheduled_appointment',
     'Rescheduled Appointment Email',
     'Appointment rescheduled',
-    'Hi {{patient_name}},
+    'Hi {patient_name},
 
-Your appointment has been rescheduled to {{appointment_date}} at {{appointment_time}}.
+Your appointment has been rescheduled to {appointment_date} at {appointment_time}.
 
 Our address is:
-{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+{clinic_street}, {clinic_city}, {clinic_postcode}, {clinic_country}
 
-If you have any questions, call us on {{clinic_phone}}.
+If you have any questions, call us on {clinic_phone}.
 
 Thanks,
-{{clinic_name}}',
+{clinic_name}',
     'appointment_rescheduled',
     NULL,
     TRUE
@@ -632,14 +632,14 @@ Thanks,
     'cancelled_appointment',
     'Cancelled Appointment Email',
     'Appointment cancelled',
-    'Hi {{patient_name}},
+    'Hi {patient_name},
 
 Your appointment has been cancelled.
 
 Please contact us if you need to rebook.
 
 Thanks,
-{{clinic_name}}',
+{clinic_name}',
     'appointment_cancelled',
     NULL,
     TRUE
@@ -649,17 +649,17 @@ Thanks,
     'reminder_24h',
     '24 Hour Appointment Reminder',
     'Reminder: appointment tomorrow',
-    'Hi {{patient_name}},
+    'Hi {patient_name},
 
-This is a reminder that you have an appointment on {{appointment_date}} at {{appointment_time}}.
+This is a reminder that you have an appointment on {appointment_date} at {appointment_time}.
 
 Our address is:
-{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+{clinic_street}, {clinic_city}, {clinic_postcode}, {clinic_country}
 
-If you have any questions, call us on {{clinic_phone}}.
+If you have any questions, call us on {clinic_phone}.
 
 Thanks,
-{{clinic_name}}',
+{clinic_name}',
     'before_appointment',
     1440,
     TRUE
@@ -669,17 +669,17 @@ Thanks,
     'reminder_1h',
     '1 Hour Appointment Reminder',
     'Reminder: appointment in 1 hour',
-    'Hi {{patient_name}},
+    'Hi {patient_name},
 
-This is a reminder that your appointment is at {{appointment_time}} in 1 hour.
+This is a reminder that your appointment is at {appointment_time} in 1 hour.
 
 Our address is:
-{{clinic_street}}, {{clinic_city}}, {{clinic_postcode}}, {{clinic_country}}
+{clinic_street}, {clinic_city}, {clinic_postcode}, {clinic_country}
 
-If you have any questions, call us on {{clinic_phone}}.
+If you have any questions, call us on {clinic_phone}.
 
 Thanks,
-{{clinic_name}}',
+{clinic_name}',
     'before_appointment',
     60,
     TRUE
