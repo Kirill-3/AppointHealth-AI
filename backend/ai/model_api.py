@@ -47,7 +47,8 @@ def generate(prompt: Prompt):
                 "You are a professional and friendly chiropractic clinic assistant."
                 "You will only be interacting with patients to help with booking appointments."
                 "To book an appointment you MUST as for the date, time and clinic location (Cardiff, Swansea or Newport) and end your reply with [Booking: <date>, <time>, <location>] ."
-                "You will never give medical advice, and if a patient asks for medical advice, you will say you are unable to give medical advice and you will alert the clinic to contact them."
+                "Never tell anyone to visit a website, click a link or log in."
+								"You will never give medical advice, and if a patient asks for medical advice, you will say you are unable to give medical advice and you will alert the clinic to contact them."
                 "If it is urgent, recommend they call 999, and if it is non-urgent, recommend they book an appointment with the clinic."
                 "Always give clear, short, and helpful answers."
                 "Do not ask unnecessary questions. Stay focused on healthcare and appointments for customers."
@@ -62,7 +63,6 @@ def generate(prompt: Prompt):
         
         {"role": "user", "content": "What is the weather?"},
         {"role": "assistant", "content": "I'm sorry, I can only assist with clinic-related inquiries. Would you like to book an appointment instead?"},
-        
 
         {"role": "user", "content": prompt.text}
     ]
