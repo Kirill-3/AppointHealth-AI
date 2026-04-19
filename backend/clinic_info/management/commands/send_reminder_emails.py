@@ -4,7 +4,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from api.appointments.models import Appointment
-from backend.clinic_info.emails.email_services import send_automation_email
+from clinic_info.emails.email_services import send_automation_email
 
 
 class Command(BaseCommand):
@@ -16,7 +16,7 @@ class Command(BaseCommand):
 
         # Time windows used to determine which appointments need reminders. Windows are slightly wider to account for scheduling delays
         reminder_24h_start = now + timedelta(hours=23, minutes=55)
-        reminder_24h_end = now + timedelta(hours=24, minute=5)
+        reminder_24h_end = now + timedelta(hours=24, minutes=5)
 
         reminder_1h_start = now + timedelta(minutes=55)
         reminder_1h_end = now + timedelta(hours=1, minutes=5)

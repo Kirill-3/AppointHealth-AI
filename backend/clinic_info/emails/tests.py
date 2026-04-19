@@ -3,7 +3,7 @@ from unittest.mock import patch, MagicMock
 from django.core.management import call_command
 from django.test import SimpleTestCase
 
-from email_services import render_text, send_automation_email
+from clinic_info.emails.email_services import render_text, build_context, send_automation_email
 
 
 class AutomationEmailRenderTests(SimpleTestCase):
@@ -25,11 +25,11 @@ class AutomationEmailRenderTests(SimpleTestCase):
 
 class AutomationEmailServiceTests(SimpleTestCase):
     # This test simulates a normal booking scenario and checks that an email is actually sent when all required data is present.
-    @patch("clinic_info.email_services.send_mail")
-    @patch("clinic_info.email_services.create_email_log")
-    @patch("clinic_info.email_services.email_already_sent")
-    @patch("clinic_info.email_services.get_email_template")
-    @patch("clinic_info.email_services.build_context")
+    @patch("clinic_info.emails.email_services.send_mail")
+    @patch("clinic_info.emails.email_services.create_email_log")
+    @patch("clinic_info.emails.email_services.email_already_sent")
+    @patch("clinic_info.emails.email_services.get_email_template")
+    @patch("clinic_info.emails.email_services.build_context")
     def test_send_automation_email_sends_booking_email(
         self,
         build_context_mock,
@@ -66,7 +66,7 @@ class AutomationEmailServiceTests(SimpleTestCase):
     
 
     # This ensures duplicate emails are not sent for the same appointment.
-    @patch("clinic_info.email_services.email_already_sent")
+    @patch("clinic_info.emails.email_services.email_already_sent")
     def test_send_automation_email_skips_duplicate(self, already_sent_mock):
         appointment = MagicMock()
         appointment.appointment_id = "appt-1"
@@ -79,10 +79,10 @@ class AutomationEmailServiceTests(SimpleTestCase):
 
 
     # This checks that the system handles missing customer email safely by logging a failure instead of crashing or attempting to send.
-    @patch("clinic_info.email_services.create_email_log")
-    @patch("clinic_info.email_services.email_already_sent")
-    @patch("clinic_info.email_services.get_email_template")
-    @patch("clinic_info.email_services.build_context")
+    @patch("clinic_info.emails.email_services.create_email_log")
+    @patch("clinic_info.emails.email_services.email_already_sent")
+    @patch("clinic_info.emails.email_services.get_email_template")
+    @patch("clinic_info.emails.email_services.build_context")
     def test_send_automation_email_fails_when_customer_email_missing(
         self,
         build_context_mock,

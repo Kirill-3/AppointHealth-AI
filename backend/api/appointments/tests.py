@@ -118,7 +118,7 @@ class AppointmentViewTests(SimpleTestCase):
         It focuses on verifying that the view correctly handles input and delegates logic.
         """
         appointment = MagicMock()
-        appointment.appointment_id = "123"
+        appointment.appointment_id = "a0000000-0000-0000-0000-000000000001"
         create_mock.return_value = appointment
 
         payload = {
@@ -161,13 +161,13 @@ class AppointmentViewTests(SimpleTestCase):
         It confirms that the view correctly passes data to the service layer.
         """
         appointment = MagicMock()
-        appointment.appointment_id = "123"
+        appointment.appointment_id = "a0000000-0000-0000-0000-000000000001"
         appointment.appointment_status = "rearranged"
         appointment.appointment_datetime.isoformat.return_value = "2026-04-21T10:00:00Z"
         reschedule_mock.return_value = appointment
 
         payload = {
-            "appointment_id": "123",
+            "appointment_id": "a0000000-0000-0000-0000-000000000001",
             "appointment_datetime": "2026-04-21T10:00:00Z",
         }
 
@@ -190,11 +190,11 @@ class AppointmentViewTests(SimpleTestCase):
         it is important to confirm the endpoint responds correctly.
         """
         appointment = MagicMock()
-        appointment.appointment_id = "123"
+        appointment.appointment_id = "a0000000-0000-0000-0000-000000000001"
         appointment.appointment_status = "cancelled"
         cancel_mock.return_value = appointment
 
-        payload = {"appointment_id": "123"}
+        payload = {"appointment_id": "a0000000-0000-0000-0000-000000000001"}
 
         request = self.factory.post(
             "/api/appointments/cancel/",

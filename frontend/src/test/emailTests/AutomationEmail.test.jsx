@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import AutomationEmail from "./AutomationEmail";
+import AutomationEmail from "../../pages/clinic-info/AutomationEmail";
 
 const mockTemplates = [
   {
@@ -32,6 +32,9 @@ describe("AutomationEmail", () => {
   });
 
   it("shows loading state first", () => {
+
+    // This checks the initial user experience before any templates are returned.
+    // A visible loading message makes the page feel responsive instead of broken.
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
 
     render(<AutomationEmail />);
@@ -40,6 +43,7 @@ describe("AutomationEmail", () => {
   });
 
   it("renders templates after fetch", async () => {
+    // This test confirms that template data returned from the API is actually shown in the interface once loading finishes.
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
@@ -52,11 +56,12 @@ describe("AutomationEmail", () => {
 
     render(<AutomationEmail />);
 
-    expect(await screen.findByText("1 Hour Appointment Reminder")).toBeInTheDocument();
-    expect(screen.getByText("Cancelled Appointment Email")).toBeInTheDocument();
+    expect(await screen.findByRole( "button", { name: "1 Hour Appointment Reminder"})).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancelled Appointment Email" })).toBeInTheDocument();
   });
 
   it("switches active template when sidebar button clicked", async () => {
+    // This makes sure an admin can move between different templates and that the correct subject/body appears for the selected one.
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
@@ -70,9 +75,9 @@ describe("AutomationEmail", () => {
     const user = userEvent.setup();
     render(<AutomationEmail />);
 
-    await screen.findByText("1 Hour Appointment Reminder");
+    await screen.findByRole("button", { name: "1 Hour Appointment Reminder" });
 
-    await user.click(screen.getByText("Cancelled Appointment Email"));
+    await user.click(screen.getByRole("button", { name: "Cancelled Appointment Email" }));
 
     expect(screen.getByDisplayValue("Appointment cancelled")).toBeInTheDocument();
     expect(
@@ -81,6 +86,7 @@ describe("AutomationEmail", () => {
   });
 
   it("updates the body textarea when edited", async () => {
+    // This checks that the form is genuinely editable, which is one of the main purposes of the page.
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
@@ -102,6 +108,7 @@ describe("AutomationEmail", () => {
   });
 
   it("saves the active template", async () => {
+    // This test covers the most important user action on the page: making a change and saving it back to the backend successfully.
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({

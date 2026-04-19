@@ -1,5 +1,5 @@
 from .models import Appointment
-from backend.clinic_info.emails.email_services import send_automation_email
+from clinic_info.emails.email_services import send_automation_email
 
 ALLOWED_STATUSES = {
     "cancelled",
