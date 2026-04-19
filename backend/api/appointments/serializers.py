@@ -12,3 +12,13 @@ class AppointmentCreateSerializer(serializers.Serializer):
     staff_id = serializers.UUIDField(required=False)
     conversation_id = serializers.UUIDField(required=False)
     notes = serializers.CharField(required=False, allow_null=True)
+
+class AppointmentRescheduleSerializer(serializers.Serializer):
+    appointment_id = serializers.UUIDField()
+    appointment_datetime = serializers.DateTimeField()
+    notes = serializers.CharField(required=False, allow_null=True)
+
+
+class AppointmentCancelSerializer(serializers.Serializer):
+    appointment_id = serializers.UUIDField()
+    notes = serializers.CharField(required=False, allow_null=True)

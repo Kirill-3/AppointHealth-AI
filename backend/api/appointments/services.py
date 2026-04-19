@@ -9,6 +9,7 @@ ALLOWED_STATUSES = {
     "completed"
 }
 
+IMMUTABLE_STATUSES = {"cancelled", "completed"}
 
 def create_appointment(data):
     status = data.get("appointment_status", "going ahead")
@@ -28,4 +29,46 @@ def create_appointment(data):
         notes=data.get("notes"),
     )
 
+    return appointment
+
+def get_appointment_or_raise(appointment_id):
+    try:
+        return Appointment.objects.get(appointment_id=appointment_id)
+    except Appointment.DoesNotExist as exc:
+        raise ValueError("Appointment not found") from exc
+
+
+def reschedule_appointment(data):
+    appointment = get_appointment_or_raise(data["appointment_id"])
+
+    if appointment.appointment_status in IMMUTABLE_STATUSES:
+        raise ValueError(
+            f"Appointment cannot be rescheduled from status '{appointment.appointment_status}'"
+        )
+
+    appointment.appointment_datetime = data["appointment_datetime"]
+    appointment.appointment_status = "rearranged"
+
+    if "notes" in data:
+        appointment.notes = data.get("notes")
+
+    appointment.save(update_fields=["appointment_datetime", "appointment_status", "notes"])
+    return appointment
+
+
+def cancel_appointment(data):
+    appointment = get_appointment_or_raise(data["appointment_id"])
+
+    if appointment.appointment_status == "cancelled":
+        raise ValueError("Appointment is already cancelled")
+
+    if appointment.appointment_status == "completed":
+        raise ValueError("Completed appointments cannot be cancelled")
+
+    appointment.appointment_status = "cancelled"
+
+    if "notes" in data:
+        appointment.notes = data.get("notes")
+
+    appointment.save(update_fields=["appointment_status", "notes"])
     return appointment
