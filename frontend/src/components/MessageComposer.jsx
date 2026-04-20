@@ -1,5 +1,3 @@
-import { useState } from 'react'
-
 export default function MessageComposer({
   draft,
   setDraft,
@@ -19,9 +17,18 @@ export default function MessageComposer({
         rows={3}
         disabled={sending}
       />
-      <button type="button" onClick={() => setSenderRole(senderRole === 'staff' ? 'customer' : 'staff')}>
-        Change to {senderRole === 'staff' ? 'Customer' : 'Staff'}
-      </button>
+      {/* Role Selector Dropdown */}
+      <select 
+      value={senderRole} 
+      class = "role-selector"
+      onChange={(e) => setSenderRole(e.target.value)} 
+      disabled={sending}
+      >
+        <option value="staff">Staff</option>
+        <option value="customer">Customer</option>
+        <option value="ai">AI</option>
+      </select>
+
       <button type="button" onClick={onSend} disabled={sending || !draft.trim()}>
         {sending ? 'Sending…' : 'Send'}
       </button>
