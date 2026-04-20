@@ -27,7 +27,8 @@ def ai_reply_handler(conversation, original_text):
     - Background task run on a thread, to allow customer message to update in real time
     """
     try:
-        reply_text = get_ai_response(original_text)
+        reply_text = get_ai_response(original_text, conversation.customer)
+        print(f"AI response for conversation {conversation.customer}: {reply_text}")
         if reply_text:
             Message.objects.create(
                 conversation=conversation,
@@ -38,6 +39,7 @@ def ai_reply_handler(conversation, original_text):
 
             conversation.last_message_datetime = timezone.now()
             conversation.save()
+
     except Exception as e:
         print(f"AI response failed: {e}")
 
