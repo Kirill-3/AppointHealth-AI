@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from ..serializers import PatientDetailsSerializer
 import threading
+from ai.service import handle_simulated_ai_response
 
 from ..models import Conversation, Message, ConversationEvent, Lead
 from ..serializers import (
@@ -262,10 +263,16 @@ def send_conversation_message(request, conversation_id):
         sender=sender,
     )
 
+    customer_id_str = str(conversation.customer_id)
+
     # If AI is enabled, and a customer sent the message, get an AI response
     if ai_triggered:
         # Background thread to call AI. Allows message to be updated instantly
-        threading.Thread(target=ai_reply_handler, args=(conversation, message_text)).start()
+        threading.Thread(target=ai_reply_handler, args=(message_text, customer_id_str)).start()
+
+    # Mock AI response -- Wont pick up actual AI response as actual AI response is called from 'if ai_triggered' above.
+    if sender == 'ai':
+        handle_simulated_ai_response(message_text, customer_id_str)
 
     conversation.last_message_datetime = msg.message_timestamp
     conversation.save()
