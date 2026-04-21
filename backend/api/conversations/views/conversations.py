@@ -28,8 +28,7 @@ def ai_reply_handler(conversation, original_text):
     - Background task run on a thread, to allow customer message to update in real time
     """
     try:
-        reply_text = get_ai_response(original_text, conversation.customer)
-        print(f"AI response for conversation {conversation.customer}: {reply_text}")
+        reply_text = get_ai_response(original_text, conversation)
         if reply_text:
             Message.objects.create(
                 conversation=conversation,
@@ -263,16 +262,17 @@ def send_conversation_message(request, conversation_id):
         sender=sender,
     )
 
-    customer_id_str = str(conversation.customer_id)
 
     # If AI is enabled, and a customer sent the message, get an AI response
     if ai_triggered:
         # Background thread to call AI. Allows message to be updated instantly
-        threading.Thread(target=ai_reply_handler, args=(message_text, customer_id_str)).start()
+        print(f"AI Triggered for conversation {conversation.conversation_id} with message: {message_text}")
+        threading.Thread(target=ai_reply_handler, args=(conversation, message_text)).start()
 
     # Mock AI response -- Wont pick up actual AI response as actual AI response is called from 'if ai_triggered' above.
     if sender == 'ai':
-        handle_simulated_ai_response(message_text, customer_id_str)
+        print(f"Simulated AI response for conversation {conversation.customer_id}: {message_text}")
+        handle_simulated_ai_response(message_text, conversation)
 
     conversation.last_message_datetime = msg.message_timestamp
     conversation.save()
