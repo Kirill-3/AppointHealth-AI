@@ -122,22 +122,20 @@ def manage_appointment_request(request_type, conversation, request_date, request
         hour = (int(time_parts[0]) + 12) % 24
         request_time = f"{hour}:{time_parts[1]}"
 
-    print(f"request time type {type(request_time)}, request time: {request_time}", flush=True)
-
     request_datetime = f"{request_date} at {request_time}"
-    print(f"Parsed request datetime before formatting: {request_datetime}", flush=True)
+   
 
     # Change datetime format to be compatible with the date format used in the database (YYYY-MM-DD HH:MM:SS)
     parsed_datetime = dateparser.parse(request_datetime,
                 settings={"PREFER_DATES_FROM": "future",
-                          "DATE_ORDER": "DMY"})  # Ensure dateparser prefers future dates when parsing ambiguous dates like "Monday"
+                          "DATE_ORDER": "DMY",
+                          "TIMEZONE": "Europe/London",
+                          "RETURN_AS_TIMEZONE_AWARE": True
+                          })
 
     if parsed_datetime:
-        request_datetime = parsed_datetime.strftime("%Y-%m-%d %H:%M:%S")
-
         try:
             customer_number = conversation.customer_id
-            print(f"Customer number extracted from conversation: {customer_number}", flush=True)
             clinic_id = uuid.UUID("c0000000-0000-0000-0000-000000000001") # Hardcoded for now, with better AI functionality we can extract this from the AI response as well
             appointment_type_id = uuid.UUID("d0000000-0000-0000-0000-000000000001") # Hardcoded for now, with better AI functionality we can extract this from the AI response as well
 
@@ -145,15 +143,10 @@ def manage_appointment_request(request_type, conversation, request_date, request
                     "customer_id": customer_number,
                     "clinic_id": clinic_id,
                     "appointment_type_id": appointment_type_id,
-                    "appointment_datetime": request_datetime,
+                    "appointment_datetime": parsed_datetime,
                 }
 
             if request_type == "BOOKING":
-                # Handle booking logic
-                print("Booking request received with details:", flush=True)
-                print(f"DateTime: {request_datetime}", flush=True)
-                print(f"Location: {request_location}", flush=True)
-
                 create_appointment(appointment_data)
                 
             elif request_type == "RESCHEDULE":

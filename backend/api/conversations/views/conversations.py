@@ -271,7 +271,6 @@ def send_conversation_message(request, conversation_id):
 
     # Mock AI response -- Wont pick up actual AI response as actual AI response is called from 'if ai_triggered' above.
     if sender == 'ai':
-        print(f"Simulated AI response for conversation {conversation.customer_id}: {message_text}")
         handle_simulated_ai_response(message_text, conversation)
 
     conversation.last_message_datetime = msg.message_timestamp
