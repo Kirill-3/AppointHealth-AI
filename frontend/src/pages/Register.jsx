@@ -75,8 +75,7 @@ function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1 className="auth-title">Create an account</h1>
-        <p className="auth-subtitle">Get started with your free account</p>
+        <h1 className="auth-title">Create an account for a clinic</h1>
 
         {message.text && (
           <div className={`auth-message ${message.type}`}>
