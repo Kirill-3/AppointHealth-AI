@@ -133,6 +133,23 @@ CREATE TABLE automation_emails (
     UNIQUE (clinic_id, template_key)
 );
 
+CREATE TABLE sent_automation_emails (
+    sent_email_id UUID PRIMARY KEY,
+    appointment_id UUID NOT NULL,
+    clinic_id UUID NOT NULL,
+    customer_id UUID NOT NULL,
+    email_id UUID NOT NULL,
+    template_key VARCHAR(100) NOT NULL,
+    recipient_email VARCHAR(255) NOT NULL,
+    subject TEXT,
+    rendered_body TEXT,
+    status VARCHAR(50) DEFAULT 'pending',
+    error_message TEXT,
+    sent_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unique_email_per_event UNIQUE (appointment_id, template_key)
+);
+
 
 CREATE TABLE IF NOT EXISTS conversation_stars (
   staff_id UUID NOT NULL,

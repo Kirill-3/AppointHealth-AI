@@ -68,7 +68,40 @@ class AutomationEmail(models.Model):
 
     class Meta:
         db_table = "automation_emails"
+        managed = False
         unique_together = ("clinic", "template_key")
+
+    def __str__(self):
+        return f"{self.clinic_id if hasattr(self, 'clinic_id') else self.clinic} - {self.template_key}"
+
+class SentAutomationEmail(models.Model):
+    STATUS_CHOICES = [("pending", "Pending"), ("sent", "Sent"), ("failed", "Failed"), ("skipped", "Skipped"),]
+
+    sent_email_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    appointment_id = models.UUIDField()
+    clinic_id = models.UUIDField()
+    customer_id = models.UUIDField()
+    template = models.ForeignKey(
+        "AutomationEmail",
+        on_delete=models.CASCADE,
+        db_column="email_id"
+    )
+    template_key = models.CharField(max_length=100)
+    recipient_email = models.CharField(max_length=255)
+    subject = models.TextField()
+    rendered_body = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    error_message = models.TextField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "sent_automation_emails"
+        managed = False
+        unique_together = ("appointment_id", "template_key")
+
+    def __str__(self):
+        return f"{self.template_key} - {self.recipient_email} - {self.status}"
 
 class Role(models.Model):
     role_id = models.UUIDField(primary_key=True)
