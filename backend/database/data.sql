@@ -487,13 +487,9 @@ INSERT INTO messages (conversation_id, message_timestamp, message_text, sender) 
     ('b1000000-0000-0000-0000-000000000004', DATE_TRUNC('day', NOW()) - INTERVAL '3 days' + INTERVAL '16 hours 8 min', 'Great thanks for the info',                                                                            'customer'),
 
     -- David (Cardiff, 10am conversation)
-    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours',       'Hi there, I have been having really bad back pain for weeks now',                                       'customer'),
-    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours 1 min', 'Hi David! Sorry to hear that. We can help. Would you like to book an initial consultation?',            'ai'),
-    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours 3 min', 'Yes please, what availability do you have?',                                                             'customer'),
-    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours 4 min', 'Dr. Helen Davies has a slot on Monday at 10am. Shall I book you in?',                                   'ai'),
-    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours 6 min', 'That works perfectly, thank you',                                                                        'customer'),
-    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours 7 min', 'You are booked in for Monday at 10am with Dr. Helen Davies. See you then!',                             'ai'),
-
+    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours', 'What’s the weather today?', 'customer'),
+    ('b1000000-0000-0000-0000-000000000005', DATE_TRUNC('day', NOW()) - INTERVAL '6 days' + INTERVAL '10 hours 1 min', 'I’m sorry, I can only assit with clinic-related inquiries. Would you like to book an appointment for today?', 'ai'),  
+    
     -- Megan (Cardiff, 1pm conversation)
     ('b1000000-0000-0000-0000-000000000006', DATE_TRUNC('day', NOW()) - INTERVAL '7 days' + INTERVAL '13 hours',       'Hello, I had treatment at another clinic and want to continue here',                                    'customer'),
     ('b1000000-0000-0000-0000-000000000006', DATE_TRUNC('day', NOW()) - INTERVAL '7 days' + INTERVAL '13 hours 2 min', 'Hi Megan! We can arrange a follow up treatment for you. It is 20 minutes and costs £60.',              'ai'),
@@ -527,13 +523,9 @@ INSERT INTO messages (conversation_id, message_timestamp, message_text, sender) 
     ('b1000000-0000-0000-0000-000000000009', DATE_TRUNC('day', NOW()) - INTERVAL '3 days' + INTERVAL '10 hours',       'Hi Liam, just checking in. Would you like to book that consultation?',                                 'ai'),
 
     -- Chloe (Cardiff, 4pm conversation)
-    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours',       'Hi, I need a follow up appointment. I was seen a few weeks ago',                                       'customer'),
-    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours 1 min', 'Hi Chloe! A follow up is 20 minutes at £60. When would suit you?',                                    'ai'),
-    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours 3 min', 'Thursday afternoon ideally',                                                                            'customer'),
-    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours 4 min', 'Dr. Helen Davies has 3pm on Thursday. Shall I confirm?',                                                'ai'),
-    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours 5 min', 'Yes please!',                                                                                           'customer'),
-    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours 6 min', 'Confirmed! Thursday at 3pm.',                                                                           'ai'),
-
+    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours',       'I am in really bad pain, could I get an appointment now?', 'customer'),
+    ('b1000000-0000-0000-0000-000000000010', DATE_TRUNC('day', NOW()) - INTERVAL '10 days' + INTERVAL '16 hours 1 min', 'Sure, I can help you with that. Please provide me with your name, phone number, and the date and time of your pain. I will then check if there are any available appointments for that day and time. If there are, I will book an appointment for you as soon as possible. If there are no available appointments, I will inform you of that and suggest that you book an appointment with the clinic. If you have any other questions or concerns, please let me' , 'ai'),
+    
     -- Oliver (Swansea, 11am conversation)
     ('b1000000-0000-0000-0000-000000000011', DATE_TRUNC('day', NOW()) - INTERVAL '9 days' + INTERVAL '11 hours',       'Hello, my GP referred me for back pain treatment',                                                     'customer'),
     ('b1000000-0000-0000-0000-000000000011', DATE_TRUNC('day', NOW()) - INTERVAL '9 days' + INTERVAL '11 hours 2 min', 'Hi Oliver! We can help. An initial consultation is £120 for 40 minutes. Shall we book you in?',        'ai'),
