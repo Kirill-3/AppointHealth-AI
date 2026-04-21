@@ -78,12 +78,18 @@ def manage_appointment_request(request_type, conversation, request_date, request
     """
     # If date is a number (no /-), then add 'th'. Tells dateparser its the day not month or year
     if request_date.isdigit():
-        if request_date in ['1', '21', '31']:
+        # remove any zero infront
+        request_date = int(request_date)
+        if request_date in [1, 21, 31]:
             request_date = f"{request_date}st"
-        elif request_date in ['2', '22']:
+        elif request_date in [2, 22]:
             request_date = f"{request_date}nd"
         else:
             request_date = f"{request_date}th"
+            # TODO
+            # MANUALLY ADD THE MONTH
+            #########################
+            ######################### 
 
     # Ensure Time ends in :00 if only hours provided - essential for date parsing later
         # If appointment was not on the hour it would already be HH:MM
