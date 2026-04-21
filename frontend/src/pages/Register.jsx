@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 function Register() {
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -44,12 +45,7 @@ function Register() {
       const data = await res.json()
 
       if (res.ok) {
-        setMessage({ text: data.message, type: 'success' })
-        setName('')
-        setEmail('')
-        setPassword('')
-        setConfirmPassword('')
-        setClinicName('')
+        navigate('/')
       } else {
         setMessage({ text: data.error, type: 'error' })
       }
