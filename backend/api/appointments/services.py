@@ -28,7 +28,7 @@ def create_appointment(data):
         conversation_id=data.get("conversation_id"),
         notes=data.get("notes"),
     )
-
+    print(f"Created appointment with ID: {appointment.appointment_id} and status: {appointment.appointment_status}")
     return appointment
 
 def get_appointment_or_raise(appointment_id):

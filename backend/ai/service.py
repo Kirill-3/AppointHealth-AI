@@ -2,7 +2,9 @@ import requests
 import logging
 import re
 import dateparser
-# from ..api.conversations.models import Message, ConversationEvent
+from datetime import datetime
+import uuid
+from api.appointments.services import create_appointment
 
 AI_SERVER_URL = "http://10.254.32.59:8081"
 
@@ -76,25 +78,42 @@ def manage_appointment_request(request_type, conversation, request_date, request
     """
     Calls revelvent function depending on the request type (Booking, Reschedule, Cancel) and passes the details of the request.
     """
-    # If date is a number (no /-), then add 'th'. Tells dateparser its the day not month or year
+    # If date is a number (no '/' ), then add 'th'. Tells dateparser its the day not month or year
     if request_date.isdigit():
-        # remove any zero infront
+        # Keep as number so can do month logic later
+        day_number = int(request_date)
+
         request_date = int(request_date)
         if request_date in [1, 21, 31]:
             request_date = f"{request_date}st"
         elif request_date in [2, 22]:
             request_date = f"{request_date}nd"
+        elif request_date in [3, 23]:
+            request_date = f"{request_date}rd"
         else:
             request_date = f"{request_date}th"
-            # TODO
-            # MANUALLY ADD THE MONTH
-            #########################
-            ######################### 
+
+        # Manually add the month - Date parser sometimes books in past if date before current date and no month specified
+        now = datetime.now()
+        target_month = now.month
+        target_year = now.year
+
+        # If the day has already passed this month, book for next month instead
+        if day_number < now.day:
+            target_month += 1
+            if target_month > 12: # Roll over at end of year
+                target_month = 1
+                target_year += 1
+    
+        target_date = datetime(target_year, target_month, day_number)
+        month_name = target_date.strftime("%B")  # Get full month name
+        request_date = f"{request_date} {month_name} {target_year}"
 
     # Ensure Time ends in :00 if only hours provided - essential for date parsing later
-        # If appointment was not on the hour it would already be HH:MM
-        if request_time.isdigit():
-            request_time += ":00"
+    # If appointment was not on the hour it would already be HH:MM
+    if request_time.isdigit():
+        request_time += ":00"
+
 
     # Convert 12hr to 24hr format if needed (only before 8am gets converted to 24hr appointment. If already in 24hr time then that would have been purposeful)
     # Needs to be int for operator to work
@@ -103,8 +122,10 @@ def manage_appointment_request(request_type, conversation, request_date, request
         hour = (int(time_parts[0]) + 12) % 24
         request_time = f"{hour}:{time_parts[1]}"
 
+    print(f"request time type {type(request_time)}, request time: {request_time}", flush=True)
 
-    request_datetime = f"{request_date} {request_time}"
+    request_datetime = f"{request_date} at {request_time}"
+    print(f"Parsed request datetime before formatting: {request_datetime}", flush=True)
 
     # Change datetime format to be compatible with the date format used in the database (YYYY-MM-DD HH:MM:SS)
     parsed_datetime = dateparser.parse(request_datetime,
@@ -115,13 +136,26 @@ def manage_appointment_request(request_type, conversation, request_date, request
         request_datetime = parsed_datetime.strftime("%Y-%m-%d %H:%M:%S")
 
         try:
+            customer_number = conversation.customer_id
+            print(f"Customer number extracted from conversation: {customer_number}", flush=True)
+            clinic_id = uuid.UUID("c0000000-0000-0000-0000-000000000001") # Hardcoded for now, with better AI functionality we can extract this from the AI response as well
+            appointment_type_id = uuid.UUID("d0000000-0000-0000-0000-000000000001") # Hardcoded for now, with better AI functionality we can extract this from the AI response as well
+
+            appointment_data = {
+                    "customer_id": customer_number,
+                    "clinic_id": clinic_id,
+                    "appointment_type_id": appointment_type_id,
+                    "appointment_datetime": request_datetime,
+                }
+
             if request_type == "BOOKING":
                 # Handle booking logic
                 print("Booking request received with details:", flush=True)
                 print(f"DateTime: {request_datetime}", flush=True)
                 print(f"Location: {request_location}", flush=True)
-                # Call booking function
-                pass
+
+                create_appointment(appointment_data)
+                
             elif request_type == "RESCHEDULE":
                 # Handle rescheduling logic
                 pass
