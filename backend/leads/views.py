@@ -44,7 +44,7 @@ def signup(request):
     phone_number               = data.get('phone_number', '').strip() or None
     qualifying_detail          = data.get('qualifying_detail', '').strip() or None
     preferred_contact_datetime = data.get('preferred_contact_datetime') or None
-    clinic_id                  = data.get('clinic_id') or None
+    clinic_id                  = data.get('clinic_id') or 'c0000000-0000-0000-0000-000000000001' #Defaults to cardiff clinic if none provided
 
     # Validation
     if not name:
@@ -77,7 +77,7 @@ def signup(request):
                 cur.execute(
                     """
                     UPDATE customers
-                    SET customer_name = %s,
+                    SET customer_name = %s
                     WHERE customer_id = %s
                     """,
                     (name, customer_id)
