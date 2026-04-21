@@ -1,5 +1,7 @@
 from .models import Appointment
+from calendar_integration.push_appointments import push_all_appointments
 from clinic_info.emails.email_services import send_automation_email
+
 
 ALLOWED_STATUSES = {
     "cancelled",
@@ -28,6 +30,10 @@ def create_appointment(data):
         conversation_id=data.get("conversation_id"),
         notes=data.get("notes"),
     )
+    print(f"Created appointment with ID: {appointment.appointment_id} and status: {appointment.appointment_status}")
+    
+    # Call command to update calendar
+    push_all_appointments()
 
     send_automation_email(appointment, "booked_appointment")
     return appointment

@@ -4,7 +4,6 @@ import "../../styles/ClinicInfo.css";
 function ClinicInfoLayout() {
   const tabs = [
     { name: "Details", path: "details" },
-    { name: "AI Setup", path: "ai-setup" },
     { name: "Staff", path: "staff" },
     { name: "Communications", path: "communications" },
   ];
