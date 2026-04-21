@@ -1,6 +1,8 @@
 import requests
 import logging
 import re
+import dateparser
+# from ..api.conversations.models import Message, ConversationEvent
 
 AI_SERVER_URL = "http://10.254.32.59:8081"
 
@@ -57,7 +59,12 @@ def check_for_appointment_request(ai_response, conversation):
         details_list = [item.strip() for item in details.split(',')]
         request_date = details_list[0]
         request_time = details_list[1]
-        request_datetime = f"{request_date} {request_time}"
+        
+        # Ensure Time ends in :00 if only hours provided - essential for date parsing later
+        # If appointment was not on the hour it would already be HH:MM
+        if request_time.isdigit():
+            request_time += ":00"
+
 
         if len(details_list) >= 3: # Add location if provided
             request_location = details_list[2]
@@ -65,32 +72,59 @@ def check_for_appointment_request(ai_response, conversation):
             request_location = None
         
         print(f"Appointment request detected - Action: {action}, Date: {request_date}, Time: {request_time}, Location: {request_location}", flush=True)
-        manage_appointment_request(action, conversation, request_datetime, request_location)
+        manage_appointment_request(action, conversation, request_date, request_time, request_location)
         return message_for_customer
     print(f"No appointment request detected in AI response. Request = {request}", flush=True)
 
     return ai_response
 
-def manage_appointment_request(request_type, conversation, request_datetime, request_location=None):
+def manage_appointment_request(request_type, conversation, request_date, request_time, request_location=None):
     """
     Calls revelvent function depending on the request type (Booking, Reschedule, Cancel) and passes the details of the request.
     """
 
-    if request_type == "BOOKING":
-        # Handle booking logic
-        print("Booking request received with details:", flush=True)
-        print(f"Date: {request_datetime}", flush=True)
-        print(f"Location: {request_location}", flush=True)
-        # Call booking function
-        pass
-    elif request_type == "RESCHEDULE":
-        # Handle rescheduling logic
-        pass
-    elif request_type == "CANCEL":
-        # Handle cancellation logic
-        pass
-    else:
-        # ERROR: Unrecognized request type
-        pass
+    # Convert 12hr to 24hr format if needed (only before 8am gets converted to 24hr appointment. If already in 24hr time then that would have been purposeful)
+    if request_time < "08:00":
+        # turn to number
+        request_time = int(request_time.split(":")[0])
+        request_time = (request_time + 12) % 24
 
-    # No return as message is sent after function is called
+    request_datetime = f"{request_date} {request_time}"
+
+    # Change datetime format to be compatible with the date format used in the database (YYYY-MM-DD HH:MM:SS)
+    parsed_datetime = dateparser.parse(request_datetime)
+
+    if parsed_datetime:
+        request_datetime = parsed_datetime.strftime("%Y-%m-%d %H:%M:%S")
+
+        try:
+            if request_type == "BOOKING":
+                # Handle booking logic
+                print("Booking request received with details:", flush=True)
+                print(f"Date: {request_datetime}", flush=True)
+                print(f"Location: {request_location}", flush=True)
+                # Call booking function
+                pass
+            elif request_type == "RESCHEDULE":
+                # Handle rescheduling logic
+                pass
+            elif request_type == "CANCEL":
+                # Handle cancellation logic
+                pass
+        except Exception as e:
+            logging.error(f"Error managing appointment request: {e}")
+            # Message.objects.create(
+            #     conversation=conversation,
+            #     message_timestamp=timezone.now(),
+            #     message_text=f"*(System Note: We tried to process your {request_type.lower()}, but something went wrong or that slot is unavailable. A staff member will assist you shortly.)*",
+            #     sender='ai'
+            # )
+    else:
+        # Message.objects.create(
+        #     conversation=conversation,
+        #     message_timestamp=timezone.now(),
+        #     message_text="*(System Note: I couldn't quite understand the exact date and time for your appointment. Could you please clarify the time you are looking for?)*",
+        #     sender='ai'
+        # )
+        print(f"Failed to parse datetime from request: {request_datetime}", flush=True)
+        pass
