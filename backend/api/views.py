@@ -46,10 +46,8 @@ def register(request):
     email = data.get('email', '').strip()
     password = data.get('password', '')
     clinic_name = data.get('clinicName', '').strip()
-    address = data.get('address', '').strip()
-    postcode = data.get('postcode', '').strip()
 
-    if not all([name, email, password, clinic_name, address, postcode]):
+    if not all([name, email, password, clinic_name]):
         return JsonResponse({'error': 'All fields are required.'}, status=400)
 
     if len(name) < 2:
@@ -82,11 +80,11 @@ def register(request):
 
         cur.execute(
             """
-            INSERT INTO clinics (clinic_name, address, postcode)
-            VALUES (%s, %s, %s)
+            INSERT INTO clinics (clinic_name)
+            VALUES (%s)
             RETURNING clinic_id
             """,
-            (clinic_name, address, postcode)
+            (clinic_name,)
         )
         clinic_id = cur.fetchone()[0]
 
@@ -103,8 +101,8 @@ def register(request):
 
         cur.execute(
             """
-            INSERT INTO staff (staff_name, clinic_id, role_id, staff_email, password_hash)
-            VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO staff (staff_name, clinic_id, role_id, staff_email, google_calendar_link, password_hash)
+            VALUES (%s, %s, %s, %s, NULL, %s)
             RETURNING staff_id
             """,
             (name, clinic_id, role_id, email, password_hash)

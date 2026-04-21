@@ -6,6 +6,7 @@ function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [clinicName, setClinicName] = useState('')
   const [message, setMessage] = useState({ text: '', type: '' })
 
   const handleSubmit = async (e) => {
@@ -27,13 +28,18 @@ function Register() {
       return
     }
 
+    if (!clinicName.trim()) {
+      setMessage({ text: 'Clinic name is required.', type: 'error' })
+      return
+    }
+
     // Try to connect to the server 
     try {
       const res = await fetch('http://localhost:8000/api/register/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, clinicName }),
       })
       const data = await res.json()
 
@@ -43,6 +49,7 @@ function Register() {
         setEmail('')
         setPassword('')
         setConfirmPassword('')
+        setClinicName('')
       } else {
         setMessage({ text: data.error, type: 'error' })
       }
@@ -107,6 +114,18 @@ function Register() {
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="clinicName">Clinic name</label>
+            <input
+              id="clinicName"
+              type="text"
+              placeholder="Clinic name"
+              value={clinicName}
+              onChange={(e) => setClinicName(e.target.value)}
               required
             />
           </div>
