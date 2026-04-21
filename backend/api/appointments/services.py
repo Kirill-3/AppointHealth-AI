@@ -1,5 +1,6 @@
 from .models import Appointment
 from calendar_integration.push_appointments import push_all_appointments
+from clinic_info.emails.email_services import send_automation_email
 
 
 ALLOWED_STATUSES = {
@@ -34,6 +35,7 @@ def create_appointment(data):
     # Call command to update calendar
     push_all_appointments()
 
+    send_automation_email(appointment, "booked_appointment")
     return appointment
 
 def get_appointment_or_raise(appointment_id):
@@ -50,14 +52,19 @@ def reschedule_appointment(data):
         raise ValueError(
             f"Appointment cannot be rescheduled from status '{appointment.appointment_status}'"
         )
+    
+    update_fields = ["appointment_datetime", "appointment_status"]
 
     appointment.appointment_datetime = data["appointment_datetime"]
     appointment.appointment_status = "rearranged"
 
     if "notes" in data:
         appointment.notes = data.get("notes")
+        update_fields.append("notes")
 
-    appointment.save(update_fields=["appointment_datetime", "appointment_status", "notes"])
+    appointment.save(update_fields=update_fields)
+
+    send_automation_email(appointment, "rescheduled_appointment")
     return appointment
 
 
@@ -69,11 +76,16 @@ def cancel_appointment(data):
 
     if appointment.appointment_status == "completed":
         raise ValueError("Completed appointments cannot be cancelled")
+    
+    update_fields = ["appointment_status"]
 
     appointment.appointment_status = "cancelled"
 
     if "notes" in data:
         appointment.notes = data.get("notes")
+        update_fields.append("notes")
 
-    appointment.save(update_fields=["appointment_status", "notes"])
+    appointment.save(update_fields=update_fields)
+
+    send_automation_email(appointment, "cancelled_appointment")
     return appointment
