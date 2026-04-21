@@ -591,7 +591,7 @@ INSERT INTO automation_emails (
     'c0000000-0000-0000-0000-000000000001',
     'booked_appointment',
     'Booked Appointment Email',
-    'Appointment confirmed for {{appointment_date}}',
+    'Appointment confirmed for {appointment_date}',
     'Hi {patient_name},
 
 Your appointment is booked for {appointment_date} at {appointment_time}.
