@@ -6,9 +6,6 @@ function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [clinicName, setClinicName] = useState('')
-  const [address, setAddress] = useState('')
-  const [postcode, setPostcode] = useState('')
   const [message, setMessage] = useState({ text: '', type: '' })
 
   const handleSubmit = async (e) => {
@@ -30,28 +27,13 @@ function Register() {
       return
     }
 
-    if (!clinicName.trim()) {
-      setMessage({ text: 'Clinic name is required.', type: 'error' })
-      return
-    }
-
-    if (!address.trim()) {
-      setMessage({ text: 'Address is required.', type: 'error' })
-      return
-    }
-
-    if (!postcode.trim()) {
-      setMessage({ text: 'Postcode is required.', type: 'error' })
-      return
-    }
-
     // Try to connect to the server 
     try {
       const res = await fetch('http://localhost:8000/api/register/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ name, email, password, clinicName, address, postcode }),
+        body: JSON.stringify({ name, email, password }),
       })
       const data = await res.json()
 
@@ -61,9 +43,6 @@ function Register() {
         setEmail('')
         setPassword('')
         setConfirmPassword('')
-        setClinicName('')
-        setAddress('')
-        setPostcode('')
       } else {
         setMessage({ text: data.error, type: 'error' })
       }
@@ -128,42 +107,6 @@ function Register() {
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="clinicName">Clinic name</label>
-            <input
-              id="clinicName"
-              type="text"
-              placeholder="Clinic name"
-              value={clinicName}
-              onChange={(e) => setClinicName(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="address">Address</label>
-            <input
-              id="address"
-              type="text"
-              placeholder="12 High Street"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="postcode">Postcode</label>
-            <input
-              id="postcode"
-              type="text"
-              placeholder="CF10 1AP"
-              value={postcode}
-              onChange={(e) => setPostcode(e.target.value)}
               required
             />
           </div>
