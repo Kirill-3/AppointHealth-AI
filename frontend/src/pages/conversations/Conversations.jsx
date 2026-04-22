@@ -37,7 +37,7 @@ function Conversations() {
 
   const DEFAULT_LIST_WIDTH = 380
   const MIN_LIST_WIDTH = 320
-  const MAX_LIST_WIDTH = 720
+  const MAX_LIST_WIDTH = 1400
 
   const [listWidth, setListWidth] = useState(() => {
     const saved = Number(localStorage.getItem('conversations:listWidth'))
@@ -141,8 +141,8 @@ function Conversations() {
       const x = e.touches ? e.touches[0].clientX : e.clientX
       const desired = x - rect.left
 
-      setListWidth(clamp(Math.round(desired), MIN_LIST_WIDTH, MAX_LIST_WIDTH))
-    }
+const max = Math.max(MIN_LIST_WIDTH, rect.width - 240) 
+setListWidth(clamp(Math.round(desired), MIN_LIST_WIDTH, max))    }
 
     const onUp = () => endDrag()
 
