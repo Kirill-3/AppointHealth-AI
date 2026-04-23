@@ -2,7 +2,6 @@ import './App.css'
 import Dashboard from './pages/Dashboard'
 import ClinicInfoLayout from "./pages/clinic-info/ClinicInfoLayout"
 import ClinicDetails from "./pages/clinic-info/ClinicDetails"
-import ClinicAISetup from './pages/clinic-info/ClinicAiSetup'
 import ClinicStaff from "./pages/clinic-info/ClinicStaff"
 import ClinicCommunications from "./pages/clinic-info/ClinicCommunications"
 import AppointmentTesting from "./pages/AppointmentTesting";
@@ -65,7 +64,6 @@ function AppShell() {
           <Route path="/clinic-info" element={<ClinicInfoLayout />}>
             <Route index element={<Navigate to="details" replace />} />
             <Route path="details" element={<ClinicDetails />} />
-            <Route path="ai-setup" element={<ClinicAISetup />} />
             <Route path="staff" element={<ClinicStaff />} />
             <Route path="communications" element={<ClinicCommunications />} />
           </Route>
