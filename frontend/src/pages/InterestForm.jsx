@@ -2,7 +2,6 @@ import { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import "../styles/InterestForm.css";
-
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
 

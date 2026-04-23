@@ -95,6 +95,7 @@ export function useSentimentAnalytics() {
 
   const abortRef = useRef(null)
   const debounceRef = useRef(null)
+  const lastAutoFetchQueryRef = useRef(null)
 
   useEffect(() => {
     const clinicIdFromUrl = searchParams.get('clinic_id') || ''
@@ -115,16 +116,22 @@ export function useSentimentAnalytics() {
     setSearchParams(nextParams)
   }, [searchParams, setSearchParams])
 
-      const query = useMemo(() => {
+          const query = useMemo(() => {
     const params = new URLSearchParams({
       days: String(days ?? 14),
       sender,
     })
 
-    if (isAdmin === true && clinicId) params.set('clinic_id', clinicId)
-
     return params.toString()
-  }, [days, sender, clinicId, isAdmin])
+  }, [days, sender])
+
+  const queryWithClinic = useMemo(() => {
+    if (isAdmin !== true || !clinicId) return query
+
+    const params = new URLSearchParams(query)
+    params.set('clinic_id', clinicId)
+    return params.toString()
+  }, [query, clinicId, isAdmin])
   const fetchAnalytics = useCallback(
     /**
      * Fetch sentiment analytics data.
@@ -146,8 +153,8 @@ export function useSentimentAnalytics() {
       try {
         const url =
           method === 'POST'
-            ? `${API_BASE}/api/analytics/sentiment/refresh/?${query}`
-            : `${API_BASE}/api/analytics/sentiment/?${query}`
+            ? `${API_BASE}/api/analytics/sentiment/refresh/?${queryWithClinic}`
+            : `${API_BASE}/api/analytics/sentiment/?${queryWithClinic}`
 
         const res = await fetch(url, {
           method,
@@ -171,21 +178,23 @@ export function useSentimentAnalytics() {
   setLoading(false)
 }
 },
-[query, clinicId, setClinicId]
-)
+[queryWithClinic, clinicId, setClinicId])
 
 useEffect(() => {
-if (debounceRef.current) clearTimeout(debounceRef.current)
+  // Only auto-fetch when the base query (days+sender) actually changes.
+  if (lastAutoFetchQueryRef.current === query) return
+  lastAutoFetchQueryRef.current = query
 
-    debounceRef.current = setTimeout(() => {
-      fetchAnalytics('GET')
-    }, 350)
+  if (debounceRef.current) clearTimeout(debounceRef.current)
 
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-    }
-  }, [query, fetchAnalytics])
+  debounceRef.current = setTimeout(() => {
+    fetchAnalytics('GET')
+  }, 350)
 
+  return () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+  }
+}, [query, fetchAnalytics])
    return {
     days,
     setDays,

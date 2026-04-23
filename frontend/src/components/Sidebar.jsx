@@ -5,6 +5,7 @@ import clinicIcon from '../assets/clinic-icon.png'
 import conversationIcon from '../assets/conversation-icon.jpg'
 import analyticsIcon from '../assets/analytics-icon.webp'
 import settingsIcon from '../assets/settings-icon.png'
+import registerIcon from '../assets/register-icon.png'
 
 function Sidebar() {
   const { user } = useAuth()
@@ -38,6 +39,7 @@ function Sidebar() {
             `sidebar-button ${isActive ? 'active' : ''}`
           }
         >
+          <img className="sidebar-icon" src={registerIcon} alt="" />
           Register
         </NavLink>
       )}
