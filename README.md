@@ -58,7 +58,6 @@ Database: PostgreSQL
 ## [**Google Calendar Integration**](https://git.cardiff.ac.uk/c23041421/team-22a-large-team-project/-/wikis/Google-Calendar-Integration)
 1. Ensure `.env` file in backend folder
 2. Ensure `credentials.json` in Calendar Integration folder
-{"installed":{"client_id":"","project_id":"lunaxdigitaltest","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","auth_provider_x509_cert_url":"https://www.googleapis.com/oauth2/v1/certs","client_secret":"","redirect_uris":["http://localhost"]}}
 3. pip install python-dotenv
 4. pip install google_auth_oauthlib
 5. pip install google-apu-python-client
