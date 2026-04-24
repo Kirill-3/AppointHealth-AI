@@ -9,7 +9,7 @@ Database: PostgreSQL
 
 
 ## Installation
-**Host the Backend**
+## **Host the Backend**
 1. To run the backend Django server for API calls, open a new terminal:
 - run `pip install django djangorestframework django-cors-headers`
 - run `pip install psycopg[binary]`
@@ -20,7 +20,7 @@ Database: PostgreSQL
     
     a. Runs by default on _http://127.0.0.1:8000/_
 
-**Host the Frontend**
+## **Host the Frontend**
 2. To run the frontend React server, open a **NEW** terminal:  
 
 - run `cd frontend`
@@ -35,7 +35,7 @@ Database: PostgreSQL
    
     a. Runs by default on _http://localhost:5173/_
 
-**Database Setup**
+## **Database Setup**
 1. Install Postregsql
 2. Ensure it's running and open command
 3. psql -U postgres
@@ -55,7 +55,7 @@ Database: PostgreSQL
 11. Run Migrations.sql
 12. Run data.sql
 
-[**Google Calendar Integration**](https://git.cardiff.ac.uk/c23041421/team-22a-large-team-project/-/wikis/Google-Calendar-Integration)
+## [**Google Calendar Integration**](https://git.cardiff.ac.uk/c23041421/team-22a-large-team-project/-/wikis/Google-Calendar-Integration)
 1. Ensure `.env` file in backend folder
 2. Ensure `credentials.json` in Calendar Integration folder
 {"installed":{"client_id":"","project_id":"lunaxdigitaltest","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","auth_provider_x509_cert_url":"https://www.googleapis.com/oauth2/v1/certs","client_secret":"","redirect_uris":["http://localhost"]}}
