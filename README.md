@@ -66,7 +66,7 @@ Database: PostgreSQL
 ## AI
 [**Creating an Azure VM to host the AI platform**](https://git.cardiff.ac.uk/c23041421/team-22a-large-team-project/-/wikis/AI/Create-VM-and-install-AI-hugging-face-model)  
 [**Connecting and editing the AI Model**](https://git.cardiff.ac.uk/c23041421/team-22a-large-team-project/-/wikis/AI/How-to-Connect-to-connect-and-Run-the-AI-API-Server)  
-- To have he most up to date promt engineering, ensure `model_api.py` is uploaded to the VM.
+- To have the most up to date promt engineering, ensure `model_api.py` is uploaded to the VM.
 - This can be found at: `backend/ai/model_api.py`
     - [Editing the file in git WILL NOT update the VM, it has to be edited through Nano or Vim](https://git.cardiff.ac.uk/c23041421/team-22a-large-team-project/-/wikis/AI/How-to-Connect-to-connect-and-Run-the-AI-API-Server).
     - Prompt engineering history can be found [here](https://git.cardiff.ac.uk/c23041421/team-22a-large-team-project/-/wikis/AI/Prompt-Engineering)
